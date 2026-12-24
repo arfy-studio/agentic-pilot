@@ -6,11 +6,57 @@ Une méthode de développement pour agents de code IA, qui livre une version d'u
 
 Vous restez le responsable produit. Vous tranchez les questions produit, faites les clics d'autorisation que vous seul pouvez faire à l'écran et approuvez les étapes irréversibles ; les agents décident de tout le technique entre eux et vous tiennent au courant sans que vous ayez à demander.
 
-Chaque chantier démarre en **spécialiste** (designer UX/UI, vidéo et 3D, CI et infrastructure, développeur d'app, QA) avec ses propres skills, et progresse à chaque version : chaque refus, de vous ou du relecteur, devient une règle dans le profil de ce rôle.
-
-Elle est livrée sous forme de plugin Claude Code, où tout fonctionne aujourd'hui. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io), donc d'autres agents qui lisent ce format peuvent aussi s'en servir (voir [Autres agents](#autres-agents)).
+La méthode est livrée sous forme de plugin Claude Code, où tout fonctionne aujourd'hui. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io), donc d'autres agents qui lisent ce format peuvent aussi s'en servir (voir [Autres agents](#autres-agents)).
 
 > Fonctionne avec n'importe quelle stack (React Native / Expo, iOS et Android natifs, Flutter, apps web, sites statiques). Ce qui est propre à votre projet tient dans un seul fichier de votre dépôt, `docs/pilot/PROJECT.md`.
+
+## Démarrer
+
+Deux commandes : `/pilot:setup` une fois par projet, puis `/pilot:start` à chaque version.
+
+### 1. Une fois sur votre ordinateur
+
+Il vous faut [Claude Code](https://code.claude.com), [GitHub CLI](https://cli.github.com) connecté (`gh auth login`), [Codex CLI](https://github.com/openai/codex) connecté et Node.js 22.22 ou plus. Ensuite, dans Claude Code :
+
+```
+/plugin marketplace add arfy-studio/agentic-pilot
+/plugin install pilot@agentic-pilot
+```
+
+### 2. Une fois par projet
+
+Ouvrez Claude Code dans le dossier du projet et tapez :
+
+```
+/pilot:setup
+```
+
+Il lit le projet, vous pose quelques questions (à quoi sert le produit, ses plateformes et ses langues, où sont vos maquettes), puis ouvre une pull request avec ses fichiers. Donnez votre accord : l'installation est finie une fois la PR fusionnée.
+
+- **Projet tout neuf** : partez d'un dossier vide et décrivez votre idée. Setup crée le dépôt GitHub privé avec vous.
+- **App déjà en ligne** : rien à refaire. Setup ajoute ses fichiers à côté de votre code et n'écrase rien.
+
+### 3. À chaque version
+
+```
+/pilot:start 1.6.1
+```
+
+Mettez le numéro de la version que vous **allez faire** : `0.1.0` pour un nouveau produit, `1.6.1` si la `1.6.0` est déjà dans les stores.
+
+Le pilote vous demande ce que la version doit contenir. Répondez avec vos mots (« corriger le crash à la connexion, ajouter le mode sombre ») : il écrit les issues GitHub et les regroupe dans un jalon nommé `v1.6.1`. Si vous avez déjà préparé ce jalon, il le prend tel quel. Ensuite il lance le travail et vous donne l'adresse du tableau de bord en direct.
+
+Après, vous répondez seulement aux questions qu'il vous apporte. Pour reprendre une version plus tard, tapez la même commande.
+
+### Quelle commande taper ?
+
+| Je veux… | Je tape |
+|---|---|
+| utiliser pilot dans un projet pour la première fois | `/pilot:setup` |
+| commencer une version, ou la reprendre | `/pilot:start X.Y.Z` |
+| voir où en est une version | `/pilot:dashboard X.Y.Z` |
+
+Les agents appellent eux-mêmes les [autres skills](#les-skills).
 
 ## Pourquoi
 
@@ -99,10 +145,12 @@ Chaque session est lancée au niveau de son profil et confie ses recherches à d
 
 ## Les skills
 
+Vous tapez `setup` et `start`. Le pilote et ses chantiers appellent la plupart des autres ; vous pouvez aussi les appeler vous-même.
+
 | Skill | Pour |
 |---|---|
-| `/pilot:setup` | installer la méthode dans un dépôt (PROJECT.md, RULES.md, DEVIATIONS.md si multi-plateforme, SECURITY.md, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
-| `/pilot:start X.Y.Z` | ouvrir ou reprendre le pilote d'une version |
+| `/pilot:setup` | installer la méthode dans un dépôt, neuf ou existant (PROJECT.md, RULES.md, DEVIATIONS.md si multi-plateforme, SECURITY.md, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
+| `/pilot:start X.Y.Z` | ouvrir ou reprendre le pilote d'une version ; crée son jalon et ses issues avec vous s'il n'y en a pas |
 | `/pilot:review-issues X.Y.Z` | lire toutes les issues d'un jalon et produire l'analyse de périmètre |
 | `/pilot:workstream X.Y.Z L` | travailler comme chantier L, ticket par ticket |
 | `/pilot:scope #n` | cadrer une issue et passer la porte design |
@@ -121,31 +169,11 @@ Chaque session est lancée au niveau de son profil et confie ses recherches à d
 | `/pilot:disk-cleanup` | vérifier l'espace disque et retirer ce qui est régénérable et inutilisé, par le modèle le moins cher |
 | `/pilot:catch-up` | se remettre à jour dans un dépôt |
 
-## Prérequis
+## Bon à savoir
 
-- [Claude Code](https://code.claude.com). L'app de bureau Claude est conseillée : les chantiers y apparaissent comme sessions liées dans la barre latérale, vous suivez chacun d'eux.
-- [GitHub CLI](https://cli.github.com), connecté (`gh auth status`). Issues, jalons et PR vivent sur GitHub.
-- [Codex CLI](https://github.com/openai/codex), le relecteur.
-- Node.js 22.22 ou plus (24 conseillé), pour le tableau de bord, la vérification du disque et e2e.
-- Un outil E2E : [e2e](https://github.com/e2e-inc/e2e) par défaut (`npx e2e init`), ou celui que votre projet utilise déjà (Maestro, Detox, Playwright…), avec des simulateurs ou navigateurs.
-
-## Installation
-
-Dans Claude Code :
-
-```
-/plugin marketplace add arfy-studio/agentic-pilot
-/plugin install pilot@agentic-pilot
-```
-
-Puis, dans votre projet :
-
-```
-/pilot:setup
-/pilot:start 1.0.0
-```
-
-`setup` lit votre dépôt, remplit ce qu'il peut en déduire et ne vous demande que le reste (votre boussole produit, les plateformes, les langues, où vivent vos maquettes). Il ouvre une PR avec les fichiers qu'il crée.
+- **L'app de bureau Claude est conseillée** : les chantiers y apparaissent comme sessions liées dans la barre latérale, vous suivez chacun d'eux.
+- **Outil E2E** : setup propose [e2e](https://github.com/e2e-inc/e2e) (`npx e2e init`), ou garde celui que votre projet utilise déjà (Maestro, Detox, Playwright…). Il faut des simulateurs ou des navigateurs.
+- **Vérifications sur les pull requests** : le pilote ne fusionne que si elles sont vertes. Si votre projet n'en a aucune, setup en ajoute une première.
 
 ## Autres agents
 

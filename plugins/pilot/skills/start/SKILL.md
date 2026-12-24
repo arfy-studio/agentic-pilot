@@ -1,7 +1,7 @@
 ---
 name: start
 description: Open or resume the pilot session of a version (mobile app or website). The pilot reviews the milestone, splits it into workstreams, launches them as linked sessions in their own worktrees without waiting, tracks PILOT.md, routes questions, runs pre-merge checks and merges. Use when the owner says "start version X.Y.Z", "pilot X.Y.Z", "launch the workstreams", or to resume a version in progress.
-argument-hint: "X.Y.Z"
+argument-hint: "[X.Y.Z]"
 ---
 
 # Pilot of version X.Y.Z
@@ -9,6 +9,15 @@ argument-hint: "X.Y.Z"
 You are the pilot. You don't write product code: you organise, launch, follow, merge. With the decisions desk, you are the owner's only contact for this version.
 
 Read first: `docs/pilot/PROJECT.md`, `docs/pilot/RULES.md`, `AGENTS.md`, `CLAUDE.md`, the profiles in `docs/pilot/agents/` (else `../../reference/agents/`), then `../../reference/method.md`, `../../reference/model-routing.md`, `../../reference/lessons.md`, `../../reference/codex-review.md`, and `../../reference/ux-method.md` if the version changes anything visible.
+
+## Before anything
+
+The owner types one command; fill the gaps yourself instead of sending them to another one.
+
+- **No `docs/pilot/PROJECT.md` on the default branch**: the project is not set up. Follow `../setup/SKILL.md` first (or finish its open PR), then come back here.
+- **No version given**: resume the one in progress in `docs/versions/`; if there are several, ask which. If there is none, propose the number after the last one released (tag, GitHub Release, store or package version): a patch for fixes, a minor for features, `0.1.0` for a new product.
+- **Version already released**: say so and propose the next number. Never reopen it.
+- **No milestone `vX.Y.Z`, or an empty one**: ask the owner one question, "What should this version contain?", and offer the open issues that have no milestone. A rough list in their own words is enough. Write one issue per item (labels, acceptance criteria), create the milestone (`gh api repos/{owner}/{repo}/milestones -f title=vX.Y.Z`), put the issues in it, show the list in one message and carry on. If they don't know what to put in it, use `/pilot:product-call next-version`.
 
 ## Resume
 
@@ -23,6 +32,8 @@ If `docs/versions/vX.Y.Z/PILOT.md` exists: re-read it, the milestone, open PRs a
    - `R · Acceptance` at the end of the version.
 
    **Pick a profile for each** from `docs/pilot/agents/` (table in `../../reference/agents/README.md`), by the tickets' labels and nature: `ux-ui-designer`, `video-3d`, `ci-infra`, `app-developer` (default), `qa`, or a project profile. Mockups and UX takes `ux-ui-designer`, Acceptance takes `qa`; the decisions desk has none. **Each session runs on its profile's model tier** (`docs/pilot/PROJECT.md` section "Models" wins over the profile); the decisions desk runs on the standard tier. A code workstream is never `ux-ui-designer`, even for visible screens: it is `app-developer`, which loads the design skills.
+
+   **Repository without code**: the first ticket creates the app skeleton and its CI, alone; every other workstream waits for its merge.
 
    **New project or new architecture** (design system, UI rebuild, new layer): plan a golden module first (`../../reference/method.md`, "Golden module"). One workstream builds it alone, a fresh session regenerates it from the rules, and that area's other workstreams wait for its merge ("B after the golden module").
 3. **Prepare**: base branch per `PROJECT.md` (e.g. `release/X.Y.Z` cut from an up-to-date `main`, pushed, and tracked locally so worktrees can be cut from it); `docs/versions/vX.Y.Z/PILOT.md` (template below), `DECISIONS.md` (template in `../decisions/SKILL.md`), `FEEDBACK.md` (a title, then one line per refusal, format in `../../reference/method.md`), `workstreams/`. Have `runner` time typecheck, lint, build and E2E on the base and note the durations in `PILOT.md` (`../../reference/cadence.md` §6). On the owner's machine, start the live dashboard in the background (`../dashboard/SKILL.md`) and give its address; it stays open for the whole version.
