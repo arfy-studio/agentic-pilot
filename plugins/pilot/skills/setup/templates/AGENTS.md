@@ -22,6 +22,8 @@ Classify every finding by severity, with evidence (file, line, reproducible scen
 
 **Exceptions expire.** A new bypass of a lint, type, module-boundary or test check carries a reason, an issue and an expiry date: `// pilot-exception(#123, until 2027-01-15): <reason>`. Report as **P1** a new one without them, and any `pilot-exception` whose `until` date is before today in a file the PR touches. Older bypasses without the marker do not block.
 
+**A P1 comes with a scenario that fails**: these steps or inputs, this wrong result, this rule or criterion broken. Without one it is a P3, except a missing or weakened test or an exception, where the gap itself is the proof. Never lower a suspected security, privacy or data-loss flaw for lack of a scenario: report it and say what you could not check. No finding for code that "could" be more general.
+
 Before the verdict, answer one question: **what would someone relying on this change get wrong, or believe is tested when it is not?** Each answer backed by evidence is a finding.
 
 Also check:

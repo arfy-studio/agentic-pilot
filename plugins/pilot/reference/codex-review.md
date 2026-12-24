@@ -61,6 +61,8 @@ The script refuses if the PR is not open, does not target the expected base, its
 - **P2**: fixed in the PR when it takes under 15 minutes, otherwise a linked follow-up issue: hard-coded strings or styles, missing translation, accessibility, layout tied to device model, missing test ID on an E2E journey, avoidable debt.
 - **P3**: suggestion (readability, naming).
 
+A P1 comes with a scenario that fails (steps or inputs, wrong result); without one it is a P3, except a missing or weakened test or an exception, where the gap itself is the proof. A suspected security, privacy or data-loss flaw is never lowered for lack of a scenario.
+
 Favorable = no open P0 or P1 on the reviewed SHA. Updating the branch on the base without a conflict needs no new pass.
 
 **Security findings** are rated against `docs/SECURITY.md` (if it exists): a listed asset exposed to a listed attacker is P0 or P1. A risk the owner accepted there is not a finding, unless the PR breaks its limit. A flaw the file does not foresee is still reported, with a line proposed for the file.

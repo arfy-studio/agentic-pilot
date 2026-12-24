@@ -15,6 +15,11 @@ description: Start <project> and check a change in the running product, the way 
 - Test account or fixture: …
 - Reset between runs: …
 
+## Find a feature
+<!-- What users see, in their words. Only rows someone has actually driven: start with the main journeys, add one when a ticket adds or moves a screen. -->
+| Feature (as a user would name it) | How to get there | Stable handle (label, test ID, route) | Proof that it works |
+|---|---|---|---|
+
 ## Look at it
 - Drive it with: … (browser, simulator, `curl`)
 - Always check: … (the two or three journeys that must never break)
