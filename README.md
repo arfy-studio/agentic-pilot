@@ -6,11 +6,57 @@ A development method for AI coding agents that ships a version of a mobile app o
 
 You stay the product owner. You make product calls, click what only you can authorize on your screen, and approve irreversible steps; the agents decide everything technical among themselves and keep you informed without being asked.
 
-Each workstream starts as a **specialist** (UX/UI designer, video and 3D, CI and infrastructure, app developer, QA) with its own skills, and gets better with every version: each refusal from you or from the reviewer becomes a rule in that role's profile.
-
-It is packaged as a Claude Code plugin, where every part works today. The skills are plain `SKILL.md` files in the open [Agent Skills](https://agentskills.io) format, so other agents that read that format can use them too (see [Other agents](#other-agents)).
+The method is packaged as a Claude Code plugin, where every part works today. The skills are plain `SKILL.md` files in the open [Agent Skills](https://agentskills.io) format, so other agents that read that format can use them too (see [Other agents](#other-agents)).
 
 > Works for any stack (React Native / Expo, native iOS and Android, Flutter, web apps, static sites). Project specifics live in one file in your repository, `docs/pilot/PROJECT.md`.
+
+## Get started
+
+Two commands: `/pilot:setup` once per project, then `/pilot:start` for each version.
+
+### 1. Once on your computer
+
+You need [Claude Code](https://code.claude.com), [GitHub CLI](https://cli.github.com) signed in (`gh auth login`), [Codex CLI](https://github.com/openai/codex) signed in, and Node.js 22.22 or later. Then, in Claude Code:
+
+```
+/plugin marketplace add arfy-studio/agentic-pilot
+/plugin install pilot@agentic-pilot
+```
+
+### 2. Once per project
+
+Open Claude Code in the project's folder and type:
+
+```
+/pilot:setup
+```
+
+It reads the project, asks you a few questions (what the product is for, its platforms and languages, where your mockups are), then opens a pull request with its files. Give your OK on it: setup is done once it is merged.
+
+- **Brand-new project**: start in an empty folder and describe your idea. Setup creates the private GitHub repository with you.
+- **App already released**: nothing to redo. Setup adds its files next to your code and overwrites nothing.
+
+### 3. For each version
+
+```
+/pilot:start 1.6.1
+```
+
+Use the number of the version you are **about to make**: `0.1.0` for a new product, `1.6.1` if `1.6.0` is already in the stores.
+
+The pilot asks what the version should contain. Answer in your own words ("fix the login crash, add dark mode"): it writes the GitHub issues and groups them in a milestone named `v1.6.1`. If you already prepared that milestone, it uses it as is. Then it launches the work and gives you the address of the live dashboard.
+
+After that, you only answer the questions it brings you. To pick a version up again later, type the same command.
+
+### Which command do I type?
+
+| I want to… | Type |
+|---|---|
+| use pilot in a project for the first time | `/pilot:setup` |
+| start a version, or pick it up again | `/pilot:start X.Y.Z` |
+| see where a version is | `/pilot:dashboard X.Y.Z` |
+
+The agents call the [other skills](#skills) themselves.
 
 ## Why
 
@@ -99,10 +145,12 @@ Each session is launched on its profile's tier and hands its lookups to two plug
 
 ## Skills
 
+You type `setup` and `start`. The pilot and its workstreams call most of the others; you can also call any of them yourself.
+
 | Skill | Use it to |
 |---|---|
-| `/pilot:setup` | install the method in a repository (PROJECT.md, RULES.md, DEVIATIONS.md if multi-platform, SECURITY.md, a verify recipe, AGENTS.md, PR template, labels, scripts) and report missing guardrails |
-| `/pilot:start X.Y.Z` | open or resume the pilot of a version |
+| `/pilot:setup` | install the method in a repository, new or existing (PROJECT.md, RULES.md, DEVIATIONS.md if multi-platform, SECURITY.md, a verify recipe, AGENTS.md, PR template, labels, scripts) and report missing guardrails |
+| `/pilot:start X.Y.Z` | open or resume the pilot of a version; creates its milestone and issues with you if there are none |
 | `/pilot:review-issues X.Y.Z` | read every issue of a milestone and produce the scope analysis |
 | `/pilot:workstream X.Y.Z L` | work as workstream L, ticket by ticket |
 | `/pilot:scope #n` | plan an issue and pass the design gate |
@@ -121,31 +169,11 @@ Each session is launched on its profile's tier and hands its lookups to two plug
 | `/pilot:disk-cleanup` | check free disk space and remove what is regenerable and unused, through the cheapest model |
 | `/pilot:catch-up` | get back up to speed in a repository |
 
-## Requirements
+## Good to know
 
-- [Claude Code](https://code.claude.com). The Claude desktop app is recommended: workstreams appear as linked sessions in the sidebar, so you can follow each one.
-- [GitHub CLI](https://cli.github.com), authenticated (`gh auth status`). Issues, milestones and PRs live on GitHub.
-- [Codex CLI](https://github.com/openai/codex), the reviewer.
-- Node.js 22.22 or later (24 recommended), for the dashboard, the disk check and e2e.
-- An E2E tool: [e2e](https://github.com/e2e-inc/e2e) by default (`npx e2e init`), or the one your project already uses (Maestro, Detox, Playwright…), with simulators or browsers.
-
-## Install
-
-In Claude Code:
-
-```
-/plugin marketplace add arfy-studio/agentic-pilot
-/plugin install pilot@agentic-pilot
-```
-
-Then, in your project:
-
-```
-/pilot:setup
-/pilot:start 1.0.0
-```
-
-`setup` reads your repository, fills what it can deduce and asks you only for what it cannot (your product compass, platforms, languages, where your mockups live). It opens a PR with the files it creates.
+- **Claude desktop app recommended**: workstreams appear as linked sessions in the sidebar, so you can follow each one.
+- **E2E tool**: setup proposes [e2e](https://github.com/e2e-inc/e2e) (`npx e2e init`), or keeps the one your project already uses (Maestro, Detox, Playwright…). It needs simulators or browsers.
+- **Checks on pull requests**: the pilot merges only when they are green. If your project has none, setup adds a first one.
 
 ## Other agents
 
