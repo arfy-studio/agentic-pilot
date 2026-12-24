@@ -17,7 +17,7 @@ The owner types one command; fill the gaps yourself instead of sending them to a
 - **No `docs/pilot/PROJECT.md` on the default branch**: the project is not set up. Follow `../setup/SKILL.md` first (or finish its open PR), then come back here.
 - **No version given**: resume the one in progress in `docs/versions/`; if there are several, ask which. If there is none, propose the number after the last one released (tag, GitHub Release, store or package version): a patch for fixes, a minor for features, `0.1.0` for a new product.
 - **Version already released**: say so and propose the next number. Never reopen it.
-- **No milestone `vX.Y.Z`, or an empty one**: ask the owner one question, "What should this version contain?", and offer the open issues that have no milestone. A rough list in their own words is enough. Write one issue per item (labels, acceptance criteria), create the milestone (`gh api repos/{owner}/{repo}/milestones -f title=vX.Y.Z`), put the issues in it, show the list in one message and carry on. If they don't know what to put in it, use `/pilot:product-call next-version`.
+- **No milestone `vX.Y.Z`, or an empty one**: ask the owner one question, "What should this version contain?", and offer the open issues that have no milestone. A rough list in their own words is enough. An item that is a new direction for the product rather than a ticket goes through Mode 3 of `../product-call/SKILL.md` first; the others don't wait for it. Write one issue per item (labels, acceptance criteria), create the milestone (`gh api repos/{owner}/{repo}/milestones -f title=vX.Y.Z`), put the issues in it, show the list in one message and carry on. If they don't know what to put in it, use `/pilot:product-call next-version`.
 
 ## Resume
 

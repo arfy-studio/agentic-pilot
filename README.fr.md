@@ -159,7 +159,7 @@ Vous tapez `setup` et `start`. Le pilote et ses chantiers appellent la plupart d
 | `/pilot:deliver #n` | ouvrir la PR avec ses preuves |
 | `/pilot:fix-review <PR>` | boucle de review Codex (deux passes au plus) jusqu'à l'avis favorable |
 | `/pilot:decisions X.Y.Z` | tenir votre bureau des décisions |
-| `/pilot:product-call` | cadrer une décision produit, ou classer la version suivante |
+| `/pilot:product-call` | cadrer une décision produit, classer la version suivante, ou mettre une idée à l'épreuve avant de la construire |
 | `/pilot:mockups X.Y.Z` | maquettes, aperçus animés, PR de design |
 | `/pilot:ux-audit` | auditer les parcours clés face aux meilleures références |
 | `/pilot:acceptance X.Y.Z` | recette, build, bêta, soumission, publication |
@@ -200,6 +200,10 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 ## Contribuer
 
 Les leçons tirées de vos propres incidents sont la contribution la plus précieuse. Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Crédits
+
+Deux projets open source ont amélioré pilot, et leurs idées sont adaptées ici en les citant : [gstack](https://github.com/garrytan/gstack) de Garry Tan (MIT) pour les questions produit, et [impeccable](https://github.com/pbakaus/impeccable) de Paul Bakaus (Apache 2.0) pour la qualité du design. Aucun des deux n'est nécessaire pour utiliser pilot. Le détail de ce qui vient d'où : [NOTICE.md](plugins/pilot/NOTICE.md).
 
 ## Licence
 
