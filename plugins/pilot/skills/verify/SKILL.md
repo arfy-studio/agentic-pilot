@@ -6,6 +6,8 @@ argument-hint: "#issue"
 
 # Verify an issue
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 Don't say it is done while a point fails.
 
 1. Typecheck, lint, unit tests, translations check, database tests (commands in `PROJECT.md`). Fix until green. No new exception without a reason, an issue and a date, and none past its date in the files you touched (`git grep -n "pilot-exception(" -- <files>`). A check clearly slower than "Baseline timings" (`../../reference/cadence.md` §6): find out whether your change caused it, and note it in the workstream file and your report.

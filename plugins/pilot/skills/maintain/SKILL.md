@@ -6,6 +6,8 @@ argument-hint: "[topic: flaky | dead-code | docs | exceptions | speed | size]"
 
 # Maintenance pass
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 Upkeep that no version asks for, so nobody does it. One pass picks what matters most, ships it small, and says so in a few lines. No behaviour or visual change: anything a user could notice becomes an issue, not a PR.
 
 Read `docs/pilot/PROJECT.md` (section "Maintenance": goals, limits), `docs/pilot/RULES.md`, `AGENTS.md`, then `../../reference/codex-review.md` and `../../reference/cadence.md`.

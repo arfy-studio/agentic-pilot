@@ -6,6 +6,8 @@ argument-hint: "X.Y.Z"
 
 # Review the issues of a version
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 Read `../../reference/method.md` and `docs/pilot/PROJECT.md`.
 
 1. **Read everything** (comments included: the owner's decisions are often there and override the body):

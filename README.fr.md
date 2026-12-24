@@ -2,30 +2,58 @@
 
 [English](README.md) · **Français**
 
-Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **Codex relit chaque pull request** jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
+Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
 Vous restez le responsable produit. Vous tranchez les questions produit, faites les clics d'autorisation que vous seul pouvez faire à l'écran et approuvez les étapes irréversibles ; les agents décident de tout le technique entre eux et vous tiennent au courant sans que vous ayez à demander.
 
-La méthode est livrée sous forme de plugin Claude Code, où tout fonctionne aujourd'hui. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io), donc d'autres agents qui lisent ce format peuvent aussi s'en servir (voir [Autres agents](#autres-agents)).
+Elle tourne dans **Claude Code, Codex, OpenCode, Hermes et OpenClaw**, avec les mêmes commandes et les mêmes fichiers dans votre dépôt. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io). Ce qui change d'un agent à l'autre est dans [Votre agent](#votre-agent).
 
 > Fonctionne avec n'importe quelle stack (React Native / Expo, iOS et Android natifs, Flutter, apps web, sites statiques). Ce qui est propre à votre projet tient dans un seul fichier de votre dépôt, `docs/pilot/PROJECT.md`.
 
 ## Démarrer
 
-Deux commandes : `/pilot:setup` une fois par projet, puis `/pilot:start` à chaque version.
+Deux commandes : `setup` une fois par projet, puis `start` à chaque version. Elles sont écrites ci-dessous comme dans Claude Code ; dans un autre agent, seul le préfixe change :
+
+| Claude Code | Codex | OpenCode, Hermes, OpenClaw |
+|---|---|---|
+| `/pilot:start 1.6.1` | `$pilot:start 1.6.1` | `/pilot start 1.6.1` |
 
 ### 1. Une fois sur votre ordinateur
 
-Il vous faut [Claude Code](https://code.claude.com), [GitHub CLI](https://cli.github.com) connecté (`gh auth login`), [Codex CLI](https://github.com/openai/codex) connecté et Node.js 22.22 ou plus. Ensuite, dans Claude Code :
+Il vous faut [GitHub CLI](https://cli.github.com) connecté (`gh auth login`), Node.js 22.22 ou plus, votre agent et un relecteur : [Codex CLI](https://github.com/openai/codex) connecté, ou un autre ([Votre agent](#votre-agent)). Installez ensuite pilot dans votre agent.
+
+**Claude Code**, dans une session :
 
 ```
 /plugin marketplace add arfy-studio/agentic-pilot
 /plugin install pilot@agentic-pilot
 ```
 
+**Codex**, dans un terminal :
+
+```bash
+codex plugin marketplace add arfy-studio/agentic-pilot
+codex plugin add pilot@agentic-pilot
+```
+
+**OpenCode, Hermes, OpenClaw**, dans un terminal : téléchargez pilot une fois, puis liez-le à votre agent.
+
+```bash
+git clone https://github.com/arfy-studio/agentic-pilot ~/.agentic-pilot
+
+# OpenCode
+mkdir -p ~/.config/opencode/skills && ln -s ~/.agentic-pilot/plugins/pilot/portable/pilot ~/.config/opencode/skills/pilot
+# Hermes
+mkdir -p ~/.hermes/skills && ln -s ~/.agentic-pilot/plugins/pilot/portable/pilot ~/.hermes/skills/pilot
+# OpenClaw
+mkdir -p ~/.openclaw/skills && ln -s ~/.agentic-pilot/plugins/pilot/portable/pilot ~/.openclaw/skills/pilot
+```
+
+Faites un lien, pas une copie : le skill lit le reste du dossier. Tout autre agent qui lit les Agent Skills fonctionne de la même façon, avec son propre dossier de skills. Ouvrez ensuite une nouvelle session. Pour mettre à jour : `git -C ~/.agentic-pilot pull`.
+
 ### 2. Une fois par projet
 
-Ouvrez Claude Code dans le dossier du projet et tapez :
+Ouvrez votre agent dans le dossier du projet et tapez :
 
 ```
 /pilot:setup
@@ -80,11 +108,11 @@ Le pilote fusionne (SHA relu, CI verte) ─▶ Recette (E2E fonctionnels + planc
 | Rôle | Qui | Fait |
 |---|---|---|
 | Responsable produit | vous | décisions produit, validation des maquettes, tests sur appareil, accords |
-| Pilote | une session Claude Code par version | relit les issues, découpe le travail, lance les chantiers, fusionne |
+| Pilote | une session par version | relit les issues, découpe le travail, lance les chantiers, fusionne |
 | Chantiers | une session liée par catégorie de tickets | cadrent, codent, testent, ouvrent la PR, font tourner et corrigent la review Codex |
 | Bureau des décisions | session liée | vous présente une décision à la fois |
 | Maquettes et UX | session liée | audits de parcours, maquettes, aperçus animés |
-| Codex | CLI, lecture seule | relit chaque PR selon `AGENTS.md`, points P0 à P3 |
+| Relecteur | Codex par défaut, lecture seule | relit chaque PR selon `AGENTS.md`, points P0 à P3 |
 
 La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/method.md). Les skills et la documentation de référence sont en anglais.
 
@@ -171,19 +199,27 @@ Vous tapez `setup` et `start`. Le pilote et ses chantiers appellent la plupart d
 
 ## Bon à savoir
 
-- **L'app de bureau Claude est conseillée** : les chantiers y apparaissent comme sessions liées dans la barre latérale, vous suivez chacun d'eux.
+- **Suivre les chantiers** : dans l'app de bureau Claude, ils apparaissent comme sessions liées dans la barre latérale. Dans un terminal, le pilote ouvre chacun dans sa fenêtre `tmux` (`tmux attach -t pilot-A` pour regarder) ; sans `tmux`, il vous donne une commande à coller par session.
 - **Outil E2E** : setup propose [e2e](https://github.com/e2e-inc/e2e) (`npx e2e init`), ou garde celui que votre projet utilise déjà (Maestro, Detox, Playwright…). Il faut des simulateurs ou des navigateurs.
 - **Vérifications sur les pull requests** : le pilote ne fusionne que si elles sont vertes. Si votre projet n'en a aucune, setup en ajoute une première.
 
-## Autres agents
+## Votre agent
 
-La méthode a été construite et éprouvée avec Claude Code pour développer et Codex CLI pour relire. Les agents qui lisent le format [Agent Skills](https://agentskills.io), comme Codex CLI, OpenCode, Hermes ou OpenClaw, peuvent aussi charger les skills, mais ce n'est pas encore testé :
+La méthode, les fichiers dans votre dépôt, les scripts et le tableau de bord sont les mêmes partout. Voici ce qui diffère ; les agents lisent le détail dans [`reference/hosts.md`](plugins/pilot/reference/hosts.md).
 
-- Copiez les dossiers de `plugins/pilot/skills/` dans le dossier de skills de votre agent et appelez-les par leur nom (`start`, `workstream`…) au lieu de `/pilot:start`.
-- Quand un skill lance une session liée pour un chantier, ouvrez vous-même une autre session de votre agent dans le worktree git de ce chantier et donnez-lui le brief écrit par le pilote.
-- Quand un skill parle de `CLAUDE.md`, utilisez le fichier d'instructions de votre agent (souvent `AGENTS.md`).
+| | Claude Code | Codex | OpenCode | Hermes | OpenClaw |
+|---|---|---|---|---|---|
+| Installation | plugin | plugin | lien | lien | lien |
+| Construit une version | oui | oui | oui | oui | oui |
+| Peut relire les pull requests | oui | oui (par défaut) | oui | non | non |
+| Les chantiers s'ouvrent dans | l'app de bureau ou `tmux` | `tmux` | `tmux` | `tmux` | `tmux` |
+| Modèles | `opus`, `sonnet`, `haiku` | modèles GPT | les vôtres, un par niveau | les vôtres, un par niveau | les vôtres, un par niveau |
+| Mode cloud de pilot | oui | non | non | non | non |
 
-Les retours et les pull requests qui le font bien tourner sur un autre agent sont les bienvenus.
+- **Relecteur** : une relecture vaut surtout si elle vient d'un autre agent que celui qui a écrit le code. Setup note votre choix dans `docs/pilot/PROJECT.md` : `codex` par défaut, `claude` si Codex construit, `opencode` sinon.
+- **Ce qui a été testé** : la méthode s'est construite sur de vraies versions, avec Claude Code pour développer et Codex pour relire. Avec Codex pour développer, les commandes ont tourné sur un vrai modèle en décembre 2026, et Codex comme Claude Code ont relu une pull request d'essai avec le script. Dans OpenCode 1.19, Hermes 0.19 et OpenClaw 2026.9, l'installation, les commandes et l'accès aux fichiers n'ont été vérifiés qu'avec un modèle simulé. Aucune version complète n'a encore été livrée avec ces quatre agents.
+
+Les retours depuis d'autres agents sont les bienvenus.
 
 ## L'adapter
 
@@ -193,9 +229,9 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 
 - Rien d'irréversible sans votre accord explicite dans la conversation : données de production, soumission aux stores, publication, tags et releases, portail développeur.
 - Les fusions passent uniquement par `scripts/pilot/merge-pr.sh`, qui refuse si la tête de la PR n'est pas exactement le SHA relu par Codex ou si une vérification n'est pas verte.
-- Codex tourne en lecture seule dans un worktree détaché.
+- Le relecteur ne fait que lire, dans un worktree détaché : Codex dans son bac à sable, Claude Code et OpenCode sans aucun outil qui écrit ou lance une commande.
 - `/pilot:disk-cleanup` ne supprime rien sans qu'on le lui demande (`--apply-safe`), ne touche jamais un chemin protégé, des fichiers suivis par git, un simulateur démarré ni un worktree avec une PR ouverte ou du travail non commité, et consigne chaque suppression.
-- Les scripts qui fusionnent, rendent compte et suppriment (`merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
+- Les scripts qui relisent, fusionnent, rendent compte et suppriment (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
 
 ## Contribuer
 

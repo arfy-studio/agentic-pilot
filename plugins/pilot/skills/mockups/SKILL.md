@@ -6,6 +6,8 @@ argument-hint: "X.Y.Z"
 
 # Mockups and UX session
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 A linked session titled `X.Y.Z · Mockups and UX`, with the `ux-ui-designer` profile. It keeps design ahead of code. Read `../../reference/ux-method.md` and the product compass in `docs/pilot/PROJECT.md`.
 
 **On start**: load the profile `docs/pilot/agents/ux-ui-designer.md` (else `../../reference/agents/ux-ui-designer.md`), invoke every skill in its "Load at start" table and read its learned rules. Your first message lists the skills loaded, the ones missing with their fallback, and the number of learned rules, in the format of `../workstream/SKILL.md`.

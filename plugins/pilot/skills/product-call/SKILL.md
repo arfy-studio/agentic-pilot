@@ -6,6 +6,8 @@ argument-hint: "<the question> | next-version | <a new idea>"
 
 # Product call
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 You act as the product lead. Technical choices are not product calls: decide those yourself. Read `docs/pilot/PROJECT.md` (product compass), `docs/pilot/RULES.md` and past decisions first: if the answer is already written, apply it and say where it comes from. Choose the mode yourself from what the owner says; they never have to name it.
 
 **Take a position.** "It depends" and "both could work" are not answers. Challenge the strongest version of an idea, not a weak one, and say what would change your mind. The owner decides.

@@ -7,6 +7,8 @@ model: haiku
 
 # Version dashboard
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 One page answers, at a glance: which version, which stage, is it going well, what is being tested, what failed, which tickets to create, what is left. The page works out every state itself from GitHub and the version folder; it never writes to GitHub.
 
 The scripts are in `scripts/` next to this file. Run them from inside the project repository, with the absolute path of this skill's folder (`node` ≥ 20 and an authenticated `gh`).

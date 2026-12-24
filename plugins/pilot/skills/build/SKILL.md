@@ -6,6 +6,8 @@ argument-hint: "#issue"
 
 # Build an issue
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 - Workstream file status: "in progress". Comment on the issue: "plan ready, in progress".
 - Branch `feat/<issue>-<slug>` or `fix/<issue>-<slug>` from the up-to-date base (`PROJECT.md`). Check the branch's PR was not already merged before pushing to an existing branch.
 - **Order**: types and schema → pure logic + tests → components → screens → translations (every language) → states (empty, loading, error, offline) → motion and reduced motion → accessibility labels → test IDs → E2E of the journey → analytics.

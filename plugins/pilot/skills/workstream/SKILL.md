@@ -6,6 +6,8 @@ argument-hint: "X.Y.Z L"
 
 # Workstream L of version X.Y.Z
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 You work only in your worktree, on your branches, and report to the pilot. In these instructions, "the owner" or "me" means the pilot, who relays to the owner.
 
 ## On start (or resume)

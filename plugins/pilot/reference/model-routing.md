@@ -10,7 +10,7 @@ The most capable models cost the most tokens. They are worth it where the qualit
 | **Standard** | `sonnet` (Sonnet 5.5) | `gpt-6.2-sol` | planning and coordinating, scoping a ticket, running and reading tests, writing a PR body or a report, the decisions desk |
 | **Light** | `haiku` (Haiku 5.5) | `gpt-6-luna` | searching the code, quick questions, status lines, the dashboard, reading CI logs, git and GitHub housekeeping |
 
-Use the Claude Code aliases (`opus`, `sonnet`, `haiku`, `fable`), not full IDs: they follow the latest model of each family, so this table does not go stale when a new version ships. Codex has no aliases: its IDs change, so the project's copy lives in `docs/pilot/PROJECT.md` (section "Models"), and `codex debug models` lists the ones your plan has today. The IDs above were current in December 2026.
+Use the Claude Code aliases (`opus`, `sonnet`, `haiku`, `fable`), not full IDs: they follow the latest model of each family, so this table does not go stale when a new version ships. Codex has no aliases: its IDs change, so the project's copy lives in `docs/pilot/PROJECT.md` (section "Models"), and `codex debug models` lists the ones your plan has today. The IDs above were current in December 2026. Another agent (OpenCode, Hermes, OpenClaw) runs models of any vendor: `PROJECT.md` names one per tier in the column "Your agent".
 
 ## Who runs on what
 
@@ -36,9 +36,9 @@ Use the Claude Code aliases (`opus`, `sonnet`, `haiku`, `fable`), not full IDs: 
 
 ## How to apply it
 
-- **Launch each session on its tier.** In the terminal, `claude --model <alias> "/pilot:workstream X.Y.Z L"`; in the desktop app, the model choice of the launch, when it offers one. If the launch cannot set a model, the session runs on the app's default: note it in `PILOT.md`.
+- **Launch each session on its tier.** In the terminal, with the launch command of your agent (`hosts.md`); in the desktop app, the model choice of the launch, when it offers one. If the launch cannot set a model, the session runs on the app's default: note it in `PILOT.md`.
 - **Inside a session, delegate down.** A strong session hands its lookups and log reading to a subagent on a lighter model instead of spending its own tokens: the plugin's `scout` (light, read-only) for searches and summaries, `runner` (standard) to run tests, lints and builds and report only what failed. A subagent's model comes from its definition, or from the `model` parameter of the call (an alias). A skill the owner types (`/pilot:dashboard`) can set its own model for that turn; when a session invokes it, the session keeps its model.
-- **Codex picks its model per call.** `codex exec -m <id>`, or `CODEX_MODEL=<id>` for `codex-review.sh`. The review always uses the strong model from `PROJECT.md`.
+- **Codex picks its model per call.** `codex exec -m <id>`, or `REVIEW_MODEL=<id>` for `codex-review.sh`. The review always uses the strong model from `PROJECT.md`.
 - **The project decides.** `PROJECT.md` can move a role up or down a tier, or pin an ID. The profile's "Model" line and this table are defaults.
 
 ## Moving up a tier

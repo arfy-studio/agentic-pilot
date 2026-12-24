@@ -6,6 +6,8 @@ argument-hint: "#issue"
 
 # Scope an issue
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 1. Read `CLAUDE.md`, `docs/pilot/PROJECT.md` (product compass), the issue with its comments (`gh issue view <n> --json title,body,comments`), and the related decisions. The ticket touches a behaviour that exists on several platforms: read `docs/pilot/DEVIATIONS.md` too, if it exists. A difference recorded there is intended; don't plan to "fix" it.
 2. **Design gate** (`../../reference/ux-method.md` §2): list the screens, states and components touched, for every platform concerned. For each, find the mockup in `design/` (look at the preview image, then the source). More than 8 screens: use a subagent.
    - Missing, or different from what the issue asks: **stop on that part**. Write the request ready to paste into the design tool (screen, what is missing, starting mockups, languages, platforms, states, reduced motion) and give it to the pilot. Don't plan the missing part; never invent it.

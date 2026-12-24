@@ -82,13 +82,13 @@ function collect(version, { pilot, decisions } = {}) {
       if (!prs.some((p) => p.number === pr.number)) prs.push(pr);
   }
 
-  // Latest review that looks like a Codex review, and whether it is on the head SHA.
+  // Latest review by the project's reviewer (Codex, or another one through codex-review.sh), and whether it is on the head SHA.
   for (const pr of prs) {
     const key = `${repo.nameWithOwner}#${pr.number}@${pr.headRefOid}@${pr.updatedAt}`;
     if (cacheFile && key in cache) { if (cache[key]) pr.codex = cache[key]; }
     else try {
       const reviews = ghAll(`repos/${repo.nameWithOwner}/pulls/${pr.number}/reviews`);
-      const codex = reviews.filter((r) => /codex/i.test(`${r.user?.login || ""} ${r.body || ""}`)).pop();
+      const codex = reviews.filter((r) => /codex|_pilot review by /i.test(`${r.user?.login || ""} ${r.body || ""}`)).pop();
       if (codex) {
         const body = codex.body || "";
         const verdict = /\b(favorable|favourable|approved?)\b/i.test(body.split("\n").slice(-40).join("\n"))

@@ -1,12 +1,12 @@
 {
   "name": "agentic-pilot",
-  "description": "A pilot + workstreams method for shipping mobile apps and websites with Claude Code and a Codex reviewer.",
+  "description": "A pilot + workstreams method for shipping mobile apps and websites with Claude Code, Codex, OpenCode, Hermes or OpenClaw.",
   "owner": { "name": "agentic-pilot" },
   "plugins": [
     {
       "name": "pilot",
       "source": "./plugins/pilot",
-      "description": "One pilot session per version, parallel workstream sessions in their own worktrees, each started as a role profile that learns from every refusal, design gate, Codex review loop, evidence-based merges and release QA."
+      "description": "One pilot session per version, parallel workstream sessions in their own worktrees, each started as a role profile that learns from every refusal, design gate, review loop by a second agent, evidence-based merges and release QA."
     }
   ]
 }

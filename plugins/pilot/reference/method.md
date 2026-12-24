@@ -7,13 +7,13 @@ The golden rule: **mockup first for anything visible, one PR per ticket, a favor
 | Who | Does | Never does |
 |---|---|---|
 | **Owner** (you, the human) | decides product and priorities, validates mockups and design deviations on animated previews, tests on real devices when a ticket asks, signs in to their own accounts, approves the SHA to build, submit and tag | write code, open or merge PRs, run reviews or scripts |
-| **Pilot** (one Claude Code session per version) | reviews the issues, splits the version into workstreams, picks each one's profile, launches them on its own, decides technical questions, keeps the owner informed, merges ready PRs, keeps the scope | write product code |
+| **Pilot** (one session per version) | reviews the issues, splits the version into workstreams, picks each one's profile, launches them on its own, decides technical questions, keeps the owner informed, merges ready PRs, keeps the scope | write product code |
 | **Workstream** (one linked session per category of tickets, in its own git worktree, started with a role profile) | loads its profile's skills and lists them in its first message, scopes, builds, tests, opens the PR, runs the Codex review, fixes until favorable, logs every refusal, reports to the pilot | merge, touch another workstream's files, talk product with the owner directly |
 | **Decisions desk** (linked session) | puts **one** decision or manual task at a time in front of the owner, with context and a recommendation, and reports answers word for word | decide for the owner, mix two topics |
 | **Mockups / UX** (linked session) | journey audits, experience charter, mockups in the design tool, animated previews, second opinion from Codex | write app code |
-| **Codex** (CLI, read-only) | reviews every PR against `AGENTS.md`, numbered P0–P3 findings, re-reviews fixes | build features, merge |
+| **Codex** (CLI, read-only; or the reviewer named in `PROJECT.md`) | reviews every PR against `AGENTS.md`, numbered P0–P3 findings, re-reviews fixes | build features, merge |
 
-The owner talks to the pilot and the decisions desk. Everything else (code, PRs, reviews, merges, GitHub setup) is Claude's job, without asking.
+The owner talks to the pilot and the decisions desk. Everything else (code, PRs, reviews, merges, GitHub setup) is the agents' job, without asking.
 
 ### Governance: who decides what
 
@@ -40,6 +40,8 @@ Workstreams **start without waiting for the owner**: the pilot launches them as 
 - **Feedback log**: `docs/versions/vX.Y.Z/FEEDBACK.md` in the main checkout, next to `PILOT.md`: every refusal of the version, kept like `PILOT.md` as a working copy. Sessions in a worktree write to it by its absolute path (the pilot gives it at launch), never to a copy in their own worktree.
 - **GitHub**: milestone `vX.Y.Z` = the version; one issue = one PR.
 - **Docs tool** (Notion, Docs, wiki): optional, updated on the triggers `AGENTS.md` defines.
+
+The method runs in Claude Code, Codex, OpenCode, Hermes and OpenClaw; what each one calls a session, a subagent or a review is in [`hosts.md`](hosts.md).
 
 In a Claude Code project, sessions run as cloud threads that share no disk: what moves and what stays on the owner's machine is in [`cloud.md`](cloud.md).
 
