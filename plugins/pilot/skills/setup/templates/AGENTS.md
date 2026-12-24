@@ -16,13 +16,16 @@ Start every review with `vX.Y.Z · workstream L · PR #n · SHA <reviewed sha>`.
 ## Review guidelines
 Classify every finding by severity, with evidence (file, line, reproducible scenario):
 - **P0**: security or privacy flaw (secret key, missing or wrong access control, another user's data), data loss, crash, wrong purchase or subscription, production at risk.
-- **P1**: behaviour contradicts decisions, spec or mockups; offline broken; non-idempotent sync or rewards; regression; important case untested; an exception that breaks the rule below.
+- **P1**: behaviour contradicts decisions, spec or mockups; offline broken; non-idempotent sync or rewards; regression; important case untested; a test deleted, skipped or made less strict so that the change passes, without a reason in the PR; an exception that breaks the rule below.
 - **P2**: hard-coded text, colour or spacing; missing language; accessibility; layout tied to device model or orientation; missing test ID on an E2E journey; avoidable debt.
 - **P3**: readability, naming, simplification. Optional.
 
 **Exceptions expire.** A new bypass of a lint, type, module-boundary or test check carries a reason, an issue and an expiry date: `// pilot-exception(#123, until 2027-01-15): <reason>`. Report as **P1** a new one without them, and any `pilot-exception` whose `until` date is before today in a file the PR touches. Older bypasses without the marker do not block.
 
+Before the verdict, answer one question: **what would someone relying on this change get wrong, or believe is tested when it is not?** Each answer backed by evidence is a finding.
+
 Also check:
+- files changed that the ticket does not explain;
 - 1:1 with the mockups (every deviation listed in the PR and accepted by the owner);
 - every visible feature ships with an E2E test, every bug fix with a test that reproduces it; E2E checks behaviour (navigation, state kept, no crash), not visuals;
 - migrations are versioned and tested;

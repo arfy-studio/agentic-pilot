@@ -57,7 +57,7 @@ The script refuses if the PR is not open, does not target the expected base, its
 ## Severity scale (shared with acceptance)
 
 - **P0**: security or privacy flaw, data loss, crash, wrong payment or subscription, production at risk.
-- **P1**: behaviour contradicts decisions, spec or mockups; regression; important case untested; an exception without an issue or a date, or past its date (below).
+- **P1**: behaviour contradicts decisions, spec or mockups; regression; important case untested; a test deleted, skipped or made less strict so that the change passes, without a reason in the PR; an exception without an issue or a date, or past its date (below).
 - **P2**: fixed in the PR when it takes under 15 minutes, otherwise a linked follow-up issue: hard-coded strings or styles, missing translation, accessibility, layout tied to device model, missing test ID on an E2E journey, avoidable debt.
 - **P3**: suggestion (readability, naming).
 

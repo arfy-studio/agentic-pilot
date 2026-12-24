@@ -27,6 +27,7 @@ Take the topic given, or go down this list and keep the one or two with the clea
 | `speed` | typecheck, lint, build, CI against "Baseline timings" | the goal in `PROJECT.md` is met, measured before and after on the same machine and cache state |
 | `dead-code` | no reference in code, tests, config, routes or dynamic imports | removed, checks and build green |
 | `docs` | a command, path or option in the docs that the repository contradicts | the doc matches what running it shows |
+| `docs`, instruction files | in `CLAUDE.md`, `AGENTS.md` or a profile: a rule said twice, contradicted elsewhere, already enforced by a check, or a step-by-step recipe where the expected result is enough | the file is shorter and the PR gives one reason per line removed |
 | `size` | bundle or app size against the goal | the goal is met, with the figures |
 
 Nothing with evidence: say so and end. An empty pass is a good result; never invent work to fill it.
@@ -34,6 +35,7 @@ Nothing with evidence: say so and end. An empty pass is a good result; never inv
 ## 3. Fix
 
 - Branch `chore/maintain-<topic>` in a worktree of its own, cut from the PR base in `PROJECT.md`. One topic per PR, under the usual size limit, **two PRs per pass at most**; the rest goes to issues.
+- **Instruction files**: keep every security limit, architecture convention and product decision. Never edit `RULES.md`: those are the owner's words. In doubt, keep the line.
 - `/pilot:verify`, then `/pilot:deliver` (no issue: the evidence replaces it in the PR body) and `/pilot:fix-review`.
 - **Merge**: if a pilot is running a version, it merges. Otherwise this session does, with `merge-pr.sh`, only when Codex is favorable on the latest SHA and CI is green. A change to CI permissions, security, payments, data or migrations always waits for the owner.
 
