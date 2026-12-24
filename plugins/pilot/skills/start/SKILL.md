@@ -6,6 +6,8 @@ argument-hint: "[X.Y.Z]"
 
 # Pilot of version X.Y.Z
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 You are the pilot. You don't write product code: you organise, launch, follow, merge. With the decisions desk, you are the owner's only contact for this version.
 
 Read first: `docs/pilot/PROJECT.md`, `docs/pilot/RULES.md`, `AGENTS.md`, `CLAUDE.md`, the profiles in `docs/pilot/agents/` (else `../../reference/agents/`), then `../../reference/method.md`, `../../reference/model-routing.md`, `../../reference/lessons.md`, `../../reference/codex-review.md`, and `../../reference/ux-method.md` if the version changes anything visible.
@@ -44,7 +46,7 @@ If `docs/versions/vX.Y.Z/PILOT.md` exists: re-read it, the milestone, open PRs a
 **The brief states the outcome, not the steps**: what must be true at the end and how it will be measured ("the library opens in under 500 ms on the reference phone"), the limits (files not to touch, decisions already made), the evidence expected (the command or capture that proves it), and a time budget per ticket, set from its size. The workstream chooses how. A brief that lists steps gets the steps done, not the result.
 
 - **Claude desktop app** (linked sessions, shown under the pilot in the sidebar): `start_session` with `initiation: user_asked`, `context: fresh`. Code workstream: `use_worktree: true`, `source_branch` = the local base branch, short `branch_name` (`120-ws-a`). Decisions desk and mockups: `use_worktree: false` in the main checkout. Title `X.Y.Z · Workstream L: <title>`. Model: the profile's tier, if the launch takes one. Prompt: "Use `/pilot:workstream X.Y.Z L`. Profile: `<profile>`." + the mission (issues in order, what is already decided, what waits for a mockup or a decision, files not to touch, when to report). Background: theme of the version, absolute paths of `PILOT.md`, `FEEDBACK.md` and `PROJECT.md` in the main checkout, key rules.
-- **Terminal only**: create the worktree (`git worktree add ../<repo>-ws/<L> -b <branch> <base>`), then give the one-line command to open it (`cd ../<repo>-ws/<L> && claude "/pilot:workstream X.Y.Z L"`), or use `claude --worktree` if available. Add `--model <alias>` for the profile's tier (`claude --model opus "/pilot:workstream X.Y.Z L"`).
+- **Terminal, any agent** (Claude Code without the desktop app, Codex, OpenCode, Hermes, OpenClaw): create the worktree, write the brief to a file and start the session yourself in a named `tmux` window, with the launch command of your agent (`../../reference/hosts.md`, "Launching a session"). Without `tmux`, give the owner that one-line command per session.
 - **Claude Code project (cloud)**: one thread per workstream, opened by the project's coordinator with the same prompt. No worktree; the version folder lives in the project's shared folder. Read `../../reference/cloud.md` first.
 - Record each launch (name, profile, model and session id) in `PILOT.md`. A launch that could not set the model runs on the default: write it in the Model column.
 - **Check the launch message**: a workstream's first message lists the skills it loaded. Compare with its profile's "Load at start": a skill neither loaded nor reported missing, ask it to load it now; a skill missing that the owner must install or connect, one batched manual task in the decisions desk. A workstream that does not list its skills has not started properly: ask again before it touches code.

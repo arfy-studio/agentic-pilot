@@ -66,7 +66,18 @@ for (const file of files.filter((f) => f.endsWith("/SKILL.md"))) {
   if (!field("description")) fail(file, "missing description");
 }
 
-// 3. Script syntax.
+// 3. Other agents than Claude Code: every skill points to hosts.md, and the entry
+// skill lists every command.
+const skillsDir = join(root, "plugins/pilot/skills");
+const entryFile = join(root, "plugins/pilot/portable/pilot/SKILL.md");
+const entry = readFileSync(entryFile, "utf8");
+for (const name of readdirSync(skillsDir)) {
+  const file = join(skillsDir, name, "SKILL.md");
+  if (!readFileSync(file, "utf8").includes("`../../reference/hosts.md`")) fail(file, "missing the line that points to ../../reference/hosts.md");
+  if (!new RegExp(`^\\|.*\`${name}[ \`].*\\|$`, "m").test(entry)) fail(entryFile, `command "${name}" is not in the table`);
+}
+
+// 4. Script syntax.
 for (const file of files) {
   try {
     if (file.endsWith(".mjs") || file.endsWith(".js")) execFileSync(process.execPath, ["--check", file], { stdio: "pipe" });
@@ -76,7 +87,7 @@ for (const file of files) {
   }
 }
 
-// 4. Relative links in Markdown (inline code and fenced blocks are skipped).
+// 5. Relative links in Markdown (inline code and fenced blocks are skipped).
 for (const file of files.filter((f) => f.endsWith(".md"))) {
   const text = readFileSync(file, "utf8").replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
   for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {

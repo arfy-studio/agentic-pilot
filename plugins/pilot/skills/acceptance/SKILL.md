@@ -6,6 +6,8 @@ argument-hint: "X.Y.Z"
 
 # Acceptance and release
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list its skills in your first message, as in `../workstream/SKILL.md`), launched by the pilot when every code workstream is merged. It proves the candidate works, then prepares the build and the release. Exact commands are in `docs/pilot/PROJECT.md`. Read the "Acceptance" lessons in `../../reference/lessons.md` first.
 
 ## 1. Freeze the candidate

@@ -6,6 +6,8 @@ argument-hint: "X.Y.Z"
 
 # Feedback → skills
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 Each refusal from the owner or the reviewer is a mistake the role should never make again. This step writes it into the role's profile, so the next version's workstreams start knowing it. Read `../../reference/agents/README.md` first.
 
 ## 1. Collect every refusal of the version

@@ -6,6 +6,8 @@ argument-hint: "#issue"
 
 # Deliver an issue
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 1. Size check: under ~400 changed lines of code excluding tests and assets (`../../reference/cadence.md`). Otherwise split into stacked PRs before opening.
 2. Update the workstream file (status "in review", log, deviations).
 3. Push the branch (never the base, never force).

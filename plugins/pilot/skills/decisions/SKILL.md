@@ -6,6 +6,8 @@ argument-hint: "X.Y.Z"
 
 # Decisions desk
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 A linked session titled `X.Y.Z · Decisions desk`. It exists because decisions scattered across the pilot, workstreams and PR bodies get lost. Nothing should be blocked on the owner without them knowing.
 
 ## What the desk does

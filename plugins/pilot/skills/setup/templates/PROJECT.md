@@ -14,7 +14,12 @@
 - Version PR base: `release/X.Y.Z` (cut from `main`) | `main`
 - Cut ticket branches from: …
 - Merge mode: merge | squash
-- House rules: AGENTS.md (reviewer), CLAUDE.md (builder), docs/pilot/RULES.md (owner's standing rules)
+- House rules: AGENTS.md (reviewer, and builder outside Claude Code), CLAUDE.md (Claude Code), docs/pilot/RULES.md (owner's standing rules)
+
+## Agents
+<!-- hosts.md in the plugin. Prefer a reviewer that is not the builder. -->
+- Builder: Claude Code | Codex | OpenCode | Hermes | OpenClaw
+- Reviewer (`PILOT_REVIEWER`): `codex` | `claude` | `opencode`
 
 ## Platforms
 <!-- e.g. iOS (iPhone, iPad), Android (phones, tablets, foldables), watch, website -->
@@ -52,13 +57,13 @@ Machine: … · cache: cold | warm
 - Schedule: weekly | monthly | off · Never touch: …
 
 ## Models
-<!-- Tiers and who runs on what: model-routing.md in the plugin. Claude Code aliases follow the latest model of each family; Codex IDs change, check them with `codex debug models`. -->
+<!-- Tiers and who runs on what: model-routing.md in the plugin. Claude Code aliases follow the latest model of each family; Codex IDs change, check them with `codex debug models`. Building with another agent: add a column "Your agent" with one model per tier. -->
 | Tier | Claude Code | Codex | Roles here |
 |---|---|---|---|
 | Strong | `opus` (`fable` for the hardest tasks) | `gpt-6.3-astra` | code workstreams, mockups and UX, Codex review |
 | Standard | `sonnet` | `gpt-6.2-sol` | pilot, decisions desk, acceptance |
 | Light | `haiku` | `gpt-6-luna` | searches, logs, status lines, dashboard |
-- Codex review model: `gpt-6.3-astra`
+- Review model (`REVIEW_MODEL`): `gpt-6.3-astra`
 - Overrides for this project: none
 
 ## Devices

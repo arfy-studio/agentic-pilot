@@ -6,6 +6,8 @@ model: haiku
 
 # Catch up
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 If this session is a pilot, use `/pilot:start X.Y.Z`; a workstream, `/pilot:workstream X.Y.Z L`. Otherwise:
 
 1. Read `CLAUDE.md` and `docs/pilot/PROJECT.md`.

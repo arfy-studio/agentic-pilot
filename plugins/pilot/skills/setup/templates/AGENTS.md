@@ -1,9 +1,9 @@
-# <project> · instructions for the Codex reviewer
+# <project> · instructions for the reviewer
 
-Codex **reviews** pull requests. It does not build features, merge or publish.
+This part is for the session that **reviews** a pull request (Codex by default; the reviewer is named in `docs/pilot/PROJECT.md`). It does not build features, merge or publish. A session that builds follows "How we work" in this file or in `CLAUDE.md`, and reads the rest to know what it will be checked on.
 
 ## Before each review
-1. Read `CLAUDE.md` (product rules, technical rules, security, definition of done) and `docs/pilot/PROJECT.md` (product compass). They apply to the review.
+1. Read `CLAUDE.md` if it exists (product rules, technical rules, security, definition of done) and `docs/pilot/PROJECT.md` (product compass). They apply to the review.
 2. Read the learned rules of the workstream's profile (`docs/pilot/agents/<profile>.md`, profile named in the PR's "Skills used"); breaking one is at least a P2.
 3. Read the linked issue, the workstream file in `docs/versions/vX.Y.Z/workstreams/` and the version's `PILOT.md` when available.
 4. For any changed screen, compare with the mockups in `design/` and with the captures attached to the PR.
@@ -40,4 +40,4 @@ A verdict is **favorable** if no P0 or P1 remains open on the reviewed SHA. P2 f
 **Second pass**: review only the diff since the previous reviewed SHA (`git diff <reviewed sha>..HEAD`, plus base files merged in only if they caused a conflict). Block only on a P0 or P1 that the fixes introduced or left open. No new finding on code already reviewed, except a P0.
 
 ## After the review
-The review is run by the workstream with `scripts/pilot/codex-review.sh` and posted as **one** review on the PR (no inline comments). Number findings within their severity (P1.1, P1.2…). When a mistake appears several times in the diff, report it once and list every place: one finding per kind, not one per pass. Claude Code answers in one PR comment, finding by finding. On re-review, Codex starts with a tracking table of previous findings. A finding is closed when Codex declares it fixed on the reviewed SHA.
+The review is run by the workstream with `scripts/pilot/codex-review.sh` and posted as **one** review on the PR (no inline comments). Number findings within their severity (P1.1, P1.2…). When a mistake appears several times in the diff, report it once and list every place: one finding per kind, not one per pass. The builder answers in one PR comment, finding by finding. On re-review, the reviewer starts with a tracking table of previous findings. A finding is closed when the reviewer declares it fixed on the reviewed SHA.

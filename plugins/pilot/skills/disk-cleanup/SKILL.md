@@ -6,6 +6,8 @@ argument-hint: "[--apply-safe]"
 
 # Disk cleanup
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 Simulators, emulators, worktrees and build caches fill a development machine fast, often with several projects and many agent sessions on it. This skill keeps space under control at almost no cost: `scripts/disk-cleanup.mjs` measures, sorts and removes; a model only runs it and summarises.
 
 ## When
@@ -24,7 +26,7 @@ A workstream that sees "No space left on device" or less than the alert threshol
 
    > From the repository root, run `node <this skill's folder>/scripts/disk-cleanup.mjs --sim-prefix "<prefix>" <--protect path…>`. If the level is WATCH, ALERT or CRITICAL, run the same command again with `--apply-safe`. Remove nothing else and run no other deletion. Answer in at most 10 lines: free space before and after, level, what was removed (one line per kind), then the ASK list as printed.
 
-   With Codex, run the script from the shell (no model), and if a summary helps, give the report to the smallest model in a read-only sandbox (`codex exec -m <small model> -c model_reasoning_effort=low -s read-only`). The model never deletes anything itself.
+   Outside Claude Code, run the script from the shell (no model), and if a summary helps, give the report to the smallest model in a read-only sandbox (with Codex: `codex exec -m <small model> -c model_reasoning_effort=low -s read-only`). The model never deletes anything itself.
 
    `<prefix>`, the protected paths and the models come from `docs/pilot/PROJECT.md`, section "Disk".
 

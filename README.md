@@ -2,30 +2,58 @@
 
 **English** · [Français](README.fr.md)
 
-A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **Codex reviews every pull request** until it is favorable, and an **acceptance** pass proves the build before it reaches users.
+A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
 You stay the product owner. You make product calls, click what only you can authorize on your screen, and approve irreversible steps; the agents decide everything technical among themselves and keep you informed without being asked.
 
-The method is packaged as a Claude Code plugin, where every part works today. The skills are plain `SKILL.md` files in the open [Agent Skills](https://agentskills.io) format, so other agents that read that format can use them too (see [Other agents](#other-agents)).
+It runs in **Claude Code, Codex, OpenCode, Hermes and OpenClaw**, with the same commands and the same files in your repository. The skills are plain `SKILL.md` files in the open [Agent Skills](https://agentskills.io) format. What changes from one agent to another is in [Your agent](#your-agent).
 
 > Works for any stack (React Native / Expo, native iOS and Android, Flutter, web apps, static sites). Project specifics live in one file in your repository, `docs/pilot/PROJECT.md`.
 
 ## Get started
 
-Two commands: `/pilot:setup` once per project, then `/pilot:start` for each version.
+Two commands: `setup` once per project, then `start` for each version. They are written below as in Claude Code; in another agent, only the prefix changes:
+
+| Claude Code | Codex | OpenCode, Hermes, OpenClaw |
+|---|---|---|
+| `/pilot:start 1.6.1` | `$pilot:start 1.6.1` | `/pilot start 1.6.1` |
 
 ### 1. Once on your computer
 
-You need [Claude Code](https://code.claude.com), [GitHub CLI](https://cli.github.com) signed in (`gh auth login`), [Codex CLI](https://github.com/openai/codex) signed in, and Node.js 22.22 or later. Then, in Claude Code:
+You need [GitHub CLI](https://cli.github.com) signed in (`gh auth login`), Node.js 22.22 or later, your agent, and a reviewer: [Codex CLI](https://github.com/openai/codex) signed in, or another one ([Your agent](#your-agent)). Then install pilot in your agent.
+
+**Claude Code**, inside a session:
 
 ```
 /plugin marketplace add arfy-studio/agentic-pilot
 /plugin install pilot@agentic-pilot
 ```
 
+**Codex**, in a terminal:
+
+```bash
+codex plugin marketplace add arfy-studio/agentic-pilot
+codex plugin add pilot@agentic-pilot
+```
+
+**OpenCode, Hermes, OpenClaw**, in a terminal: download pilot once, then link it into your agent.
+
+```bash
+git clone https://github.com/arfy-studio/agentic-pilot ~/.agentic-pilot
+
+# OpenCode
+mkdir -p ~/.config/opencode/skills && ln -s ~/.agentic-pilot/plugins/pilot/portable/pilot ~/.config/opencode/skills/pilot
+# Hermes
+mkdir -p ~/.hermes/skills && ln -s ~/.agentic-pilot/plugins/pilot/portable/pilot ~/.hermes/skills/pilot
+# OpenClaw
+mkdir -p ~/.openclaw/skills && ln -s ~/.agentic-pilot/plugins/pilot/portable/pilot ~/.openclaw/skills/pilot
+```
+
+Link it, don't copy it: the skill reads the rest of the folder. Any other agent that reads Agent Skills works the same way with its own skills folder. Start a new session afterwards. To update: `git -C ~/.agentic-pilot pull`.
+
 ### 2. Once per project
 
-Open Claude Code in the project's folder and type:
+Open your agent in the project's folder and type:
 
 ```
 /pilot:setup
@@ -80,11 +108,11 @@ Pilot merges (reviewed SHA, green CI) ─▶ Acceptance (functional E2E + QA she
 | Role | Who | Does |
 |---|---|---|
 | Owner | you | product decisions, mockup validation, on-device tests, approvals |
-| Pilot | one Claude Code session per version | reviews the issues, splits the work, launches workstreams, merges |
+| Pilot | one session per version | reviews the issues, splits the work, launches workstreams, merges |
 | Workstreams | one linked session per category of tickets | scope, build, test, open the PR, run and fix the Codex review |
 | Decisions desk | linked session | puts one decision at a time in front of you |
 | Mockups and UX | linked session | journey audits, mockups, animated previews |
-| Codex | CLI, read-only | reviews every PR against `AGENTS.md`, findings P0–P3 |
+| Reviewer | Codex by default, read-only | reviews every PR against `AGENTS.md`, findings P0–P3 |
 
 Read the full method in [`reference/method.md`](plugins/pilot/reference/method.md).
 
@@ -171,19 +199,27 @@ You type `setup` and `start`. The pilot and its workstreams call most of the oth
 
 ## Good to know
 
-- **Claude desktop app recommended**: workstreams appear as linked sessions in the sidebar, so you can follow each one.
+- **Following the workstreams**: in the Claude desktop app, they appear as linked sessions in the sidebar. In a terminal, the pilot opens each one in its own `tmux` window (`tmux attach -t pilot-A` to watch); without `tmux`, it gives you one command to paste per session.
 - **E2E tool**: setup proposes [e2e](https://github.com/e2e-inc/e2e) (`npx e2e init`), or keeps the one your project already uses (Maestro, Detox, Playwright…). It needs simulators or browsers.
 - **Checks on pull requests**: the pilot merges only when they are green. If your project has none, setup adds a first one.
 
-## Other agents
+## Your agent
 
-The method was built and tested with Claude Code as the builder and Codex CLI as the reviewer. Agents that read the [Agent Skills](https://agentskills.io) format, such as Codex CLI, OpenCode, Hermes or OpenClaw, can load the skills too, but this has not been tested yet:
+The method, the files in your repository, the scripts and the dashboard are the same everywhere. This is what differs; the agents read the details in [`reference/hosts.md`](plugins/pilot/reference/hosts.md).
 
-- Copy the folders in `plugins/pilot/skills/` into your agent's skills folder and call them by name (`start`, `workstream`…) instead of `/pilot:start`.
-- Where a skill starts a linked session for a workstream, open a separate agent session yourself in that workstream's git worktree and give it the brief the pilot wrote.
-- Where a skill mentions `CLAUDE.md`, use your agent's instructions file (often `AGENTS.md`).
+| | Claude Code | Codex | OpenCode | Hermes | OpenClaw |
+|---|---|---|---|---|---|
+| Install | plugin | plugin | link | link | link |
+| Builds a version | yes | yes | yes | yes | yes |
+| Can review pull requests | yes | yes (default) | yes | no | no |
+| Workstreams open in | desktop app or `tmux` | `tmux` | `tmux` | `tmux` | `tmux` |
+| Models | `opus`, `sonnet`, `haiku` | GPT models | yours, one per tier | yours, one per tier | yours, one per tier |
+| pilot's cloud mode | yes | no | no | no | no |
 
-Reports and pull requests that make it work well on another agent are very welcome.
+- **Reviewer**: a review is worth most when it comes from another agent than the one that wrote the code. Setup writes your choice in `docs/pilot/PROJECT.md`: `codex` by default, `claude` if Codex builds, `opencode` otherwise.
+- **How far it has been tested**: the method was built over real releases with Claude Code building and Codex reviewing. With Codex building, commands were run on a real model in December 2026, and both Codex and Claude Code reviewed a test pull request with the script. In OpenCode 1.19, Hermes 0.19 and OpenClaw 2026.9, installation, commands and access to the files were checked with a simulated model only. No full version has been shipped with these four agents yet.
+
+Reports from other agents are very welcome.
 
 ## Adapting it
 
@@ -193,9 +229,9 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 
 - Nothing irreversible without your explicit approval in the conversation: production data, store submission, publishing, tags and releases, developer-portal changes.
 - Merges go only through `scripts/pilot/merge-pr.sh`, which refuses unless the PR head is exactly the SHA Codex reviewed and every check is green.
-- Codex runs read-only in a detached worktree.
+- The reviewer only reads, in a detached worktree: Codex in its sandbox, Claude Code and OpenCode without any tool that writes or runs a command.
 - `/pilot:disk-cleanup` deletes nothing unless asked (`--apply-safe`), never touches a protected path, tracked files, a booted simulator or a worktree with an open PR or uncommitted work, and logs every removal.
-- The scripts that merge, report and delete (`merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) have tests that run on every PR of this repository (`node --test 'tests/*.test.mjs'`).
+- The scripts that review, merge, report and delete (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) have tests that run on every PR of this repository (`node --test 'tests/*.test.mjs'`).
 
 ## Contributing
 

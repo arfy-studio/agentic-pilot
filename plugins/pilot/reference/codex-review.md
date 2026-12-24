@@ -1,6 +1,6 @@
 # The Codex review loop
 
-The owner never copy-pastes anything to Codex. The workstream that opened the PR runs the review itself with the Codex CLI, handles it and re-runs until the verdict is favorable. The pilot steps in only at the pre-merge check (and to arbitrate a contested finding).
+The owner never copy-pastes anything to Codex. The workstream that opened the PR runs the review itself with the Codex CLI (or the reviewer named in `PROJECT.md`: `hosts.md`, "Who reviews"), handles it and re-runs until the verdict is favorable. The pilot steps in only at the pre-merge check (and to arbitrate a contested finding).
 
 ## 1. Before each pass: a PR comment
 
@@ -18,7 +18,7 @@ bash scripts/pilot/codex-review.sh <PR> "vX.Y.Z · workstream L"
 
 The script reads the PR, preloads linked issues and previous reviews (the Codex sandbox may not reach GitHub), creates a detached worktree on the head SHA, runs `codex exec` read-only (Codex follows `AGENTS.md`), posts **one** review on the PR (header `vX.Y.Z · workstream L · PR #n · SHA <sha>`, findings P0–P3 numbered P1.1, P2.1…, verdict, what was not checked) and prints it. It takes a few minutes: run it in the background and wait for the notification.
 
-`CODEX_MODEL=<id>` picks the model for a pass; without it, Codex uses its configured default. Always pass the review model of `docs/pilot/PROJECT.md` (section "Models", the strong tier): a review is never run on a lighter model to save tokens. A `model_not_found` error means the model left your plan: `codex debug models` lists the current ones. `REVIEW_LANGUAGE` sets the language of the review (default English).
+`PILOT_REVIEWER=codex|claude|opencode` picks the reviewer (default `codex`) and `REVIEW_MODEL=<id>` its model for a pass (`CODEX_MODEL` still works for Codex); without it, the reviewer uses its configured default. Always pass the review model of `docs/pilot/PROJECT.md` (section "Models", the strong tier): a review is never run on a lighter model to save tokens. A `model_not_found` error means the model left your plan: `codex debug models` lists the current ones. `REVIEW_LANGUAGE` sets the language of the review (default English).
 
 ## 3. Handle the review
 

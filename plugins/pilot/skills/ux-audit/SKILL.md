@@ -6,6 +6,8 @@ argument-hint: "[journeys to audit]"
 
 # UX audit
 
+> Not in Claude Code? Read `../../reference/hosts.md` first: it translates the commands, sessions, subagents and reviewer named here.
+
 Read `../../reference/ux-method.md` and the product compass in `docs/pilot/PROJECT.md`.
 
 1. **Pick five journeys** (or the ones given): first launch, the core loop, paying, finding content, coming back after a week. Confirm them in one line, don't wait.
