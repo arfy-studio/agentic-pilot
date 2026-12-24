@@ -34,6 +34,7 @@
 | E2E summary for a SHA | … |
 | QA sheet (every screen of a SHA) | … |
 | Start the product and check a change | see `.claude/skills/verify/SKILL.md` |
+| Design check (websites, optional) | … (for example `npx impeccable detect <URL>`; leave empty if not used) |
 | Preview / staging deploy | … |
 | Distribution build | … |
 | Submit / production deploy | … (only after the owner's explicit OK) |

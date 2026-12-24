@@ -15,5 +15,5 @@ Don't say it is done while a point fails.
 4. Captures of every touched screen at the tier-1 sizes of `PROJECT.md`, in the source language and the most fragile one (longest text, non-Latin script). Compare with the mockups; fix unjustified gaps, list the others in the workstream file.
 5. Offline, first launch, long text, reduced motion, screen reader on the main elements, large text.
 6. **Gestures, not only screens**: keyboard over fields, camera/photo, mic, back gesture, rotation or resize where relevant.
-7. **Experience checklist** against the product compass and the charter (`../../reference/ux-method.md`): would this read as AI-made anywhere? Is the hierarchy obvious to a first-time user?
+7. **Experience checklist** against the product compass and the charter (`../../reference/ux-method.md`): would this read as AI-made anywhere? Is the hierarchy obvious to a first-time user? Look at the captures of step 4 with `../../reference/design-quality.md` (§2 to §4), and run its mechanical check (§5) if the project uses it. Fix what the build added; a reflex already in the validated mockup is reported to the pilot, not changed here.
 8. Tick the definition of done in the workstream file and summarise. Then `/pilot:deliver`.

@@ -27,10 +27,7 @@ The mockups workstream audits the **five key journeys** (e.g. first launch, the 
 From the audit, a **one-page charter** the owner validates once: the feeling, the voice, motion principles, what "native" means here, and the anti-patterns to avoid. It becomes part of the review: every PR that changes something visible fills a short experience checklist against it.
 
 ### Things that read as AI-made (treat as defects)
-- Filler meta copy ("about 4 minutes", "Let's get started!", "Unlock your potential").
-- Generic gradients, glassmorphism everywhere, emoji as icons, centered-everything hero layouts.
-- Identical card grids for different kinds of content; vague labels ("Explore", "Discover") where a precise verb exists.
-- Motion added for decoration rather than feedback; no reduced-motion variant.
+The list, the quality floor and how bold each kind of screen should be are in `design-quality.md`. The charter names the ones that matter most here **and the ones this product chose on purpose**: Codex reads the charter in the repository, not the plugin's files.
 
 ## 5. Validation on animated previews only
 

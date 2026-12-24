@@ -159,7 +159,7 @@ You type `setup` and `start`. The pilot and its workstreams call most of the oth
 | `/pilot:deliver #n` | open the PR with its evidence |
 | `/pilot:fix-review <PR>` | run the Codex review (two passes at most) until favorable |
 | `/pilot:decisions X.Y.Z` | run your decisions desk |
-| `/pilot:product-call` | frame a product decision, or rank the next version |
+| `/pilot:product-call` | frame a product decision, rank the next version, or test a new idea before building it |
 | `/pilot:mockups X.Y.Z` | mockups, animated previews, design PRs |
 | `/pilot:ux-audit` | audit the key journeys against best-in-class references |
 | `/pilot:acceptance X.Y.Z` | acceptance, build, beta, submission, release |
@@ -200,6 +200,10 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 ## Contributing
 
 Lessons from your own incidents are the most valuable contribution. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits
+
+Two open source projects made pilot better, and their ideas are adapted here with credit: [gstack](https://github.com/garrytan/gstack) by Garry Tan (MIT) for the product questions, and [impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache 2.0) for design quality. Neither is needed to use pilot. What comes from where: [NOTICE.md](plugins/pilot/NOTICE.md).
 
 ## License
 
