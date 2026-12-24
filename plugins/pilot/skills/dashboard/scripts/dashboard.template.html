@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Version dashboard</title>
+<!-- One self-contained page: data, fonts and icons are inlined by dashboard.mjs. The rules
+     that decide each state live in model.mjs; this file only draws them. -->
+<style>
+/*__FONTS__*/
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --shell: #f4f4f6; --shell-line: #e9e9ed; --card: #ffffff; --card-line: #e4e4e9; --well: #ebebee;
+  --ink: #131316; --ink-2: #57575f; --ink-3: #64646e; --line: #dfdfe5; --hair: #ededf1;
+  --accent: #4f5cf0; --run: var(--accent); --run-ink: color-mix(in oklab, var(--accent) 82%, #000); --run-soft: color-mix(in oklab, var(--accent) 10%, var(--card)); --run-line: color-mix(in oklab, var(--accent) 28%, var(--card));
+  --ok: #298d39; --ok-ink: #1d6e2b; --ok-soft: #e4f1e5; --ok-line: #aed4b3;
+  --bad: #cf2740; --bad-ink: #ab1730; --bad-soft: #fce8ea; --bad-line: #f1b3bb;
+  --warn: #b86e00; --warn-ink: #8a5200; --warn-soft: #fdf1dc; --warn-line: #efcf96;
+  --btn: linear-gradient(#26262a, #0e0e10); --btn-ink: #ffffff; --tile: linear-gradient(#2b2b30, #0c0c0e);
+  --lift: 0 1px 1px rgb(20 20 40 / .05), 0 2px 6px -2px rgb(20 20 40 / .07);
+  --font: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; --mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+  --out: cubic-bezier(.23, 1, .32, 1); --in-out: cubic-bezier(.77, 0, .175, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0d; --shell: #151518; --shell-line: #232328; --card: #1c1c20; --card-line: #2c2c32; --well: #26262b;
+  --ink: #f4f4f6; --ink-2: #b4b4bd; --ink-3: #9c9ca6; --line: #3a3a42; --hair: #29292f;
+  --run: color-mix(in oklab, var(--accent) 80%, #fff); --run-ink: color-mix(in oklab, var(--accent) 45%, #fff); --run-soft: color-mix(in oklab, var(--accent) 22%, var(--card)); --run-line: color-mix(in oklab, var(--accent) 50%, var(--card));
+  --ok: #4fb862; --ok-ink: #86d694; --ok-soft: #1b3321; --ok-line: #2f5d39;
+  --bad: #f0596e; --bad-ink: #ff9aa8; --bad-soft: #3d1b21; --bad-line: #74303b;
+  --warn: #e0a040; --warn-ink: #f1c27a; --warn-soft: #38290f; --warn-line: #694c1b;
+  --btn: linear-gradient(#ffffff, #dcdce2); --btn-ink: #131316; --lift: 0 1px 2px rgb(0 0 0 / .4);
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/22px var(--font); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+:focus-visible { outline: 2px solid var(--run); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ico { width: 18px; height: 18px; fill: currentColor; flex: none; display: block; }
+.ok { --c: var(--ok); --ci: var(--ok-ink); --cs: var(--ok-soft); --cl: var(--ok-line); }
+.bad { --c: var(--bad); --ci: var(--bad-ink); --cs: var(--bad-soft); --cl: var(--bad-line); }
+.warn { --c: var(--warn); --ci: var(--warn-ink); --cs: var(--warn-soft); --cl: var(--warn-line); }
+.run { --c: var(--run); --ci: var(--run-ink); --cs: var(--run-soft); --cl: var(--run-line); }
+.idle { --c: var(--ink-3); --ci: var(--ink-2); --cs: var(--well); --cl: var(--line); }
+
+/* Shells and cards */
+main { max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+.shell { background: var(--shell); border: 1px solid var(--shell-line); border-radius: 30px; padding: 14px; display: grid; gap: 12px; grid-template-rows: auto; grid-auto-rows: auto; }
+.two .shell { grid-template-rows: auto 1fr; }
+.card { background: var(--card); border: 1px solid var(--card-line); border-radius: 18px; box-shadow: var(--lift); padding: 20px; position: relative; }
+.head { display: flex; align-items: center; gap: 12px; padding: 6px 8px 4px; min-height: 44px; }
+.head h2 { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; }
+.head .n { color: var(--ink-3); }
+.head .end { margin-left: auto; }
+.two { display: grid; gap: 20px; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.two > :only-child { grid-column: 1 / -1; }
+.inner { display: grid; gap: 12px; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.pill { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border-radius: 15px; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--ci); background: var(--cs); border: 1px solid var(--cl); }
+.pill .ico { width: 15px; height: 15px; }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.pill .of { opacity: .75; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--ci); background: var(--cs); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 22px; background: var(--btn); color: var(--btn-ink); font-weight: 500; white-space: nowrap; transition: transform 140ms var(--out); }
+.btn:active, .round:active { transform: scale(.97); }
+.round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--shell); border: 1px solid var(--line); color: var(--ink-2); transition: transform 140ms var(--out), color 140ms ease; }
+.seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 4px; gap: 2px; border-radius: 22px; background: var(--well); border: 1px solid var(--shell-line); }
+.seg > * { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 17px; color: var(--ink-2); font-weight: 500; font-size: 14px; white-space: nowrap; transition: color 140ms ease; }
+.seg > [aria-pressed="true"], .seg > [aria-current] { background: var(--card); color: var(--ink); box-shadow: var(--lift); }
+.seg .mono { color: var(--ink-3); }
+
+/* Header */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; padding: 8px 8px 4px; }
+.tile { width: 48px; height: 48px; border-radius: 13px; background: var(--tile); color: #fff; display: grid; place-items: center; flex: none; font-weight: 600; font-size: 17px; overflow: hidden; }
+.tile .ico { width: 24px; height: 24px; }
+.tile img { width: 100%; height: 100%; object-fit: cover; }
+.who { flex: 1 1 200px; }
+.who h1 { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.015em; }
+.who p { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who select { appearance: none; border: 0; background: none; padding: 0; max-width: 100%; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; cursor: pointer; }
+.top .pills, .top .acts { display: flex; gap: 8px; align-items: center; position: relative; }
+.roll { display: inline-block; overflow: hidden; height: 20px; line-height: 20px; vertical-align: middle; }
+.roll > span { display: block; }
+
+/* Pipeline */
+.say { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 4px 24px; padding: 8px 8px 0; }
+.say h2 { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; font-weight: 600; letter-spacing: -.03em; text-wrap: balance; }
+.say h2 { flex: 1 1 0; }
+.say p { color: var(--ink-2); margin-top: 6px; flex-basis: 100%; }
+.pct { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; font-weight: 500; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.pct small { font-size: 15px; font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
+.pipe { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 34px 0 12px; }
+.stage { position: relative; }
+.stage button { display: grid; justify-items: center; gap: 4px; width: 100%; padding: 6px 2px 10px; border-radius: 16px; text-align: center; }
+.stage .label { margin-top: 12px; font-weight: 500; color: var(--ink-3); transition: color 200ms ease; overflow-wrap: anywhere; }
+.stage .label::after { content: ""; display: block; width: 18px; height: 2px; border-radius: 1px; margin: 5px auto 0; background: var(--ink); opacity: 0; transform: scaleX(.5); transition: opacity 180ms var(--out), transform 180ms var(--out); }
+.stage [aria-pressed="true"] .label::after { opacity: 1; transform: none; }
+.stage:not(.todo) .label { color: var(--ink); }
+.stage .m { color: var(--ink-3); order: 0; }
+.node { position: relative; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-3); background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); transition: background-color 260ms ease, box-shadow 260ms ease, color 200ms ease; }
+.node .ico { width: 22px; height: 22px; }
+.node .face { grid-area: 1 / 1; opacity: 0; transform: scale(.9); filter: blur(3px); transition: opacity 220ms var(--out), transform 220ms var(--out), filter 220ms var(--out); }
+.stage:not(.done, .failed) .f-icon, .stage.done .f-ok, .stage.failed .f-bad { opacity: 1; transform: none; filter: none; }
+.stage.done .node { background: var(--ok-soft); box-shadow: inset 0 0 0 1.5px var(--ok-line); color: var(--ok-ink); }
+.stage.failed .node { background: var(--bad-soft); box-shadow: inset 0 0 0 1.5px var(--bad-line); color: var(--bad-ink); }
+.stage.running .node { background: var(--run-soft); box-shadow: inset 0 0 0 1.5px var(--run-line); color: var(--run-ink); }
+.node svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); opacity: 0; transition: opacity 200ms ease; }
+.stage.running .ring { opacity: 1; }
+.ring circle { fill: none; stroke: var(--run); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p)); transition: stroke-dashoffset 900ms var(--in-out); }
+.ring.nil circle { stroke-linecap: butt; }
+.halo { position: absolute; inset: -6px; border-radius: 50%; box-shadow: 0 0 0 2.5px var(--run-line); opacity: 0; transform: scale(.92); transition: opacity 260ms var(--out), transform 260ms var(--out); }
+.stage.failed .halo { box-shadow: 0 0 0 2.5px var(--bad-line); } .stage.done .halo { box-shadow: 0 0 0 2.5px var(--ok-line); }
+.stage.current .halo { opacity: 1; transform: none; }
+.stage.current.running .halo { animation: breathe 2.4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .35; transform: scale(1.07); } }
+.wire { position: absolute; top: 31px; left: calc(50% + 38px); right: calc(-50% + 38px); height: 2.5px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.wire i { position: absolute; inset: 0; border-radius: 2px; background: var(--run); transform: scaleX(calc(var(--p) / 100)); transform-origin: left; transition: transform 900ms var(--in-out), background-color 300ms ease; }
+.stage.done .wire i { background: var(--ok); } .stage.failed .wire i { background: var(--bad); }
+.stage:last-child .wire { display: none; }
+
+/* Step lists: icon, connector, text */
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.panel-head h3 { font-size: 16px; font-weight: 600; }
+.panel-head .mono { color: var(--ink-3); }
+.live-text { color: transparent; background: linear-gradient(90deg, var(--ink-3) 0 35%, var(--ink) 50%, var(--ink-3) 65%) 0 0 / 250% 100%; background-clip: text; -webkit-background-clip: text; animation: shine 2.6s linear infinite; }
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -25% 0; } }
+.steps > li { position: relative; display: flex; gap: 12px; padding: 6px 0; color: var(--ink-2); }
+.steps > li > .ico, .steps > li > .spin { margin-top: 2px; }
+.steps > li:not(:last-child)::after { content: ""; position: absolute; left: 8.5px; top: 29px; bottom: -4px; width: 1px; background: var(--line); }
+.steps .t { flex: 1; overflow-wrap: anywhere; }
+.steps .note { flex: none; max-width: 45%; font-size: 14px; color: var(--ci, var(--ink-3)); text-align: right; }
+.steps > .run > .ico { color: var(--run); } .steps > .run .t { color: var(--ink); }
+.steps > .ok > .ico { color: var(--ok); } .steps > .ok .t { color: var(--ok-ink); font-weight: 500; }
+.steps > .bad > .ico { color: var(--bad); } .steps > .bad .t { color: var(--bad-ink); font-weight: 500; }
+.steps > .warn > .ico { color: var(--warn); } .steps > .warn .t { color: var(--warn-ink); font-weight: 500; }
+button.t { min-height: 28px; margin: -3px 0; }
+a.t, .t a { transition: color 140ms ease; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--run-line); border-top-color: var(--run); animation: spin 900ms linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.bar { height: 10px; margin-top: 7px; width: min(190px, 60%); border-radius: 5px; background: linear-gradient(90deg, var(--well) 0 35%, var(--hair) 50%, var(--well) 65%) 0 0 / 250% 100%; animation: shine 1.8s linear infinite; }
+.call { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--warn-soft); color: var(--ink); }
+.call:first-child { margin-top: 0; }
+.call b { display: flex; align-items: center; gap: 8px; color: var(--warn-ink); font-weight: 600; margin-bottom: 4px; }
+.call p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.queue { margin-top: 10px; color: var(--ink-2); font-size: 14px; }
+
+/* Workstream lanes */
+.lanes { padding: 6px 20px; }
+.lane { border-top: 1px solid var(--hair); }
+.lane:first-of-type { border-top: 0; }
+.lane summary, .lane-cols { display: grid; grid-template-columns: 34px minmax(0, 1.1fr) minmax(300px, 1.5fr) minmax(150px, .7fr) 18px; align-items: center; gap: 16px; }
+.lane summary { padding: 14px 0; cursor: pointer; list-style: none; border-radius: 10px; }
+.lane summary::-webkit-details-marker { display: none; }
+.lane-cols { padding: 10px 0 6px; color: var(--ink-3); font-size: 13px; }
+.letter { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-weight: 600; background: var(--well); color: var(--ink); }
+.lane .name b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; align-items: center; }
+.dots i { width: 16px; height: 5px; border-radius: 3px; background: var(--line); transition: background-color 260ms ease; }
+.dots .done { background: var(--ok); } .dots .doing { background: var(--run); }
+.dots span { margin-left: 6px; color: var(--ink-3); font-size: 13px; }
+.mini { display: grid; grid-template-columns: repeat(5, 1fr); }
+.mini span { position: relative; display: grid; place-items: center; height: 24px; }
+.lane-cols .mini span { height: auto; } .lane-cols .mini span::after { display: none; }
+.mini i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ok-ink); z-index: 1; transition: background-color 260ms ease, box-shadow 260ms ease; }
+.mini .ico { width: 12px; height: 12px; }
+.mini span:not(:last-child)::after { content: ""; position: absolute; top: 11px; left: calc(50% + 14px); right: calc(-50% + 14px); height: 2px; border-radius: 1px; background: var(--line); transition: background-color 300ms ease; }
+.mini .past i { background: var(--ok-soft); box-shadow: inset 0 0 0 1.5px var(--ok-line); }
+.mini .past::after { background: var(--ok) !important; }
+.mini .now i { background: var(--cs); box-shadow: inset 0 0 0 2px var(--c), 0 0 0 3px var(--cs); color: var(--ci); }
+.lane .state { display: flex; justify-content: flex-end; }
+.chev { width: 18px; height: 18px; color: var(--ink-3); transition: transform 200ms var(--out); }
+.lane[open] .chev { transform: rotate(90deg); }
+.lane .more { padding: 2px 0 16px 50px; }
+
+/* Tests, bugs, issues */
+.split { display: flex; gap: 3px; height: 12px; margin-bottom: 14px; }
+.split i { border-radius: 4px; background: var(--c); flex: var(--n) 1 0; min-width: 6px; transition: flex-grow 700ms var(--in-out); }
+.split .idle { background: var(--line); } .split .warn { background: var(--warn); }
+.cells { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-bottom: 18px; }
+.cells p { font-size: 13px; color: var(--ink-3); margin-bottom: 5px; }
+.cells div div { display: flex; flex-wrap: wrap; gap: 4px; max-width: 260px; }
+.cell { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--cs); color: var(--ci); box-shadow: inset 0 0 0 1px var(--cl); transition: background-color 260ms ease, box-shadow 260ms ease; }
+.cell .ico { width: 14px; height: 14px; }
+.cell.idle { background: transparent; }
+.cell .spin { width: 12px; height: 12px; }
+.rows > li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-top: 1px solid var(--hair); }
+.rows > li:first-child { border-top: 0; }
+.rows .ico { margin-top: 2px; color: var(--c, var(--ink-3)); }
+.rows .spin { margin-top: 2px; }
+.rows .t { flex: 1; overflow-wrap: anywhere; }
+.rows .t .mono { color: var(--ink-3); margin-right: 8px; }
+.rows .sub { display: block; font-size: 14px; color: var(--ink-3); }
+.rows .bad-text { color: var(--bad-ink); }
+.rows .end { flex: none; display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: 14px; max-width: 45%; }
+.make { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 16px; background: var(--btn); color: var(--btn-ink); font-size: 14px; font-weight: 500; white-space: nowrap; }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); margin: 2px 0 12px; }
+.flow div { position: relative; display: grid; justify-items: center; gap: 6px; font-size: 13px; color: var(--ink-3); text-align: center; }
+.flow b { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink-3); }
+.flow .on b { background: var(--cs); box-shadow: inset 0 0 0 1.5px var(--cl); color: var(--ci); } .flow .on { color: var(--ink); }
+.flow div:not(:last-child)::after { content: ""; position: absolute; top: 18px; left: calc(50% + 26px); right: calc(-50% + 26px); height: 2px; background: var(--line); }
+.empty { color: var(--ink-3); }
+.seg + .rows { margin-top: 6px; }
+.showall { margin-top: 8px; color: var(--ink-2); font-weight: 500; height: 36px; }
+.feed .d { flex: none; width: 88px; color: var(--ink-3); }
+footer { color: var(--ink-3); font-size: 14px; padding: 4px 22px 20px; display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: space-between; }
+.fresh.old { color: var(--warn-ink); font-weight: 500; }
+
+/* Menus */
+.pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 5; width: 320px; max-width: calc(100vw - 48px); padding: 8px; border-radius: 20px; background: var(--card); border: 1px solid var(--card-line); box-shadow: 0 12px 40px -8px rgb(20 20 40 / .22); transform-origin: top right; transition: opacity 160ms var(--out), transform 160ms var(--out), visibility 160ms; }
+.pop[data-off] { opacity: 0; transform: scale(.97); visibility: hidden; pointer-events: none; }
+.pop .item { display: flex; gap: 12px; width: 100%; padding: 11px 12px; border-radius: 13px; }
+.pop .item .ico { margin-top: 2px; color: var(--ink-2); }
+.pop .item b { display: block; font-weight: 500; } .pop .item span span { color: var(--ink-3); font-size: 14px; line-height: 19px; display: block; }
+.pop fieldset { border: 0; margin: 0; padding: 10px 12px; } .pop legend { padding: 0 0 8px; font-weight: 500; float: left; width: 100%; } .pop legend + * { clear: both; }
+.pop label.check { display: flex; align-items: center; gap: 10px; min-height: 34px; cursor: pointer; } .pop input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.sw { display: flex; gap: 10px; } .sw button { width: 32px; height: 32px; border-radius: 50%; background: var(--s); } .sw [aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--s); }
+@media (hover: hover) and (pointer: fine) {
+  .pop .item:hover { background: var(--shell); } .round:hover { color: var(--ink); } .seg > :hover { color: var(--ink); }
+  a.t:hover, .t a:hover { color: var(--run-ink); } .stage button:hover .label { color: var(--ink); }
+}
+
+/* Demo player */
+.player { position: sticky; bottom: 16px; z-index: 4; justify-self: center; display: flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px; border-radius: 30px; background: var(--card); border: 1px solid var(--card-line); box-shadow: 0 10px 30px -8px rgb(20 20 40 / .25); }
+.player .round { background: var(--btn); color: var(--btn-ink); border: 0; }
+.player input { width: min(260px, 36vw); accent-color: var(--accent); }
+
+/* Entrances: one per block, only on the first paint */
+.enter .shell { animation: enter 480ms var(--out) both; }
+.enter .shell:nth-of-type(2), .enter .two { animation-delay: 60ms; }
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+.swap-in { animation: swap-in 240ms var(--out); }
+@keyframes swap-in { from { opacity: 0; filter: blur(5px); transform: translateY(3px); } }
+
+@media (max-width: 1020px) { .two, .inner { grid-template-columns: minmax(0, 1fr); }
+  .lane summary { grid-template-columns: 34px minmax(0, 1fr) auto 18px; } .lane .mini { grid-row: 2; grid-column: 2 / -1; } .lane-cols { display: none; }
+}
+@media (max-width: 900px) { .btn.ex { width: 44px; padding: 0; font-size: 0; gap: 0; } .wire { left: calc(50% + 32px); right: calc(-50% + 32px); } }
+@media (max-width: 760px) {
+  main { padding: 10px; gap: 12px; } .shell { border-radius: 26px; padding: 8px; gap: 8px; } .card { border-radius: 18px; padding: 16px; } .lanes { padding: 2px 16px; }
+  .who { flex-basis: 130px; } .pct small { display: none; } .top .acts { margin-left: auto; } .top .pills { order: 3; flex-basis: 100%; }
+  .say { padding: 4px 0 0; }
+  .lane .name b { white-space: normal; } .lane .more { padding-left: 0; } .feed .d { width: 74px; }
+  .rows .ws { display: none; } #tests .rows > li, #bugs .rows > li:has(.make) { flex-wrap: wrap; } #tests .rows .t, #bugs .rows > li:has(.make) .t { flex: 1 1 calc(100% - 34px); } #tests .rows .end, #bugs .rows > li:has(.make) .end { margin-left: 30px; max-width: none; }
+}
+@media (max-width: 620px) {
+  /* The pipeline turns vertical: every label stays readable on a phone. */
+  .pipe { grid-auto-flow: row; padding: 20px 0 0; }
+  .stage button { grid-template-columns: 44px minmax(0, 1fr) auto; justify-items: start; align-items: center; gap: 14px; padding: 6px 4px 18px 6px; text-align: left; }
+  .stage:last-child button { padding-bottom: 4px; }
+  .stage .label { margin: 0; } .stage .label::after { margin-inline: 0; margin-bottom: -7px; }
+  .node { width: 44px; height: 44px; } .node .ico { width: 20px; height: 20px; }
+  .wire { top: 57px; bottom: 1px; left: 27px; right: auto; width: 2.5px; height: auto; } .wire i { transform: scaleY(calc(var(--p) / 100)); transform-origin: top; }
+}
+/* Compact view (#card): the release card alone, to embed in another page. */
+.card-only main { max-width: 760px; padding: 0; } .card-only main > :not(#hero), .card-only .acts, .card-only .inner > :last-child, .card-only footer { display: none; } .card-only .inner { grid-template-columns: minmax(0, 1fr); } .card-only body { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
+  .live-text { color: var(--ink); background: none; }
+}
+@media print {
+  @page { margin: 9mm; size: A4; }
+  *, *::before, *::after { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+  body { zoom: .62; } main { max-width: none; padding: 0; gap: 14px; } .acts, .player, .showall, .chev, .make { display: none !important; }
+  .inner, .two { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } .shell { break-inside: avoid; } .card { box-shadow: none; } .live-text { color: var(--ink); background: none; }
+}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+let DATA = /*__DATA__*/null;
+const ICONS = /*__ICONS__*/null;
+const toShared = /*__TO_SHARED__*/null;
+// The page as it was written, to export a copy with other data.
+const SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+// ── Words ──
+const WORDS = {
+  en: {
+    release: "Release {v}", none: "No version in progress", noneHelp: "Open a milestone named vX.Y.Z to see it here.",
+    scope: "Scope", design: "Mockups", build: "Build", review: "Review", tests: "Tests", beta: "Beta", released: "Released", stage_release: "Release",
+    h_scope: "Splitting the work", h_design: "Approving the mockups", h_build: "Building the version", h_review: "Reviewing the code", h_tests: "Testing the build", h_beta: "In the hands of testers", h_release: "Getting released", h_released: "Version {v} is released",
+    h_failed: "{n} test fails|{n} tests fail", h_other: "{label} in progress", next: "Next: {text}", overall: "of the way to release",
+    step: "Step", health_ok: "On track", health_warn: "Waiting for you", health_bad: "Needs fixing", health_done: "Released", health_idle: "Not started",
+    issuesIn: "{n} ticket in this version|{n} tickets in this version", wsPlanned: "{n} workstream planned|{n} workstreams planned", unassigned: "{n} ticket without a workstream|{n} tickets without a workstream", scopeDone: "Scope is set",
+    mockupsDone: "{done} of {total} mockups approved", wsWaitsMockup: "Workstream {ws} waits for a mockup", designDone: "Every mockup is approved",
+    delivered: "{done} of {total} tickets delivered", wsBlocked: "{ws} is blocked", more: "and {n} more", notStarted: "{n} ticket not started|{n} tickets not started", buildDone: "Every ticket is delivered",
+    prsMerged: "{n} pull request merged|{n} pull requests merged", reviewDone: "Every pull request is reviewed and merged", ciRed: "{n} check fails|{n} checks fail", noReview: "Waiting for review", draft: "Draft", staleReview: "Changed since review", findings: "{n} point to fix|{n} points to fix", ciRunning: "Checks running", readyToMerge: "Ready to merge",
+    candidate: "Testing build {build}", noTests: "The test list comes with the first candidate build", passed: "{n} test passed|{n} tests passed", stale: "{n} result from an older build|{n} results from an older build", failed: "{n} test failed|{n} tests failed", ticketsToCreate: "{n} bug ticket to create|{n} bug tickets to create", testsLeft: "{n} test left to run|{n} tests left to run", testsDone: "Every test passed",
+    published: "v{v} is published", notReached: "Not reached yet", seriousBugs: "{n} serious bug open|{n} serious bugs open", stageFailed: "{stage} failed", prsRed: "{n} pull request with failing checks|{n} pull requests with failing checks", prsToFix: "{n} pull request to correct after review|{n} pull requests to correct after review",
+    attention: "Needs attention", clear: "Nothing is wrong and nothing waits for you", clearShared: "Nothing is wrong", yourCall: "Your decision", queued: "Then {n} more decision|Then {n} more decisions",
+    workstreams: "Workstreams", p0: "Scope", p1: "Build", p2: "Review", p3: "Ready", p4: "Merged", blocked: "Blocked", waiting: "Waiting", fixes: "{n} to fix", red: "Checks fail", s0: "To scope", s1: "In progress", s2: "In review", s3: "Ready to merge", s4: "Merged", ofTickets: "{done}/{total} tickets",
+    t_failed: "Failed", t_running: "Running", t_todo: "To run", t_passed: "Passed", t_blocked: "Blocked", t_stale: "Older build", t_skipped: "Skipped", create: "Create ticket", ticket: "Ticket #{n}", noTestsYet: "No test yet. They appear when the acceptance list is written.", other: "Other",
+    bugs: "Bugs", b_create: "To create", b_open: "Open", b_fixing: "Being fixed", b_fixed: "Fixed", noBugs: "No bug found so far.", foundOwner: "Found by you", fixIn: "Fix in #{n}",
+    issues: "Tickets", left: "Left to do", done: "Done", doing: "In progress", allDone: "Nothing left to do.", nothingDone: "Nothing delivered yet.", showAll: "Show all {n}", inBranch: "Merged in {b}",
+    activity: "Activity", noLog: "No activity yet.", updated: "Updated {t}", now: "just now", min: "{n} min ago", hour: "{n} h ago", day: "{n} day ago|{n} days ago", source: "Built from GitHub and the version folder. Check the pull request and its checks before a merge or a release.", sourceShared: "Progress report. It shows the state at the time above.", sample: "Sample project, made-up data.",
+    export: "Export", x_copy: "Copy the status report", x_copyHelp: "Text for a message, a ticket or a document", x_page: "Download a page to share", x_pageHelp: "Without decisions, log or repository links", x_print: "Print or save as PDF", x_printHelp: "The page as you see it", x_embed: "Copy the embed code", x_embedHelp: "The release card, inside another page", copied: "Copied", copyFailed: "Copy failed: select the text by hand",
+    customize: "Customize", language: "Language", theme: "Theme", auto: "Auto", light: "Light", dark: "Dark", accent: "Colour", sections: "Sections", keep: "Copy as project settings", keepHelp: "Paste into docs/pilot/dashboard.json", project: "Project", play: "Play", pause: "Pause",
+    r_state: "State", r_done: "Done", r_left: "Left",
+  },
+  fr: {
+    release: "Version {v}", none: "Aucune version en cours", noneHelp: "Ouvrez un jalon nommé vX.Y.Z pour la voir ici.",
+    scope: "Cadrage", design: "Maquettes", build: "Code", review: "Relecture", tests: "Tests", beta: "Bêta", released: "Sortie", stage_release: "Sortie",
+    h_scope: "Découpage du travail", h_design: "Validation des maquettes", h_build: "Développement en cours", h_review: "Relecture du code", h_tests: "Tests en cours", h_beta: "Chez les testeurs", h_release: "Mise en ligne en cours", h_released: "La version {v} est sortie",
+    h_failed: "{n} test échoue|{n} tests échouent", h_other: "{label} en cours", next: "Ensuite : {text}", overall: "du chemin vers la sortie",
+    step: "Étape", health_ok: "Tout va bien", health_warn: "En attente de vous", health_bad: "À corriger", health_done: "Sortie", health_idle: "Pas commencée",
+    issuesIn: "{n} ticket dans cette version|{n} tickets dans cette version", wsPlanned: "{n} chantier prévu|{n} chantiers prévus", unassigned: "{n} ticket sans chantier|{n} tickets sans chantier", scopeDone: "Le périmètre est fixé",
+    mockupsDone: "{done} maquettes validées sur {total}", wsWaitsMockup: "Le chantier {ws} attend une maquette", designDone: "Toutes les maquettes sont validées",
+    delivered: "{done} tickets livrés sur {total}", wsBlocked: "{ws} est bloqué", more: "et {n} de plus", notStarted: "{n} ticket pas commencé|{n} tickets pas commencés", buildDone: "Tous les tickets sont livrés",
+    prsMerged: "{n} pull request fusionnée|{n} pull requests fusionnées", reviewDone: "Toutes les pull requests sont relues et fusionnées", ciRed: "{n} contrôle échoue|{n} contrôles échouent", noReview: "Attend la relecture", draft: "Brouillon", staleReview: "Modifiée depuis la relecture", findings: "{n} point à corriger|{n} points à corriger", ciRunning: "Contrôles en cours", readyToMerge: "Prête à fusionner",
+    candidate: "Build testé : {build}", noTests: "La liste des tests arrive avec le premier build candidat", passed: "{n} test réussi|{n} tests réussis", stale: "{n} résultat d'un ancien build|{n} résultats d'un ancien build", failed: "{n} test échoué|{n} tests échoués", ticketsToCreate: "{n} ticket de bug à créer|{n} tickets de bug à créer", testsLeft: "{n} test à lancer|{n} tests à lancer", testsDone: "Tous les tests sont réussis",
+    published: "v{v} est publiée", notReached: "Pas encore atteinte", seriousBugs: "{n} bug grave ouvert|{n} bugs graves ouverts", stageFailed: "Échec : {stage}", prsRed: "{n} pull request dont les contrôles échouent|{n} pull requests dont les contrôles échouent", prsToFix: "{n} pull request à corriger après relecture|{n} pull requests à corriger après relecture",
+    attention: "À surveiller", clear: "Aucun problème, et rien ne vous attend", clearShared: "Aucun problème", yourCall: "Votre décision", queued: "Puis {n} autre décision|Puis {n} autres décisions",
+    workstreams: "Chantiers", p0: "Cadrage", p1: "Code", p2: "Relecture", p3: "Prêt", p4: "Fusionné", blocked: "Bloqué", waiting: "En attente", fixes: "{n} à corriger", red: "Contrôles en échec", s0: "À cadrer", s1: "En cours", s2: "En relecture", s3: "Prêt à fusionner", s4: "Fusionné", ofTickets: "{done}/{total} tickets",
+    t_failed: "Échoués", t_running: "En cours", t_todo: "À lancer", t_passed: "Réussis", t_blocked: "Bloqués", t_stale: "Ancien build", t_skipped: "Ignorés", create: "Créer le ticket", ticket: "Ticket #{n}", noTestsYet: "Aucun test pour l'instant. Ils apparaissent quand la liste de recette est écrite.", other: "Autres",
+    bugs: "Bugs", b_create: "À créer", b_open: "Ouverts", b_fixing: "En correction", b_fixed: "Corrigés", noBugs: "Aucun bug trouvé pour l'instant.", foundOwner: "Trouvé par vous", fixIn: "Correction dans #{n}",
+    issues: "Tickets", left: "Reste à faire", done: "Terminé", doing: "En cours", allDone: "Il ne reste rien à faire.", nothingDone: "Rien de livré pour l'instant.", showAll: "Tout afficher ({n})", inBranch: "Fusionné dans {b}",
+    activity: "Activité", noLog: "Aucune activité pour l'instant.", updated: "Mis à jour {t}", now: "à l'instant", min: "il y a {n} min", hour: "il y a {n} h", day: "il y a {n} jour|il y a {n} jours", source: "Construit depuis GitHub et le dossier de version. Vérifiez la pull request et ses contrôles avant une fusion ou une sortie.", sourceShared: "Rapport d'avancement. Il montre l'état à l'heure indiquée.", sample: "Projet d'exemple, données inventées.",
+    export: "Exporter", x_copy: "Copier le rapport d'état", x_copyHelp: "Du texte pour un message, un ticket ou un document", x_page: "Télécharger une page à partager", x_pageHelp: "Sans décisions, journal ni liens vers le dépôt", x_print: "Imprimer ou enregistrer en PDF", x_printHelp: "La page telle que vous la voyez", x_embed: "Copier le code d'intégration", x_embedHelp: "La carte de la version, dans une autre page", copied: "Copié", copyFailed: "Copie impossible : sélectionnez le texte à la main",
+    customize: "Personnaliser", language: "Langue", theme: "Thème", auto: "Auto", light: "Clair", dark: "Sombre", accent: "Couleur", sections: "Sections", keep: "Copier comme réglages du projet", keepHelp: "À coller dans docs/pilot/dashboard.json", project: "Projet", play: "Lire", pause: "Pause",
+    r_state: "État", r_done: "Terminé", r_left: "Reste",
+  },
+};
+const SECTIONS = ["workstreams", "tests", "bugs", "issues", "activity"];
+const COLOURS = ["#4f5cf0", "#0b7a75", "#c2410c", "#a21caf", "#3f3f46"];
+
+// ── Preferences: the project's file first, then what this viewer changed here ──
+const KEY = "pilot-dashboard:" + (DATA.repo?.nameWithOwner || "");
+let mine = {};
+try { mine = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private window */ }
+const pref = (k) => mine[k] ?? DATA.config?.[k];
+const setPref = (k, v) => { mine[k] = v; try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch { /* private window */ } applyPrefs(); draw(true); };
+const lang = () => (pref("lang") in WORDS ? pref("lang") : (navigator.language || "en").startsWith("fr") ? "fr" : "en");
+const t = (k, p = {}) => {
+  if (k === "raw") return p.text;
+  const forms = (WORDS[lang()][k] ?? k).split("|");
+  return forms[forms.length > 1 && (lang() === "fr" ? p.n > 1 : p.n !== 1) ? 1 : 0].replace(/\{(\w+)\}/g, (_, x) => p[x] ?? "");
+};
+const dark = matchMedia("(prefers-color-scheme: dark)"), still = matchMedia("(prefers-reduced-motion: reduce)");
+function applyPrefs() {
+  const root = document.documentElement;
+  // A host page (an artifact viewer) may set the theme itself: follow it when the choice is "auto".
+  const theme = ["light", "dark"].includes(pref("theme")) ? pref("theme") : hostTheme || (dark.matches ? "dark" : "light");
+  if (root.dataset.theme !== theme) root.dataset.theme = theme;
+  root.lang = lang();
+  root.style.setProperty("--accent", pref("accent") || COLOURS[0]);
+}
+const hostTheme = document.documentElement.dataset.theme || "";
+dark.addEventListener("change", applyPrefs);
+
+// ── Small DOM helpers ──
+const el = (tag, props, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) if (v != null && v !== false) k === "class" ? (n.className = v) : k === "on" ? n.addEventListener("click", v) : k.startsWith("--") ? n.style.setProperty(k, v) : n.setAttribute(k, v === true ? "" : v);
+  n.append(...kids.flat(Infinity).filter((c) => c != null && c !== false && c !== ""));
+  return n;
+};
+const icon = (name) => {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  s.setAttribute("viewBox", "0 -960 960 960"); s.setAttribute("class", "ico"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICONS[name] || ICONS.flag); s.append(p);
+  return s;
+};
+const TICK = "M382-300 200-482l57-57 125 125 321-321 57 57-378 378Z", CROSS = "m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z", CHEV = "M504-480 320-664l56-56 240 240-240 240-56-56 184-184Z";
+const glyph = (d) => { const s = icon("flag"); s.firstChild.setAttribute("d", d); return s; };
+const safe = (u) => (/^https:\/\//.test(u || "") ? u : null);
+const text = (u, ...kids) => (safe(u) ? el("a", { class: "t", href: u, target: "_blank", rel: "noopener" }, ...kids) : el("span", { class: "t" }, ...kids));
+const stageName = (s) => s.label || t(s.id === "release" ? "stage_release" : s.id);
+const when = (d) => { const x = new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? d + "T12:00" : d); return isNaN(x) ? d : x.toLocaleDateString(lang(), { day: "numeric", month: "short" }); };
+
+// ── State of the page ──
+let picked = null, open = new Set(), tab = {}, all = new Set(), projects = [], drawn = {}, menu = null;
+
+// A block is rebuilt only when what it shows changed, so live updates do not disturb the rest.
+function block(id, make, ...deps) {
+  const key = JSON.stringify(deps) + lang(), host = document.getElementById(id);
+  if (!host || drawn[id] === key) return;
+  const focus = host.contains(document.activeElement) ? document.activeElement.dataset.f : null;
+  const first = !(id in drawn);
+  drawn[id] = key;
+  host.replaceChildren(...[make()].flat(Infinity).filter(Boolean));
+  if (!first && host.dataset.swap != null) { host.classList.remove("swap-in"); void host.offsetWidth; host.classList.add("swap-in"); }
+  if (focus) host.querySelector(`[data-f="${CSS.escape(focus)}"]`)?.focus();
+}
+
+function frameOf(d) {
+  const has = (s) => (pref("sections") || SECTIONS).includes(s) && (d.config.sections.includes(s) || !d.shared);
+  const shell = (id, title) => el("section", { class: "shell", "aria-labelledby": id + "-h" }, el("div", { class: "head", id: id + "-head" }, el("h2", { id: id + "-h" }, title), el("span", { class: "n", id: id + "-n" }), el("span", { class: "end", id: id + "-end" })), el("div", { class: "card" + (id === "workstreams" ? " lanes" : ""), id }));
+  const pair = (a, b) => { const l = [a, b].filter(has); return l.length ? el("div", { class: "two" }, l.map((s) => shell(s, t(s)))) : null; };
+  return [
+    el("section", { class: "shell", id: "hero" }, el("header", { class: "top", id: "top" }),
+      el("div", { class: "card" }, el("div", { class: "say", id: "say" }), el("ol", { class: "pipe", id: "pipe" })),
+      el("div", { class: "inner" }, el("div", { class: "card" }, el("div", { id: "detail", "data-swap": "", "aria-live": "polite" })), el("div", { class: "card" }, el("div", { id: "attention" })))),
+    has("workstreams") && d.workstreams.length ? shell("workstreams", t("workstreams")) : null,
+    pair("tests", "bugs"), pair("issues", "activity"),
+    d.frames ? el("div", { class: "player", id: "player" }) : null,
+    el("footer", {}, el("span", { class: "fresh", id: "fresh" }), el("span", {}, d.demo ? t("sample") : t(d.shared ? "sourceShared" : "source"))),
+  ].filter(Boolean);
+}
+
+// ── Header ──
+const roll = (node, value) => { // a digit that rolls to its new value
+  const old = node.textContent; if (old === String(value)) return;
+  node.replaceChildren(el("span", {}, String(value)));
+  if (old && !still.matches) node.firstChild.animate([{ transform: "translateY(100%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.23,1,.32,1)" });
+};
+const TONE = { ok: "ok", warn: "warn", bad: "bad", done: "ok", idle: "idle" };
+function header(d) {
+  const name = d.config.name || d.repo.nameWithOwner.split("/").pop();
+  block("top", () => {
+    const img = /^data:image\//.test(d.config.icon) ? el("img", { src: d.config.icon, alt: "" }) : /^\p{L}{1,2}$/u.test(d.config.icon) ? d.config.icon : icon(ICONS[d.config.icon] ? d.config.icon : "box");
+    const others = projects.length > 1 && el("select", { "aria-label": t("project") }, projects.map((p) => el("option", { value: p.slug, selected: location.pathname.startsWith(`/${p.slug}/`) }, p.name + (p.version ? ` ${p.version}` : ""))));
+    if (others) others.addEventListener("change", () => { location.href = `/${others.value}/`; });
+    return [
+      el("div", { class: "tile" }, img),
+      el("div", { class: "who" }, el("h1", {}, d.version ? t("release", { v: d.version }) : name), el("p", {}, others || (safe(d.repo.url) ? el("a", { href: d.repo.url, target: "_blank", rel: "noopener" }, name) : name), d.theme ? ` · ${d.theme}` : "")),
+      d.base != null && d.versions?.length > 1 ? el("nav", { class: "seg", "aria-label": "Versions" }, d.versions.map((v) => el("a", { href: `${d.base}v${v}/`, "aria-current": v === d.version && "page" }, v))) : null,
+      d.version ? el("div", { class: "pills" }, el("span", { class: "pill", id: "health" }), el("span", { class: "pill run", id: "stepPill" }, el("i"), t("step"), el("span", {}, el("span", { class: "roll", id: "stepNow" }), el("span", { class: "of" }, `/${d.stages.length}`)))) : null,
+      el("div", { class: "acts" }, el("button", { class: "round", "aria-label": t("customize"), title: t("customize"), "aria-expanded": "false", "data-f": "cfg", on: () => toggle("cfg") }, icon("tune")),
+        d.version ? el("button", { class: "btn ex", "aria-label": t("export"), "aria-expanded": "false", "data-f": "exp", on: () => toggle("exp") }, icon("share"), t("export")) : null, d.version ? exportMenu() : null, customMenu()),
+    ];
+  }, name, d.version, d.theme, d.versions, projects, d.stages?.length, mine);
+  if (!d.version) return;
+  const h = document.getElementById("health");
+  h.className = "pill " + TONE[d.health];
+  h.replaceChildren(d.health === "done" ? icon("check") : d.health === "bad" ? icon("cross") : el("i"), t("health_" + d.health));
+  document.getElementById("stepPill").hidden = d.released; document.getElementById("stepPill").style.display = d.released ? "none" : "";
+  roll(document.getElementById("stepNow"), d.current + 1);
+}
+
+// ── Pipeline: nodes stay in place and change state, so an update animates ──
+function pipeline(d) {
+  const pipe = document.getElementById("pipe"), ids = d.stages.map((s) => s.id).join() + lang();
+  if (pipe.dataset.ids !== ids) {
+    pipe.dataset.ids = ids;
+    pipe.replaceChildren(...d.stages.map((s) => {
+      const ring = document.createElementNS("http://www.w3.org/2000/svg", "svg"), c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      ring.setAttribute("class", "ring"); ring.setAttribute("viewBox", "0 0 52 52"); for (const [k, v] of [["cx", 26], ["cy", 26], ["r", 24.5], ["pathLength", 100]]) c.setAttribute(k, v); ring.append(c);
+      const face = (k, i) => { i.classList.add("face", k); return i; };
+      return el("li", { class: "stage todo", "--p": 0 }, el("button", { "data-f": "s-" + s.id, on: () => { picked = s.id; draw(); } },
+        el("span", { class: "node" }, el("span", { class: "halo" }), ring, face("f-icon", icon(s.icon)), face("f-ok", glyph(TICK)), face("f-bad", glyph(CROSS))),
+        el("span", { class: "label" }, stageName(s)), el("span", { class: "m mono" })), el("span", { class: "wire" }, el("i")));
+    }));
+  }
+  d.stages.forEach((s, i) => {
+    const li = pipe.children[i], p = s.state === "done" ? 100 : s.total ? Math.round((s.done / s.total) * 100) : 0;
+    li.className = `stage ${s.state}${i === d.current ? " current" : ""}`;
+    li.style.setProperty("--p", s.state === "todo" ? 0 : p);
+    li.querySelector(".ring").classList.toggle("nil", !p);
+    li.querySelector(".m").textContent = s.state === "todo" && !s.done ? (s.total && s.unit !== "steps" ? `${s.total}` : "–") : s.state === "done" ? `${s.total}` : `${s.done}/${s.total}`;
+    const b = li.firstChild; b.setAttribute("aria-pressed", s.id === selected(d).id);
+    b.setAttribute("aria-label", `${stageName(s)}, ${{ todo: t("health_idle"), running: t("doing"), done: t("done"), failed: t("health_bad"), blocked: t("blocked") }[s.state]}, ${s.done}/${s.total}`);
+  });
+}
+const selected = (d) => d.stages.find((s) => s.id === picked) || d.stages[d.current];
+
+function headline(d) {
+  if (d.released) return t("h_released", { v: d.version });
+  const s = d.stages[d.current];
+  if (s.state === "failed" && s.id === "tests") return t("h_failed", { n: d.tests.counts.failed });
+  return !s.label && WORDS.en["h_" + s.id] ? t("h_" + s.id) : t("h_other", { label: stageName(s) });
+}
+let shown = 0;
+const pc = (n) => `${n}${lang() === "fr" ? "\u00a0" : ""}%`;
+function say(d) {
+  block("say", () => [el("h2", {}, headline(d)), el("span", { class: "pct" }, el("span", { id: "pct" }, pc(shown)), el("small", {}, " " + t("overall"))), d.next ? el("p", {}, t("next", { text: d.next })) : null], headline(d), d.next);
+  const node = document.getElementById("pct"), from = shown, to = d.percent, t0 = performance.now();
+  shown = to;
+  if (still.matches || from === to) { node.textContent = pc(to); return; }
+  const tick = (now) => { const k = Math.min(1, Math.max(0, (now - t0) / 800)); if (shown !== to) return; node.textContent = pc(Math.round(from + (to - from) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+addEventListener("beforeprint", () => { const n = document.getElementById("pct"); if (n) n.textContent = pc(DATA.percent); }); // not a number halfway through its count
+
+// ── Stage detail and attention ──
+const word = (s) => t(s.k, s.p);
+const stepItem = (s) => el("li", { class: s.tone || "" }, icon(s.i), text(s.url, word(s)), s.note && t(s.note[0], s.note[1]) ? el("span", { class: "note " + (s.note[2] || "") }, t(s.note[0], s.note[1])) : null);
+function detail(d) {
+  const s = selected(d);
+  block("detail", () => [
+    el("div", { class: "panel-head" }, el("h3", {}, el("span", { class: s.state === "running" ? "live-text" : "" }, stageName(s))), el("span", { class: "mono" }, s.total ? `${s.done}/${s.total}` : "")),
+    el("ul", { class: "steps" }, s.steps.map(stepItem), s.state === "running" && !d.shared ? el("li", { "aria-hidden": "true" }, el("span", { class: "spin" }), el("span", { class: "bar" })) : null),
+  ], s);
+  const jump = (id) => () => document.getElementById(id)?.closest("section").scrollIntoView({ behavior: still.matches ? "auto" : "smooth", block: "start" });
+  block("attention", () => {
+    const list = d.alerts.map((a) => {
+      const label = a.k === "stageFailed" ? t(a.k, { stage: stageName({ id: a.p.stage, label: a.p.label }) }) : word(a);
+      return el("li", { class: a.tone }, icon(a.i), safe(a.url) ? text(a.url, label) : a.to && document.getElementById(a.to) ? el("button", { class: "t", on: jump(a.to) }, label) : text(null, label));
+    });
+    if (!list.length && !d.waiting) list.push(el("li", { class: "ok" }, icon("check"), text(null, t(d.shared ? "clearShared" : "clear"))));
+    return [
+      el("div", { class: "panel-head" }, el("h3", {}, t("attention"))), list.length ? el("ul", { class: "steps" }, list) : null,
+      d.waiting ? el("div", { class: "call" }, el("b", {}, icon("hand"), t("yourCall")), el("p", {}, d.waiting)) : null,
+      d.queue.length ? el("p", { class: "queue" }, t("queued", { n: d.queue.length }) + (d.queue.length <= 3 ? ` : ${d.queue.map((q) => q.topic).join(", ")}`.replace(" :", lang() === "fr" ? " :" : ":") : "")) : null,
+    ];
+  }, d.alerts, d.waiting, d.queue, !!document.getElementById("tests"), !!document.getElementById("bugs"));
+}
+
+// ── Lists ──
+const seg = (id, options) => el("div", { class: "seg", role: "group" }, options.map(([k, label, n]) => el("button", { "aria-pressed": String(tab[id] === k), "data-f": `${id}-${k}`, on: () => { tab[id] = k; tab[id + "!"] = true; draw(); } }, label, el("span", { class: "mono" }, String(n)))));
+// The tab that matters now, until the reader chooses one.
+const autoTab = (id, order, has) => { if (!tab[id + "!"] || !has(tab[id])) { tab[id] = order.find(has) || order[0]; delete tab[id + "!"]; } };
+const rows = (id, list, make, max = 8) => {
+  const long = list.length > max && !all.has(id);
+  return [el("ul", { class: "rows" }, (long ? list.slice(0, max) : list).map(make)), long ? el("button", { class: "showall", on: () => { all.add(id); drawn[id.split(":")[0]] = ""; draw(); } }, t("showAll", { n: list.length })) : null];
+};
+const head = (id, n, end) => { const x = document.getElementById(id + "-n"), e = document.getElementById(id + "-end"); if (x) { x.textContent = n ?? ""; e.replaceChildren(...(end ? [end] : [])); } };
+
+function workstreams(d) {
+  if (!document.getElementById("workstreams")) return;
+  head("workstreams", d.workstreams.length);
+  const byNum = new Map(d.issues.map((i) => [i.number, i]));
+  block("workstreams", () => [
+    el("div", { class: "lane-cols", "aria-hidden": "true" }, el("span"), el("span"), el("span", { class: "mini" }, [0, 1, 2, 3, 4].map((n) => el("span", {}, t("p" + n)))), el("span"), el("span")),
+    d.workstreams.map((w) => {
+      const list = w.issues.map((n) => byNum.get(n)).filter(Boolean), done = list.filter((i) => i.state === "done").length;
+      const tone = w.blocked || w.red ? "bad" : w.waiting || w.findings ? "warn" : w.phase === 4 || w.phase === 3 ? "ok" : w.phase === 0 ? "idle" : "run";
+      const label = w.blocked ? t("blocked") : w.red ? t("red") : w.waiting && w.phase < 4 ? t("waiting") : w.findings ? t("fixes", { n: w.findings }) : t("s" + w.phase);
+      const node = el("details", { class: "lane", open: open.has(w.letter) }, el("summary", { "data-f": "w-" + w.letter },
+        el("span", { class: "letter" }, w.letter || "·"),
+        el("span", { class: "name" }, el("b", {}, w.title), el("span", { class: "dots" }, list.map((i) => el("i", { class: i.state })), el("span", {}, t("ofTickets", { done, total: list.length })))),
+        el("span", { class: "mini", role: "img", "aria-label": t("s" + w.phase) }, [0, 1, 2, 3, 4].map((n) => { const past = n < w.phase || w.phase === 4, now = n === w.phase && !past; return el("span", { class: past ? "past" : now ? "now " + tone : "" }, el("i", {}, past ? glyph(TICK) : now && w.blocked ? glyph(CROSS) : null)); })),
+        el("span", { class: "state" }, el("span", { class: "tag " + tone }, label)), (() => { const c = glyph(CHEV); c.setAttribute("class", "chev ico"); return c; })()),
+      el("ul", { class: "steps more" }, list.map((i) => el("li", { class: i.state === "done" ? "" : i.state === "doing" ? "run" : "" }, icon(i.state === "done" ? "check" : i.state === "doing" ? "branch" : "clock"), text(i.url, `#${i.number} ${i.title}`), i.pr ? el("span", { class: "note" }, safe(i.pr.url) ? el("a", { href: i.pr.url, target: "_blank", rel: "noopener" }, `PR #${i.pr.number}`) : `PR #${i.pr.number}`) : null))));
+      node.addEventListener("toggle", () => { node.open ? open.add(w.letter) : open.delete(w.letter); });
+      return node;
+    }),
+  ], d.workstreams, d.issues);
+}
+
+const TEST = { failed: ["bad", "cross"], blocked: ["warn", "block"], running: ["run", "play"], todo: ["idle", "clock"], stale: ["warn", "history"], passed: ["ok", "check"], skipped: ["idle", "arrow"] };
+function tests(d) {
+  if (!document.getElementById("tests")) return;
+  const { items, counts: c } = d.tests, order = Object.keys(TEST), clock = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${s.toFixed(1)} s`);
+  autoTab("tests", order, (k) => c[k] > 0);
+  head("tests", items.length ? `${c.passed}/${items.length - c.skipped}` : "", d.tests.candidate ? el("span", { class: "mono", title: t("candidate", { build: d.tests.candidate }) }, d.tests.candidate) : null);
+  block("tests", () => {
+    if (!items.length) return el("p", { class: "empty" }, t("noTestsYet"));
+    const areas = [...new Set(items.map((x) => x.area))];
+    return [
+      el("div", { class: "split", role: "img", "aria-label": order.filter((k) => c[k]).map((k) => `${t("t_" + k)}: ${c[k]}`).join(", ") }, ["passed", "running", "failed", "blocked", "stale", "todo", "skipped"].filter((k) => c[k]).map((k) => el("i", { class: TEST[k][0], "--n": c[k] }))),
+      items.length <= 160 ? el("div", { class: "cells", "aria-hidden": "true" }, areas.map((a) => el("div", {}, areas.length > 1 ? el("p", {}, a || t("other")) : null, el("div", {}, items.filter((x) => x.area === a).map((x) => el("span", { class: "cell " + TEST[x.status][0], title: [x.id, x.title, x.platform, t("t_" + x.status)].filter(Boolean).join(" · ") }, x.status === "passed" ? glyph(TICK) : x.status === "failed" ? glyph(CROSS) : x.status === "running" ? el("span", { class: "spin" }) : null)))))) : null,
+      seg("tests", order.filter((k) => c[k]).map((k) => [k, t("t_" + k), c[k]])),
+      rows("tests:" + tab.tests, items.filter((x) => x.status === tab.tests), (x) => el("li", { class: TEST[x.status][0] }, x.status === "running" ? el("span", { class: "spin" }) : icon(TEST[x.status][1]),
+        el("span", { class: "t" }, x.id ? el("span", { class: "mono" }, x.id) : null, x.title, x.message ? el("span", { class: "sub bad-text" }, x.message) : null),
+        el("span", { class: "end" }, x.platform, x.seconds ? el("span", { class: "mono" }, clock(x.seconds)) : null, x.bug && x.status !== "passed" ? el("span", { class: "tag idle" }, t("ticket", { n: x.bug })) : safe(x.create) ? el("a", { class: "make", href: x.create, target: "_blank", rel: "noopener" }, t("create")) : null)), 6),
+    ];
+  }, d.tests, tab.tests, [...all]);
+}
+
+function bugs(d) {
+  if (!document.getElementById("bugs")) return;
+  const create = d.tests.items.filter((x) => x.create), of = (s) => d.bugs.filter((b) => b.state === s);
+  const flow = [["b_create", "bad", d.shared ? 0 : create.length], ["b_open", "warn", of("todo").length], ["b_fixing", "run", of("doing").length], ["b_fixed", "ok", of("done").length]];
+  head("bugs", d.bugs.length || "");
+  block("bugs", () => {
+    if (!d.bugs.length && !create.length) return el("ul", { class: "steps" }, el("li", { class: "ok" }, icon("check"), el("span", { class: "t" }, t("noBugs"))));
+    const rank = { todo: 0, doing: 1, done: 2 };
+    return [
+      el("div", { class: "flow" }, flow.map(([k, tone, n]) => el("div", { class: n ? "on " + tone : "" }, el("b", {}, String(n)), t(k)))),
+      rows("bugs:all", [...create, ...[...d.bugs].sort((a, b) => rank[a.state] - rank[b.state] || (a.severity || "P9").localeCompare(b.severity || "P9"))], (b) => b.create
+        ? el("li", { class: "bad" }, icon("add"), el("span", { class: "t" }, `${b.id ? b.id + ": " : ""}${b.title}`, b.message ? el("span", { class: "sub" }, b.message) : null), el("span", { class: "end" }, el("a", { class: "make", href: safe(b.create), target: "_blank", rel: "noopener" }, t("create"))))
+        : el("li", { class: b.state === "done" ? "ok" : b.state === "doing" ? "run" : "warn" }, icon(b.state === "done" ? "check" : "bug"),
+          el("span", { class: "t" }, el("span", { class: "mono" }, `#${b.number}`), text(b.url, b.title), b.owner || (b.pr && b.state !== "todo") ? el("span", { class: "sub" }, [b.owner && !d.shared ? t("foundOwner") : "", b.pr ? t("fixIn", { n: b.pr.number }) : ""].filter(Boolean).join(" · ")) : null),
+          el("span", { class: "end" }, b.severity ? el("span", { class: "tag " + (/P[01]/.test(b.severity) && b.state !== "done" ? "bad" : "idle") }, b.severity) : null)), 6),
+    ];
+  }, d.bugs, create, [...all]);
+}
+
+function issues(d) {
+  if (!document.getElementById("issues")) return;
+  const list = d.issues.filter((i) => i.kind !== "bug"), left = list.filter((i) => i.state !== "done").sort((a, b) => (b.state === "doing") - (a.state === "doing")), done = list.filter((i) => i.state === "done").sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  if (!tab["issues!"]) tab.issues = left.length ? "left" : "done";
+  head("issues", list.length);
+  block("issues", () => [
+    seg("issues", [["left", t("left"), left.length], ["done", t("done"), done.length]]),
+    (tab.issues === "left" ? left : done).length ? rows("issues:" + tab.issues, tab.issues === "left" ? left : done, (i) => el("li", { class: i.state === "done" ? "ok" : i.state === "doing" ? "run" : "" }, icon(i.state === "done" ? "check" : i.kind === "design" ? "palette" : i.state === "doing" ? "branch" : "clock"),
+      el("span", { class: "t" }, el("span", { class: "mono" }, `#${i.number}`), text(i.url, i.title), i.inBranch && d.releaseBranch ? el("span", { class: "sub" }, t("inBranch", { b: d.releaseBranch })) : null),
+      el("span", { class: "end" }, i.state === "doing" ? el("span", { class: "tag run" }, t("doing")) : null, i.state === "done" && i.at ? el("span", {}, when(i.at)) : null, i.ws ? el("span", { class: "tag idle ws" }, i.ws) : null)))
+      : el("p", { class: "empty", style: "margin-top:16px" }, t(tab.issues === "left" ? "allDone" : "nothingDone")),
+  ], list, tab.issues, [...all]);
+}
+
+function activity(d) {
+  block("activity", () => (d.log.length ? rows("activity:log", d.log, (l) => el("li", { class: "feed" }, l.date ? el("span", { class: "d" }, when(l.date)) : null, el("span", { class: "t" }, l.text))) : el("p", { class: "empty" }, t("noLog"))), d.log, [...all]);
+}
+
+function fresh() {
+  const node = document.getElementById("fresh"); if (!node) return;
+  const min = Math.max(0, Math.floor((Date.now() - new Date(DATA.generatedAt)) / 60000));
+  const ago = min < 1 ? t("now") : min < 60 ? t("min", { n: min }) : min < 1440 ? t("hour", { n: Math.floor(min / 60) }) : t("day", { n: Math.floor(min / 1440) });
+  node.textContent = DATA.demo ? "" : DATA.shared ? new Date(DATA.generatedAt).toLocaleString(lang(), { dateStyle: "long", timeStyle: "short" }) : t("updated", { t: ago });
+  // While a version is being built, the method wants a page younger than 20 minutes.
+  node.classList.toggle("old", !DATA.demo && !DATA.shared && !DATA.released && !!DATA.version && min > 20);
+}
+
+// ── Export and settings ──
+const canDownload = window === window.top || !window.claude; // an artifact viewer blocks both
+async function copy(value, button) {
+  const b = button.querySelector("b"), was = b.textContent;
+  try { await navigator.clipboard.writeText(value); b.textContent = t("copied"); } catch { b.textContent = t("copyFailed"); }
+  setTimeout(() => { b.textContent = was; }, 1600);
+}
+function report() {
+  const d = toShared(DATA), name = d.config.name || d.repo.nameWithOwner, mark = { done: "✓", running: "→", failed: "✗", todo: "·", blocked: "✗" };
+  const list = d.issues.filter((i) => i.kind !== "bug"), line = (s) => `- ${mark[s.state]} ${stageName(s)}${s.total && s.state !== "todo" ? ` (${s.done}/${s.total})` : ""}`;
+  const c = d.tests.counts, openBugs = d.bugs.filter((b) => b.state !== "done");
+  return [`# ${name} ${d.version}${d.theme ? ` · ${d.theme}` : ""}`, "", `**${t("r_state")}** : ${headline(d)} · ${pc(d.percent)}`.replace(" :", lang() === "fr" ? " :" : ":"), "", ...d.stages.map(line),
+    ...(d.tests.items.length ? ["", `## ${t("tests")}`, ...["passed", "failed", "running", "todo"].filter((k) => c[k]).map((k) => `- ${t("t_" + k)}: ${c[k]}`)] : []),
+    ...(openBugs.length ? ["", `## ${t("bugs")}`, ...openBugs.map((b) => `- #${b.number} ${b.title}${b.severity ? ` (${b.severity})` : ""}`)] : []),
+    "", `## ${t("r_done")}`, ...(list.filter((i) => i.state === "done").map((i) => `- #${i.number} ${i.title}`).concat(list.some((i) => i.state === "done") ? [] : ["-"])),
+    ...(list.some((i) => i.state !== "done") ? ["", `## ${t("r_left")}`, ...list.filter((i) => i.state !== "done").map((i) => `- #${i.number} ${i.title}`)] : [])].join("\n") + "\n";
+}
+function download() {
+  const json = JSON.stringify({ ...toShared(DATA), frames: undefined }).replace(/</g, "\\u003c");
+  const html = SOURCE.replace(/let DATA = .*;\n/, () => `let DATA = ${json};\n`) ;
+  const a = el("a", { href: URL.createObjectURL(new Blob([html], { type: "text/html" })), download: `${(DATA.config.name || DATA.repo.nameWithOwner).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-v${DATA.version}.html` });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+const item = (i, k, on) => { const b = el("button", { class: "item" }, icon(i), el("span", {}, el("b", {}, t(k)), el("span", {}, t(k + "Help")))); b.addEventListener("click", () => on(b)); return b; };
+const hosted = /^https?:$/.test(location.protocol) && !window.claude;
+const exportMenu = () => el("div", { class: "pop", id: "exp", "data-off": true }, item("copy", "x_copy", (b) => copy(report(), b)), canDownload ? item("download", "x_page", download) : null, canDownload ? item("print", "x_print", () => { toggle(null); setTimeout(() => window.print(), 200); }) : null,
+  hosted && !DATA.serve ? item("code", "x_embed", (b) => copy(`<iframe src="${location.href.split("#")[0]}#card" title="v${DATA.version}" width="100%" height="680" style="border:0"></iframe>`, b)) : null);
+function customMenu() {
+  const choose = (k, list) => el("div", { class: "seg" }, list.map(([v, label]) => el("button", { "aria-pressed": String((pref(k) || "auto") === v), "data-f": `${k}-${v}`, on: () => setPref(k, v) }, label)));
+  const set = (k, ...kids) => el("fieldset", {}, el("legend", {}, t(k)), el("div", {}, kids));
+  const accent = pref("accent") || COLOURS[0], on = pref("sections") || SECTIONS, colours = COLOURS.includes(accent) ? COLOURS : [accent, ...COLOURS.slice(0, 4)];
+  return el("div", { class: "pop", id: "cfg", "data-off": true },
+    set("language", choose("lang", [["auto", t("auto")], ["fr", "Français"], ["en", "English"]])), set("theme", choose("theme", [["auto", t("auto")], ["light", t("light")], ["dark", t("dark")]])),
+    set("accent", el("div", { class: "sw" }, colours.map((c) => el("button", { "--s": c, "aria-label": c, "aria-pressed": String(c === accent), "data-f": "c-" + c, on: () => setPref("accent", c) })))),
+    set("sections", SECTIONS.map((s) => { const c = el("input", { type: "checkbox", checked: on.includes(s), "data-f": "sec-" + s }); c.addEventListener("change", () => setPref("sections", SECTIONS.filter((x) => (x === s ? c.checked : on.includes(x))))); return el("label", { class: "check" }, c, t(s)); })),
+    DATA.shared ? null : item("copy", "keep", (b) => copy(JSON.stringify({ name: DATA.config?.name || "", accent, lang: pref("lang") || "auto", theme: pref("theme") || "auto", sections: on }, null, 2) + "\n", b)));
+}
+function toggle(id) {
+  menu = menu === id ? null : id;
+  for (const p of document.querySelectorAll(".pop")) p.toggleAttribute("data-off", p.id !== menu);
+  for (const b of document.querySelectorAll(".acts [aria-expanded]")) b.setAttribute("aria-expanded", String(b.dataset.f === menu));
+}
+document.addEventListener("pointerdown", (e) => { if (menu && !e.target.closest(".acts")) toggle(null); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && menu) { const f = menu; toggle(null); document.querySelector(`[data-f="${f}"]`)?.focus(); } });
+
+// ── Drawing ──
+const app = document.getElementById("app");
+function draw(rebuild) {
+  const d = DATA;
+  document.title = d.version ? `v${d.version} · ${d.config.name || d.repo.nameWithOwner}` : `Dashboard · ${d.repo.nameWithOwner}`;
+  const shape = JSON.stringify([lang(), pref("sections"), !!d.version, d.workstreams?.length > 0]);
+  if (rebuild || app.dataset.shape !== shape) {
+    const focus = document.activeElement?.dataset?.f, keep = menu;
+    app.dataset.shape = shape; drawn = {}; menu = null;
+    if (!d.version) app.replaceChildren(el("section", { class: "shell" }, el("header", { class: "top", id: "top" }), el("div", { class: "card" }, el("div", { class: "say" }, el("h2", {}, t("none")), el("p", {}, t("noneHelp"))))), el("footer", {}, el("span", { class: "fresh", id: "fresh" })));
+    else app.replaceChildren(...frameOf(d));
+    header(d);
+    if (keep) toggle(keep);
+    if (focus) queueMicrotask(() => document.querySelector(`[data-f="${CSS.escape(focus)}"]`)?.focus());
+  } else header(d);
+  fresh();
+  if (!d.version) return;
+  say(d); pipeline(d); workstreams(d); tests(d); bugs(d); issues(d); activity(d); detail(d);
+}
+function update(next) { // new data on an open page
+  if (next.current !== DATA.current) picked = null;
+  DATA = next; draw();
+}
+
+applyPrefs();
+document.documentElement.classList.toggle("card-only", location.hash === "#card");
+addEventListener("hashchange", () => document.documentElement.classList.toggle("card-only", location.hash === "#card"));
+document.body.classList.add("enter");
+const frames = DATA.frames;
+
+if (frames) { // the demo plays a version from start to release
+  let at = 0, playing = !still.matches, timer;
+  const go = (n) => { at = n; update({ ...frames[at], frames }); if (range) range.value = at; };
+  let range = null, button = null;
+  const loop = () => { clearInterval(timer); if (playing) timer = setInterval(() => go((at + 1) % frames.length), 3200); if (button) { button.replaceChildren(icon(playing ? "pause" : "resume")); button.setAttribute("aria-label", t(playing ? "pause" : "play")); } };
+  const mount = () => {
+    const host = document.getElementById("player"); if (!host || host.firstChild) return;
+    button = el("button", { class: "round", on: () => { playing = !playing; loop(); } }); range = el("input", { type: "range", min: 0, max: frames.length - 1, value: at, "aria-label": "Demo" });
+    range.addEventListener("input", () => { playing = false; go(Number(range.value)); loop(); });
+    host.append(button, range); loop();
+  };
+  new MutationObserver(mount).observe(app, { childList: true });
+  window.pilotDemo = { go: (n) => { playing = false; loop(); go(n); }, length: frames.length };
+}
+draw();
+requestAnimationFrame(() => setTimeout(() => document.body.classList.remove("enter"), 700));
+setInterval(fresh, 30000);
+
+// Live pages look for newer data and change in place.
+if (DATA.live) {
+  const look = async () => {
+    if (document.hidden) return;
+    try {
+      const res = await fetch("data.json", { cache: "no-store" }); if (!res.ok) return;
+      const next = await res.json();
+      if (next.generatedAt !== DATA.generatedAt) update(next);
+    } catch { /* offline: the page keeps its last state and its age stays visible */ }
+    if (DATA.serve) try { const p = await (await fetch("/projects.json", { cache: "no-store" })).json(); if (JSON.stringify(p.map((x) => [x.slug, x.name, x.version])) !== JSON.stringify(projects.map((x) => [x.slug, x.name, x.version]))) { projects = p; draw(); } } catch { /* single project */ }
+  };
+  look(); setInterval(look, DATA.live * 1000); document.addEventListener("visibilitychange", look);
+}
+}
+</script>
+</body>
+</html>

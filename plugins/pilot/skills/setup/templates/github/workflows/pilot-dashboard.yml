@@ -1,0 +1,65 @@
+# Publishes the pilot dashboard of every open milestone vX.Y.Z to GitHub Pages.
+# Installed by /pilot:setup when the owner wants the web dashboard.
+#
+# The page shows issue and PR titles and the committed PILOT.md / DECISIONS.md.
+# GitHub Pages sites are public on most plans, so this workflow refuses to
+# publish a private repository unless the repository variable
+# PILOT_DASHBOARD_PUBLIC is set to "true" (Settings → Secrets and variables →
+# Actions → Variables).
+name: Pilot dashboard
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  push:
+    branches: [main]
+  issues:
+    types: [opened, closed, reopened, milestoned, demilestoned, edited, labeled, unlabeled]
+  milestone:
+    types: [created, closed, opened, edited, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  checks: read
+  statuses: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pilot-dashboard
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse to publish a private repository by mistake
+        if: github.event.repository.private && vars.PILOT_DASHBOARD_PUBLIC != 'true'
+        run: |
+          echo "::error::This repository is private and GitHub Pages may make the dashboard public. Set the repository variable PILOT_DASHBOARD_PUBLIC=true to publish anyway."
+          exit 1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build the dashboard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/pilot/dashboard/dashboard.mjs --site _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

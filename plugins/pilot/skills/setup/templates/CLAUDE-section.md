@@ -1,0 +1,10 @@
+## How we work (pilot method)
+
+This repository uses the pilot method (`/pilot:*` skills). Read `docs/pilot/PROJECT.md` and `docs/pilot/RULES.md` before acting.
+
+- One **pilot** session per version (`/pilot:start X.Y.Z`) plans, launches workstreams on its own, tracks `docs/versions/vX.Y.Z/PILOT.md` and merges.
+- **Workstreams** (`/pilot:workstream X.Y.Z L`) build in their own worktree and report to the pilot.
+- **Governance**: everything technical is decided between agents (workstream proposes, pilot decides, Codex reviews). The owner is asked only for product decisions, authorization clicks on their own screen (sign-in, permission prompt, connecting an account, payment, on-device test) and irreversible steps. The pilot keeps them informed of progress without waiting to be asked.
+- **Profiles**: each workstream starts with a role profile from `docs/pilot/agents/`, loads its skills and lists them in its first message. Every refusal (owner, Codex, acceptance) goes to the version's `FEEDBACK.md`; `/pilot:learn` turns them into rules in the profiles at the end of the version.
+- Mockups first for anything visible; one PR per ticket; Codex review favorable on the latest SHA before merge; merges only through `scripts/pilot/merge-pr.sh`.
+- Never without the owner's explicit OK: production data or config, store submission, publishing, tags and releases, developer-portal changes, secrets in the repo.

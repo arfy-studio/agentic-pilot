@@ -1,0 +1,178 @@
+# agentic-pilot
+
+[English](README.md) · **Français**
+
+Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **Codex relit chaque pull request** jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
+
+Vous restez le responsable produit. Vous tranchez les questions produit, faites les clics d'autorisation que vous seul pouvez faire à l'écran et approuvez les étapes irréversibles ; les agents décident de tout le technique entre eux et vous tiennent au courant sans que vous ayez à demander.
+
+Chaque chantier démarre en **spécialiste** (designer UX/UI, vidéo et 3D, CI et infrastructure, développeur d'app, QA) avec ses propres skills, et progresse à chaque version : chaque refus, de vous ou du relecteur, devient une règle dans le profil de ce rôle.
+
+Elle est livrée sous forme de plugin Claude Code, où tout fonctionne aujourd'hui. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io), donc d'autres agents qui lisent ce format peuvent aussi s'en servir (voir [Autres agents](#autres-agents)).
+
+> Fonctionne avec n'importe quelle stack (React Native / Expo, iOS et Android natifs, Flutter, apps web, sites statiques). Ce qui est propre à votre projet tient dans un seul fichier de votre dépôt, `docs/pilot/PROJECT.md`.
+
+## Pourquoi
+
+Demander à une seule session d'IA de « faire la version 1.4 » ne tient pas longtemps : le contexte sature, les décisions se perdent dans les descriptions de PR, les relectures sautent et « ça devrait marcher » remplace la preuve. Cette méthode est ce qui reste après avoir livré plusieurs apps mobiles en production avec Claude Code, en payant chaque erreur une fois. Chaque règle de [`lessons.md`](plugins/pilot/reference/lessons.md) vient d'un incident réel.
+
+## Comment ça marche
+
+```
+Issues ─▶ Relecture des issues ─▶ Chantiers (≤ 3 en parallèle, un worktree chacun)
+            │                        │
+            │                        ├─ porte design : rien de visible sans maquette validée
+            │                        ├─ cadrage ─▶ code ─▶ vérification ─▶ PR
+            │                        └─ review Codex ⇄ corrections : P0/P1 bloquent, deux passes au plus
+            │
+            └─ Bureau des décisions : une question produit à la fois, avec une recommandation
+                                │
+Le pilote fusionne (SHA relu, CI verte) ─▶ Recette (E2E fonctionnels + planche QA + passe en conditions réelles)
+   ─▶ build ─▶ bêta ─▶ votre accord ─▶ soumission / mise en ligne ─▶ les frictions nourrissent la version suivante
+```
+
+| Rôle | Qui | Fait |
+|---|---|---|
+| Responsable produit | vous | décisions produit, validation des maquettes, tests sur appareil, accords |
+| Pilote | une session Claude Code par version | relit les issues, découpe le travail, lance les chantiers, fusionne |
+| Chantiers | une session liée par catégorie de tickets | cadrent, codent, testent, ouvrent la PR, font tourner et corrigent la review Codex |
+| Bureau des décisions | session liée | vous présente une décision à la fois |
+| Maquettes et UX | session liée | audits de parcours, maquettes, aperçus animés |
+| Codex | CLI, lecture seule | relit chaque PR selon `AGENTS.md`, points P0 à P3 |
+
+La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/method.md). Les skills et la documentation de référence sont en anglais.
+
+### Gouvernance
+
+- **Tout ce qui est technique se décide entre agents** : le chantier propose, le pilote tranche, Codex relit, et le pilote arbitre un désaccord preuves à l'appui. Rien de tout ça ne remonte jusqu'à vous.
+- **On ne vous sollicite que pour** les décisions produit et les clics d'autorisation que vous seul pouvez faire à l'écran (connexion, demande de permission, branchement d'un compte, paiement, test sur votre appareil), plus votre accord explicite pour les étapes irréversibles.
+- **Le pilote vous informe sans que vous demandiez** : un message court à chaque changement qui compte (chantiers lancés, PR ouverte ou fusionnée, blocage, étape de la version).
+
+## Livrer à l'heure
+
+- **Discipline de build.** Le contenu est gelé la veille du build. Une heure de build n'est annoncée qu'une fois toutes les PR relues favorablement par Codex, plus une heure de marge. Chaque PR est fusionnée dès qu'elle est prête, jamais toutes à la fin. Les sessions font un point toutes les 20 minutes ; une session silencieuse est vérifiée, puis relancée seulement une fois confirmée arrêtée. Un retard est annoncé tout de suite, avec sa cause et la nouvelle heure.
+- **Des boucles courtes.** Pas de règle « branche à jour » : la base n'est fusionnée dans une PR qu'en cas de conflit. Codex ne bloque que sur les P0 et P1, en deux passes au plus ; un P2 resté ouvert devient une issue de suivi liée. Les PR restent sous ~400 lignes de code modifiées, et la CI ne lance que les jobs qu'une PR touche. Le pilote mesure où est passé le temps de chaque version ([`reference/cadence.md`](plugins/pilot/reference/cadence.md)).
+- **Chaque couche de tests a un rôle.** Les E2E prouvent que les parcours marchent, jamais leur apparence, et chaque bug que vous trouvez reçoit un test de non-régression qui reste bloquant. Une **planche QA** avec une capture de chaque écran du build, relue par un second regard, vous arrive avant toute bêta. Les outils qui pilotent le simulateur comme un utilisateur (par exemple Argent) sont **éteints par défaut** et ne tournent que pour un bug impossible à reproduire ou une passe exploratoire prévue.
+- **Outil E2E par défaut : [e2e](https://github.com/e2e-inc/e2e)** (open source), une seule API pour le web (Chromium, Firefox, WebKit) et le mobile (simulateurs iOS, émulateurs Android). D'abord des étapes exactes, sans modèle et sans coût ; des étapes IA seulement là où un sélecteur est fragile, rejouées depuis un cache versionné. Un projet qui utilise déjà Maestro, Detox ou Playwright le garde.
+- **Un disque sous contrôle.** Sur une machine partagée par de nombreuses sessions, `/pilot:disk-cleanup` vérifie l'espace libre à des moments fixes (début de session, après chaque fusion, avant un build natif), ne retire que ce qui est régénérable et inutilisé, et demande avant tout le reste.
+
+## Entre deux versions
+
+- **Un entretien programmé.** `/pilot:maintain` corrige la cause des tests instables, retire le code mort et les exceptions expirées, et garde les vérifications dans les objectifs que vous fixez. Deux petites PR au plus par passage, avec la même relecture Codex ; aucun message quand il n'y a rien à dire.
+- **Dans le cloud aussi.** Dans un projet Claude Code, chaque chantier peut tourner comme un fil dans son propre conteneur, ordinateur fermé. Les builds iOS natifs et les simulateurs restent sur votre machine ([`reference/cloud.md`](plugins/pilot/reference/cloud.md)).
+
+## Des garde-fous qui tiennent
+
+- **Vérifié dans le produit qui tourne.** `/pilot:setup` note comment démarrer votre produit et y contrôler un changement (`.claude/skills/verify/`) : chaque session teste comme un utilisateur au lieu de se fier à des tests verts.
+- **Un modèle de menaces écrit.** `docs/SECURITY.md` dit ce que vous protégez, contre qui, et quels risques vous acceptez. La relecture classe ses remarques à partir de lui.
+- **Toute la famille d'erreurs, pas la ligne.** Une remarque de Codex est corrigée partout où elle se répète dans la PR avant la passe suivante.
+- **Le contrôle le plus strict possible.** Une règle écrite seulement en prose finit oubliée. Chacune va aussi haut qu'elle peut : types et compilateur, frontières d'imports, lint sans dette ignorée, tests et CI, et seulement ensuite la relecture et la prose. `/pilot:setup` signale les garde-fous qui manquent à votre projet.
+- **Un module de référence d'abord.** Sur un nouveau projet ou une nouvelle architecture, un seul module est construit, relu en profondeur et transformé en règles, puis supprimé et régénéré à partir de ces règles. Le travail en parallèle commence une fois qu'il sort correctement.
+- **Les exceptions expirent.** Chaque nouveau `eslint-disable`, `@ts-expect-error` ou test sauté porte une raison, une issue et une date d'expiration ; Codex bloque la PR s'il en manque une ou si la date est passée.
+- **Les différences voulues entre plateformes sont écrites.** Sur un projet multi-plateforme, `docs/pilot/DEVIATIONS.md` les garde avec leur raison, pour qu'aucun agent ne les « corrige » plus tard.
+- **Une vérification qui ralentit est une régression.** Typecheck, lint, build et E2E sont chronométrés au début et à la fin de chaque version ; une hausse inexpliquée de 25 % ou de 30 secondes reçoit son propre ticket.
+
+## Des agents qui progressent
+
+```
+Le pilote choisit un profil ─▶ le chantier charge ses skills ─▶ son premier message les liste
+        ▲                                                                   │
+        │                                                                   ▼
+  une PR met à jour les profils ◀─ /pilot:learn ◀─ FEEDBACK.md ◀─ chaque refus (vous, Codex, recette)
+```
+
+1. **Profils par rôle.** [`reference/agents/`](plugins/pilot/reference/agents/README.md) contient cinq profils de base : designer UX/UI, vidéo et 3D, CI et infrastructure, développeur d'app, QA. Chacun dit quels skills charger au démarrage (pour le designer UX/UI : un skill de design façon Apple, un skill de qualité design comme Impeccable, la revue d'accessibilité, une bibliothèque de références comme Mobbin), ce que le rôle produit et ce qu'il ne fait jamais. `/pilot:setup` les copie dans `docs/pilot/agents/` de votre dépôt et y met le nom des skills réellement installés. Le pilote choisit un profil pour chaque chantier au lieu de lancer un agent générique.
+2. **Preuve au lancement.** Le premier message d'un chantier liste les skills qu'il a chargés, ceux qui manquent avec la solution de repli, et le nombre de règles apprises qu'il a lues. Le pilote le compare au profil avant toute ligne de code ; la PR le reprend sous « Skills used ».
+3. **Retours → skills.** Chaque refus (une maquette que vous rejetez, un P0 à P2 de Codex corrigé, un bug trouvé en recette) est noté dans le `FEEDBACK.md` de la version. En fin de version, `/pilot:learn` transforme chaque refus réutilisable en règle dans le profil du rôle, **avec l'exemple qui l'a provoquée**, et ouvre une PR qui met à jour les profils. Un refus qui revient une deuxième fois devient un type, une règle de lint ou un test. Codex vérifie ensuite les PR suivantes au regard de ces règles.
+
+## Le bon modèle pour chaque tâche
+
+Seul le travail qui fait la qualité tourne sur les modèles chers. Le pilote envoie chaque tâche au modèle le moins cher qui la fait bien, à la manière d'un routeur, et la fait monter dès que ce modèle peine :
+
+| Niveau | Claude Code | Codex CLI | Fait tourner |
+|---|---|---|---|
+| Fort | Opus 5.5, ou Fable 5.2 pour les tâches les plus dures | GPT-6.3 Astra | les chantiers de code, les maquettes et l'UX, la relecture Codex de chaque PR |
+| Standard | Sonnet 5.5 | GPT-6.2 Sol | le pilote, le guichet des décisions, la recette, les tests |
+| Léger | Haiku 5.5 | GPT-6 Luna | les recherches dans le code, les logs, les questions rapides, les points d'étape, le tableau de bord |
+
+Chaque session est lancée au niveau de son profil et confie ses recherches à deux sous-agents du plugin : `scout` (léger, lecture seule) et `runner` (standard, lance les vérifications et ne remonte que les échecs). Une tâche qui échoue deux fois ou se trompe sur un petit modèle monte d'un niveau, et `/pilot:learn` ajuste le niveau d'un rôle à partir de ces remontées. Le code produit, les fusions et les relectures ne descendent jamais d'un niveau pour économiser des tokens. Détails dans [`reference/model-routing.md`](plugins/pilot/reference/model-routing.md) ; votre projet peut tout changer dans `docs/pilot/PROJECT.md`.
+
+## Les skills
+
+| Skill | Pour |
+|---|---|
+| `/pilot:setup` | installer la méthode dans un dépôt (PROJECT.md, RULES.md, DEVIATIONS.md si multi-plateforme, SECURITY.md, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
+| `/pilot:start X.Y.Z` | ouvrir ou reprendre le pilote d'une version |
+| `/pilot:review-issues X.Y.Z` | lire toutes les issues d'un jalon et produire l'analyse de périmètre |
+| `/pilot:workstream X.Y.Z L` | travailler comme chantier L, ticket par ticket |
+| `/pilot:scope #n` | cadrer une issue et passer la porte design |
+| `/pilot:build #n` | coder une issue, à l'identique des maquettes |
+| `/pilot:verify #n` | prouver que ça marche avant la PR |
+| `/pilot:deliver #n` | ouvrir la PR avec ses preuves |
+| `/pilot:fix-review <PR>` | boucle de review Codex (deux passes au plus) jusqu'à l'avis favorable |
+| `/pilot:decisions X.Y.Z` | tenir votre bureau des décisions |
+| `/pilot:product-call` | cadrer une décision produit, ou classer la version suivante |
+| `/pilot:mockups X.Y.Z` | maquettes, aperçus animés, PR de design |
+| `/pilot:ux-audit` | auditer les parcours clés face aux meilleures références |
+| `/pilot:acceptance X.Y.Z` | recette, build, bêta, soumission, publication |
+| `/pilot:learn X.Y.Z` | transformer les refus de la version en règles dans les profils d'agents, ou en contrôles quand ils se répètent (fin de version) |
+| `/pilot:maintain` | faire un passage d'entretien, une fois ou chaque semaine : tests instables, code mort, docs périmées, exceptions expirées, vérifications lentes |
+| `/pilot:dashboard X.Y.Z` | suivre la version comme un pipeline en direct : étapes, chantiers, tests, bugs, reste à faire ; le partager, l'exporter ou le publier sur GitHub Pages |
+| `/pilot:disk-cleanup` | vérifier l'espace disque et retirer ce qui est régénérable et inutilisé, par le modèle le moins cher |
+| `/pilot:catch-up` | se remettre à jour dans un dépôt |
+
+## Prérequis
+
+- [Claude Code](https://code.claude.com). L'app de bureau Claude est conseillée : les chantiers y apparaissent comme sessions liées dans la barre latérale, vous suivez chacun d'eux.
+- [GitHub CLI](https://cli.github.com), connecté (`gh auth status`). Issues, jalons et PR vivent sur GitHub.
+- [Codex CLI](https://github.com/openai/codex), le relecteur.
+- Node.js 22.22 ou plus (24 conseillé), pour le tableau de bord, la vérification du disque et e2e.
+- Un outil E2E : [e2e](https://github.com/e2e-inc/e2e) par défaut (`npx e2e init`), ou celui que votre projet utilise déjà (Maestro, Detox, Playwright…), avec des simulateurs ou navigateurs.
+
+## Installation
+
+Dans Claude Code :
+
+```
+/plugin marketplace add arfy-studio/agentic-pilot
+/plugin install pilot@agentic-pilot
+```
+
+Puis, dans votre projet :
+
+```
+/pilot:setup
+/pilot:start 1.0.0
+```
+
+`setup` lit votre dépôt, remplit ce qu'il peut en déduire et ne vous demande que le reste (votre boussole produit, les plateformes, les langues, où vivent vos maquettes). Il ouvre une PR avec les fichiers qu'il crée.
+
+## Autres agents
+
+La méthode a été construite et éprouvée avec Claude Code pour développer et Codex CLI pour relire. Les agents qui lisent le format [Agent Skills](https://agentskills.io), comme Codex CLI, OpenCode, Hermes ou OpenClaw, peuvent aussi charger les skills, mais ce n'est pas encore testé :
+
+- Copiez les dossiers de `plugins/pilot/skills/` dans le dossier de skills de votre agent et appelez-les par leur nom (`start`, `workstream`…) au lieu de `/pilot:start`.
+- Quand un skill lance une session liée pour un chantier, ouvrez vous-même une autre session de votre agent dans le worktree git de ce chantier et donnez-lui le brief écrit par le pilote.
+- Quand un skill parle de `CLAUDE.md`, utilisez le fichier d'instructions de votre agent (souvent `AGENTS.md`).
+
+Les retours et les pull requests qui le font bien tourner sur un autre agent sont les bienvenus.
+
+## L'adapter
+
+Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mode de fusion, commandes, appareils, services, rituel de publication. Vos règles permanentes vont dans `docs/pilot/RULES.md`, avec leur date et vos mots exacts. Les différences voulues entre plateformes vont dans `docs/pilot/DEVIATIONS.md`. Les profils de vos agents, et les règles qu'ils ont apprises, vont dans `docs/pilot/agents/` ; ajoutez vos propres profils (rédacteur, data…) avec les mêmes sections. Les skills restent génériques ; si vous vous surprenez à en modifier un pour votre projet, il manque sans doute un champ à l'adaptateur (ouvrez une issue).
+
+## Sécurité
+
+- Rien d'irréversible sans votre accord explicite dans la conversation : données de production, soumission aux stores, publication, tags et releases, portail développeur.
+- Les fusions passent uniquement par `scripts/pilot/merge-pr.sh`, qui refuse si la tête de la PR n'est pas exactement le SHA relu par Codex ou si une vérification n'est pas verte.
+- Codex tourne en lecture seule dans un worktree détaché.
+- `/pilot:disk-cleanup` ne supprime rien sans qu'on le lui demande (`--apply-safe`), ne touche jamais un chemin protégé, des fichiers suivis par git, un simulateur démarré ni un worktree avec une PR ouverte ou du travail non commité, et consigne chaque suppression.
+- Les scripts qui fusionnent, rendent compte et suppriment (`merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
+
+## Contribuer
+
+Les leçons tirées de vos propres incidents sont la contribution la plus précieuse. Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+[MIT](LICENSE) © Les auteurs d'agentic-pilot

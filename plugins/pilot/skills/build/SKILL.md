@@ -1,0 +1,20 @@
+---
+name: build
+description: Build a scoped issue on its own branch — types, pure logic and tests, components, screens, translations, states, motion with reduced-motion, test IDs, E2E, analytics — in small conventional commits, identical to the mockups. Use after /pilot:scope.
+argument-hint: "#issue"
+---
+
+# Build an issue
+
+- Workstream file status: "in progress". Comment on the issue: "plan ready, in progress".
+- Branch `feat/<issue>-<slug>` or `fix/<issue>-<slug>` from the up-to-date base (`PROJECT.md`). Check the branch's PR was not already merged before pushing to an existing branch.
+- **Order**: types and schema → pure logic + tests → components → screens → translations (every language) → states (empty, loading, error, offline) → motion and reduced motion → accessibility labels → test IDs → E2E of the journey → analytics.
+- **Identical to the mockups.** If you must deviate (platform constraint, a better native component), note it in the file with the reason and before/after captures; the owner accepts it and a `design-sync` issue is opened.
+- No hard-coded user-facing text, colours, fonts, radii or spacing: translations and design tokens only. Layout driven by available space, never by device model.
+- Every platform the ticket covers (iOS and Android, or every browser size), unless it says otherwise.
+- **Several platforms**: read `docs/pilot/DEVIATIONS.md` (if it exists) before changing a shared behaviour, and leave the recorded differences alone. Never carry an internal optimisation from one platform to another without measuring it on the target. A new deviation, once decided, is recorded there in the same PR (missing file: create it from `../setup/templates/DEVIATIONS.md`).
+- **No silent bypass**: a lint, type, boundary or test exception carries `pilot-exception(#issue, until YYYY-MM-DD): <reason>` (`../../reference/codex-review.md`, "Expiring exceptions"). Fix the cause first; the exception is for what cannot be fixed in this ticket.
+- Small conventional commits; the project compiles at every commit.
+- Every 30–45 minutes, or before the context gets long, update the workstream file's log.
+- Missing or contradictory information: question in the file, tell the pilot, keep going on another part.
+- When everything is built: `/pilot:verify`.

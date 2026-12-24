@@ -1,0 +1,39 @@
+# Contributing
+
+Thanks for helping. Contributions in English or French are welcome; the skills and reference docs are kept in English.
+
+## What helps most
+
+1. **A lesson from a real incident.** Something broke while you used the method: add it to [`plugins/pilot/reference/lessons.md`](plugins/pilot/reference/lessons.md) under the right heading, in two or three sentences: what happened, why, and the rule that prevents it. A lesson without an incident behind it is an opinion; open an issue instead.
+2. **A gap in the adapter.** If you had to edit a skill for your project, the project-specific part probably belongs in `docs/pilot/PROJECT.md`. Propose the field in [`setup/templates/PROJECT.md`](plugins/pilot/skills/setup/templates/PROJECT.md) and make the skill read it.
+3. **Another stack.** Notes for a stack the method has not been used on yet (Flutter, native Android, a framework for websites): commands, E2E tool, build and release steps.
+4. **A profile or a learned rule.** A role the base profiles miss, or a rule your project learned with `/pilot:learn` that would help anyone in that role: add it to [`plugins/pilot/reference/agents/`](plugins/pilot/reference/agents/README.md), with the example that caused it and no project names.
+5. **Bug fixes** in the scripts (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`), with a test in `tests/` that fails before the fix.
+
+## Rules for changes
+
+- **Keep skills generic.** No product, company, account, path or person names. Examples use neutral placeholders (`acme/app`, `vX.Y.Z`, `workstream A`).
+- **No secrets, ever.** Not in examples, not in captures. Every PR is scanned with [gitleaks](https://github.com/gitleaks/gitleaks); run `gitleaks dir .` before you push.
+- **Short and imperative.** A skill is read by a model at every use: every line costs context. Prefer one precise rule to three vague ones.
+- **One topic per PR**, with a description that says why.
+- **Scripts** stay dependency-free (bash, `gh`, `node` built-ins). Check them with `bash -n` and `node --check`, and describe how you tested them.
+- Run the checks before opening the PR (the same ones run on every PR):
+  ```bash
+  node scripts/check.mjs
+  claude plugin validate .
+  ```
+  node --test 'tests/*.test.mjs'
+  ```
+  `scripts/check.mjs` checks the manifests, each skill's frontmatter, script syntax and relative links. CI also runs gitleaks and shellcheck.
+
+## How a change is reviewed
+
+The repository uses its own method: each PR gets a Codex review, findings are fixed until the review is favorable, then it is merged by the maintainer. Be ready for a round or two.
+
+## Reporting a security issue
+
+Do not open a public issue for a vulnerability in the scripts (for example a way to make `merge-pr.sh` merge an unreviewed commit). Use GitHub's private vulnerability reporting on this repository.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

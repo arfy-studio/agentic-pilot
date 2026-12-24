@@ -1,0 +1,55 @@
+# Models by task
+
+The most capable models cost the most tokens. They are worth it where the quality of the reasoning decides the result: writing product code, fixing a stubborn bug, judging a design, reviewing a PR. Most of the rest of a version is reading, searching, summarising and reporting, which a small model does as well for a fraction of the cost. The pilot routes each task to the cheapest model that does it well, and moves it up as soon as that model struggles.
+
+## Three tiers
+
+| Tier | Claude Code | Codex CLI | Use it for |
+|---|---|---|---|
+| **Strong** | `opus` (Opus 5.5), or `fable` (Fable 5.2) for the hardest and longest tasks | `gpt-6.3-astra` | writing and fixing product code, architecture, a bug that resists, mockups and design judgement, the Codex review of a PR |
+| **Standard** | `sonnet` (Sonnet 5.5) | `gpt-6.2-sol` | planning and coordinating, scoping a ticket, running and reading tests, writing a PR body or a report, the decisions desk |
+| **Light** | `haiku` (Haiku 5.5) | `gpt-6-luna` | searching the code, quick questions, status lines, the dashboard, reading CI logs, git and GitHub housekeeping |
+
+Use the Claude Code aliases (`opus`, `sonnet`, `haiku`, `fable`), not full IDs: they follow the latest model of each family, so this table does not go stale when a new version ships. Codex has no aliases: its IDs change, so the project's copy lives in `docs/pilot/PROJECT.md` (section "Models"), and `codex debug models` lists the ones your plan has today. The IDs above were current in December 2026.
+
+## Who runs on what
+
+**Sessions** (one model per session, set at launch):
+
+| Session | Tier | Why |
+|---|---|---|
+| Code workstream (`app-developer`, `ci-infra`, `video-3d`) | strong | it writes the code that ships |
+| Mockups and UX (`ux-ui-designer`) | strong | taste and judgement are the job |
+| Pilot | standard | it plans, routes and merges; a hard technical arbitration goes to a strong subagent |
+| Decisions desk | standard | it relays and recommends, it does not build |
+| Acceptance (`qa`) | standard | it runs suites and reads results; a bug it cannot explain moves up |
+
+**Tasks handed off inside a session** (subagent or Codex call, with its own model):
+
+| Task | Tier |
+|---|---|
+| Codex review of a PR (`codex-review.sh`) | strong: the last check before a merge; a weak review costs more than it saves |
+| Framing a hard product call (`/pilot:product-call`), a technical arbitration | strong |
+| Running tests, lints and builds, and reporting what failed | standard (`runner`) |
+| Code search, "where is X used?", reading a long log or a CI run, a quick question about the repository | light (`scout`) |
+| `/pilot:catch-up`, `/pilot:dashboard`, the 20-minute status line | light |
+
+## How to apply it
+
+- **Launch each session on its tier.** In the terminal, `claude --model <alias> "/pilot:workstream X.Y.Z L"`; in the desktop app, the model choice of the launch, when it offers one. If the launch cannot set a model, the session runs on the app's default: note it in `PILOT.md`.
+- **Inside a session, delegate down.** A strong session hands its lookups and log reading to a subagent on a lighter model instead of spending its own tokens: the plugin's `scout` (light, read-only) for searches and summaries, `runner` (standard) to run tests, lints and builds and report only what failed. A subagent's model comes from its definition, or from the `model` parameter of the call (an alias). A skill the owner types (`/pilot:dashboard`) can set its own model for that turn; when a session invokes it, the session keeps its model.
+- **Codex picks its model per call.** `codex exec -m <id>`, or `CODEX_MODEL=<id>` for `codex-review.sh`. The review always uses the strong model from `PROJECT.md`.
+- **The project decides.** `PROJECT.md` can move a role up or down a tier, or pin an ID. The profile's "Model" line and this table are defaults.
+
+## Moving up a tier
+
+A task on a light or standard model moves up one tier, on the same step, as soon as one of these happens:
+
+1. it fails twice at the same step (a test still red, a command it cannot get right, a search that finds nothing where something must be);
+2. a check catches it wrong (a claim the evidence contradicts, an answer the pilot or Codex sends back);
+3. it reaches a P0 or P1 finding, a failure it cannot explain, or a security question;
+4. it needs to write or change product code.
+
+Moving up is not a failure, it is the routing working: note it in one line in the workstream file (`escalated: <step> · <from> → <to> · <why>`). A role that keeps moving up for the same kind of task belongs in a higher tier: `/pilot:learn` proposes the change in its profile.
+
+Never move down to save tokens on: product code, a merge, the Codex review of a PR, anything the owner will read as a recommendation, or anything irreversible.

@@ -1,0 +1,18 @@
+---
+name: verify
+description: Verify an issue before opening its PR — typecheck, lint, tests, translations, E2E on a release build, captures of every touched screen at the tier-1 sizes and languages compared with the mockups, offline, first launch, long text, reduced motion, screen reader, experience checklist. Never says done while a point fails.
+argument-hint: "#issue"
+---
+
+# Verify an issue
+
+Don't say it is done while a point fails.
+
+1. Typecheck, lint, unit tests, translations check, database tests (commands in `PROJECT.md`). Fix until green. No new exception without a reason, an issue and a date, and none past its date in the files you touched (`git grep -n "pilot-exception(" -- <files>`). A check clearly slower than "Baseline timings" (`../../reference/cadence.md` §6): find out whether your change caused it, and note it in the workstream file and your report.
+2. **Use the change in the running product**, following the project's `.claude/skills/verify/SKILL.md` (a nested one wins for the package you touched). Green tests don't replace this step. No recipe: work out how to start the product, then commit what worked from `../setup/templates/verify-skill.md`. A recipe that steered you wrong: fix it in this PR.
+3. E2E of the ticket on a **release** build (simulator, emulator or preview deploy), on the current SHA. E2E checks behaviour (navigation, state kept, no crash), not visuals (step 4 does); a bug fix adds the test that reproduces it.
+4. Captures of every touched screen at the tier-1 sizes of `PROJECT.md`, in the source language and the most fragile one (longest text, non-Latin script). Compare with the mockups; fix unjustified gaps, list the others in the workstream file.
+5. Offline, first launch, long text, reduced motion, screen reader on the main elements, large text.
+6. **Gestures, not only screens**: keyboard over fields, camera/photo, mic, back gesture, rotation or resize where relevant.
+7. **Experience checklist** against the product compass and the charter (`../../reference/ux-method.md`): would this read as AI-made anywhere? Is the hierarchy obvious to a first-time user?
+8. Tick the definition of done in the workstream file and summarise. Then `/pilot:deliver`.

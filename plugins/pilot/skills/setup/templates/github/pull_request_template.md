@@ -1,0 +1,32 @@
+Closes #
+
+## Summary
+
+## Acceptance criteria
+- [ ] … (evidence)
+
+## Screens vs mockups
+| Screen | Mockup | Build |
+|---|---|---|
+
+## Experience checklist
+- [ ] Matches the product compass and the experience charter
+- [ ] Every state designed and built: empty, loading, error, offline, long text
+- [ ] Motion gives feedback, with a reduced-motion variant
+- [ ] Copy is precise and native; nothing reads as AI-made
+- [ ] Touch targets ≥ 44 pt, screen-reader labels, contrast
+
+## Tests
+- Unit / typecheck / lint: …
+- E2E (SHA …): …
+
+## Skills used
+<!-- Profile and skills the workstream loaded (as listed in its launch message). -->
+Profile: … · Skills: …
+
+## Design deviations
+| Screen | Deviation | Why | Owner's OK | design-sync issue |
+|---|---|---|---|---|
+
+## For the owner
+<questions, deviations to accept, on-device tests> | nothing

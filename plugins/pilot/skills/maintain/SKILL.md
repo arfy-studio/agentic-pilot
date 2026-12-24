@@ -1,0 +1,58 @@
+---
+name: maintain
+description: Run one upkeep pass on a repository between or during versions — root causes of flaky tests, dead code, stale docs, expired exceptions, slow checks, oversized bundles — as a few small PRs that go through the normal Codex loop. Made to run on a schedule. Use with "/pilot:maintain", "/pilot:maintain <topic>", or to set up the weekly run.
+argument-hint: "[topic: flaky | dead-code | docs | exceptions | speed | size]"
+---
+
+# Maintenance pass
+
+Upkeep that no version asks for, so nobody does it. One pass picks what matters most, ships it small, and says so in a few lines. No behaviour or visual change: anything a user could notice becomes an issue, not a PR.
+
+Read `docs/pilot/PROJECT.md` (section "Maintenance": goals, limits), `docs/pilot/RULES.md`, `AGENTS.md`, then `../../reference/codex-review.md` and `../../reference/cadence.md`.
+
+## 1. Is this a good moment?
+
+- **Content frozen or a build in progress** (`PILOT.md` of the current version): stop, write "skipped: freeze" and end.
+- **Two maintenance PRs or more still open**: finish those instead of opening new ones.
+- List the files touched by open PRs. This pass leaves them alone.
+
+## 2. Find, from evidence
+
+Take the topic given, or go down this list and keep the one or two with the clearest evidence. Send the reading to `scout` and the runs to `runner`.
+
+| Topic | Evidence | Done when |
+|---|---|---|
+| `flaky` | CI history: the same test red then green on one SHA | the root cause is fixed and the test passes 20 runs in a row; never a retry, a longer timeout or a skip |
+| `exceptions` | `git grep "pilot-exception("` with a past date | the bypass is gone, or its issue explains a new date |
+| `speed` | typecheck, lint, build, CI against "Baseline timings" | the goal in `PROJECT.md` is met, measured before and after on the same machine and cache state |
+| `dead-code` | no reference in code, tests, config, routes or dynamic imports | removed, checks and build green |
+| `docs` | a command, path or option in the docs that the repository contradicts | the doc matches what running it shows |
+| `size` | bundle or app size against the goal | the goal is met, with the figures |
+
+Nothing with evidence: say so and end. An empty pass is a good result; never invent work to fill it.
+
+## 3. Fix
+
+- Branch `chore/maintain-<topic>` in a worktree of its own, cut from the PR base in `PROJECT.md`. One topic per PR, under the usual size limit, **two PRs per pass at most**; the rest goes to issues.
+- `/pilot:verify`, then `/pilot:deliver` (no issue: the evidence replaces it in the PR body) and `/pilot:fix-review`.
+- **Merge**: if a pilot is running a version, it merges. Otherwise this session does, with `merge-pr.sh`, only when Codex is favorable on the latest SHA and CI is green. A change to CI permissions, security, payments, data or migrations always waits for the owner.
+
+## 4. Report
+
+```
+Maintenance · <date> · <topics>
+Merged: <PR · figure before → after> | none
+Open: <PR · what it waits for> | none
+Issues opened: <#n> | none
+For the owner: <decision> | nothing
+```
+
+A pass with nothing merged and nothing for the owner sends no message.
+
+## Put it on a schedule
+
+Weekly is the default. Create it once with the scheduler available in this session, after the owner agrees, since every run spends tokens. The prompt states the outcome, not the steps:
+
+> `/pilot:maintain`. Keep this repository healthy: no flaky test, no expired exception, checks within the goals of `PROJECT.md`. Two PRs at most. Stay silent if there is nothing to report.
+
+After three empty passes in a row, propose running it monthly.

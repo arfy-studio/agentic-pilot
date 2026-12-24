@@ -1,0 +1,84 @@
+# Pilot · <project name>
+
+> Read by the pilot and every workstream before acting. Keep it short and current.
+
+## Product compass
+<!-- 3 to 6 lines every change is checked against. Example:
+- A first-time visitor understands in five seconds what this is for.
+- Anyone understands at once what they can access and how.
+- Native look and feel; nothing that reads as AI-made.
+-->
+
+## Repository and branches
+- GitHub repository: owner/name
+- Version PR base: `release/X.Y.Z` (cut from `main`) | `main`
+- Cut ticket branches from: …
+- Merge mode: merge | squash
+- House rules: AGENTS.md (reviewer), CLAUDE.md (builder), docs/pilot/RULES.md (owner's standing rules)
+
+## Platforms
+<!-- e.g. iOS (iPhone, iPad), Android (phones, tablets, foldables), watch, website -->
+- Tier 1 (checked on every visible change): …
+- Tier 2 (checked at acceptance): …
+- Reference platform when behaviours differ: … (intended differences: docs/pilot/DEVIATIONS.md)
+- Languages: …
+
+## Commands
+| Need | Command |
+|---|---|
+| Install | … |
+| Typecheck / lint / tests | … |
+| Translations check | … |
+| E2E tool | … (default: e2e, `npx e2e init` then `npx e2e run`; or Maestro, Detox, Playwright) |
+| E2E (build + run) | … |
+| E2E summary for a SHA | … |
+| QA sheet (every screen of a SHA) | … |
+| Start the product and check a change | see `.claude/skills/verify/SKILL.md` |
+| Preview / staging deploy | … |
+| Distribution build | … |
+| Submit / production deploy | … (only after the owner's explicit OK) |
+
+## Baseline timings
+<!-- Optional. Reference durations (cadence.md §6 in the plugin): +25 % or +30 s without a clear reason is a regression. Same machine, same cache state each time. -->
+Machine: … · cache: cold | warm
+| Command | Reference duration | Date |
+|---|---|---|
+| … | … | YYYY-MM-DD |
+
+## Maintenance
+<!-- Read by /pilot:maintain. A goal has a figure; leave out what you don't want touched. -->
+- Goals: … (for example: CI 90th percentile under 5 min · no flaky test · web bundle under 250 kB)
+- Schedule: weekly | monthly | off · Never touch: …
+
+## Models
+<!-- Tiers and who runs on what: model-routing.md in the plugin. Claude Code aliases follow the latest model of each family; Codex IDs change, check them with `codex debug models`. -->
+| Tier | Claude Code | Codex | Roles here |
+|---|---|---|---|
+| Strong | `opus` (`fable` for the hardest tasks) | `gpt-6.3-astra` | code workstreams, mockups and UX, Codex review |
+| Standard | `sonnet` | `gpt-6.2-sol` | pilot, decisions desk, acceptance |
+| Light | `haiku` | `gpt-6-luna` | searches, logs, status lines, dashboard |
+- Codex review model: `gpt-6.3-astra`
+- Overrides for this project: none
+
+## Devices
+- Dedicated E2E simulator: …
+- Android emulator: …
+- Owner's devices: …
+- Simulator exploration tool: … (off by default; on for an unreproducible bug or an exploratory pass, stopped after)
+
+## Disk
+- Simulator and emulator name prefix: … (for example `Acme `) · protected paths: … (inboxes, shared folders)
+- Thresholds (free GB): watch 60 · alert 30 · critical 15 · cheap models: Claude `haiku` · Codex: … (the smallest model `codex` offers)
+
+## Services
+- Analytics: … · Payments: … · Database: … (production forbidden without the owner's OK) · Feature flags: …
+
+## Design
+- Live mockups: <design tool links>
+- Frozen export in the repo: `design/` (updated only by `design` PRs)
+
+## Docs tool (optional)
+- Project page: … · Release log: … · Decisions: …
+
+## Release ritual
+Link to the repository's runbook.
