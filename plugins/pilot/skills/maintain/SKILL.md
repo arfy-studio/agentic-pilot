@@ -24,6 +24,7 @@ Take the topic given, or go down this list and keep the one or two with the clea
 |---|---|---|
 | `flaky` | CI history: the same test red then green on one SHA | the root cause is fixed and the test passes 20 runs in a row; never a retry, a longer timeout or a skip |
 | `exceptions` | `git grep "pilot-exception("` with a past date | the bypass is gone, or its issue explains a new date |
+| `exceptions`, unmarked | lint, type or test bypasses without a marker, and comments that excuse a workaround; start with the kind copied into the most files | the cause is fixed and every copy is gone; what must stay (a browser or vendor quirk) carries its reason |
 | `speed` | typecheck, lint, build, CI against "Baseline timings" | the goal in `PROJECT.md` is met, measured before and after on the same machine and cache state |
 | `dead-code` | no reference in code, tests, config, routes or dynamic imports | removed, checks and build green |
 | `docs` | a command, path or option in the docs that the repository contradicts | the doc matches what running it shows |

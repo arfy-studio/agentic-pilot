@@ -1,6 +1,6 @@
 {
   "name": "pilot",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Ship a version of a mobile app or website with Claude Code: a pilot session plans and merges, workstream sessions build in parallel as role profiles that learn from every refusal, Codex reviews every PR, each task runs on the cheapest model that does it well, the owner only makes product calls.",
   "author": { "name": "agentic-pilot" },
   "license": "MIT",
