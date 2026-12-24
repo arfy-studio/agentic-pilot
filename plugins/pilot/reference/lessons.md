@@ -13,6 +13,7 @@ Every rule here comes from a real incident while shipping production mobile apps
 - **Missing mockup**: request it, don't invent it, don't hide the element by default. Exception: a few words of copy the owner already dictated can be changed directly.
 - **Silent sessions die**: a remote session idle for about an hour is cut, and nobody notices until the owner asks. The pilot sends a one-line status every 20 minutes; after 20 minutes of silence its supervisor checks on it, and relaunches it only once it is confirmed stopped: two sessions in one worktree overwrite each other.
 - **Bad news is sent, not waited for**: when a build time slips, tell the owner at once with the cause and the new time.
+- **A run without an end produces volume, not a product** (from another team): an agent left alone for 35 hours on one open goal made 79 commits and 75,000 net lines for about $1,200, and its author kept [nothing of value](https://lucumr.pocoo.org/2026/9/7/astra-why/). Each ticket has a proof that it is done, a time budget and a stop rule (`workstream` skill, "Stuck").
 - **Workstreams waiting for a "go"** stall the whole version for hours. The pilot launches them on its own once the scope is analysed; only product questions wait for the owner, and the workstream moves on to other tickets meanwhile.
 
 ## Shared machine
