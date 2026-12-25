@@ -21,6 +21,8 @@ patterns=(
   'CLAUDE.local.md' '*/CLAUDE.local.md' 'docs/pilot/PROJECT.md' 'docs/pilot/RULES.md' 'docs/pilot/agents/'
   '.claude/' '*/.claude/*' '.agents/' '*/.agents/*'
   '.mcp.json' '*/.mcp.json' '.codex/' '*/.codex/*' '.opencode/' '*/.opencode/*' '*opencode.json' '*opencode.jsonc'
+  '.grok/' '*/.grok/*' '.cursor/' '*/.cursor/*' '.cursorrules' '.gemini/' '*/.gemini/*' 'GEMINI.md' '*/GEMINI.md' '.agent/' '*/.agent/*'
+  '.github/copilot/' '.github/copilot-instructions.md' '.github/instructions/' '.github/agents/' '.github/skills/' '.github/hooks/'
   '.gitleaks.toml' '.gitleaksignore' '*osv-scanner.toml'
 )
 

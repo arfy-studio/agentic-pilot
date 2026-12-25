@@ -138,7 +138,8 @@ for (const [what, pr, message] of restRefusals) {
 // Sensitive files: the owner's OK, or no merge.
 const list = { "docs/pilot/sensitive-paths.txt": "# areas\nsrc/auth/   # sign-in\nsupabase/migrations/\n*payment*\n" };
 const sensitive = [
-  ...["CLAUDE.local.md", "app/CLAUDE.local.md", ".claude/skills/review/SKILL.md", "app/.claude/commands/x.md", ".agents/skills/review/SKILL.md", "docs/pilot/RULES.md", "docs/pilot/agents/qa.md"]
+  ...["CLAUDE.local.md", "app/CLAUDE.local.md", ".claude/skills/review/SKILL.md", "app/.claude/commands/x.md", ".agents/skills/review/SKILL.md", "docs/pilot/RULES.md", "docs/pilot/agents/qa.md",
+    ".grok/config.toml", "app/.cursor/rules/r.mdc", "app/GEMINI.md", ".github/copilot-instructions.md", ".github/agents/x.agent.md"]
     .map((f) => [`agent instructions (${f})`, { [f]: "x" }, {}, new RegExp(f.replaceAll(".", "\\."))]),
   ["a CI workflow", { ".github/workflows/checks.yml": "x" }, {}, /\.github\/workflows\/checks\.yml/],
   ["the agents' permissions", { "app/.claude/settings.json": "{}" }, {}, /settings\.json/],
