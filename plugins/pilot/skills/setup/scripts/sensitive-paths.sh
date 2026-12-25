@@ -19,6 +19,7 @@ patterns=(
   'docs/SECURITY.md' 'docs/pilot/sensitive-paths.txt'
   'CLAUDE.md' '*/CLAUDE.md' 'AGENTS.md' '*/AGENTS.md' 'AGENTS.override.md' '*/AGENTS.override.md'
   '.claude/settings*.json' '*/.claude/settings*.json' '.claude/hooks/' '*/.claude/hooks/*'
+  '.claude/rules/' '*/.claude/rules/*'
   '.mcp.json' '*/.mcp.json' '.codex/' '*/.codex/*' '.opencode/' '*/.opencode/*' '*opencode.json' '*opencode.jsonc'
   '.gitleaks.toml' '.gitleaksignore' '*osv-scanner.toml'
 )
