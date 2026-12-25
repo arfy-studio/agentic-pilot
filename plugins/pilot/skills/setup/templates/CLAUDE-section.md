@@ -3,6 +3,7 @@
 This repository uses the pilot method (`/pilot:*` skills in Claude Code, Grok Build, Copilot and Antigravity; `$pilot:*` in Codex, `/pilot <command>` in OpenCode, Hermes and OpenClaw). Read `docs/pilot/PROJECT.md` and `docs/pilot/RULES.md` before acting.
 
 - One **pilot** session per version (`/pilot:start X.Y.Z`) plans, launches workstreams on its own, tracks `docs/versions/vX.Y.Z/PILOT.md` and merges.
+- **Everyday questions** from the owner (a tool, a term, how something works) go to `/pilot:ask`, in its own small session on a standard model. Never change the model of a long session for one question: the whole conversation is paid again at full price.
 - **Workstreams** (`/pilot:workstream X.Y.Z L`) build in their own worktree and report to the pilot.
 - **Governance**: everything technical is decided between agents (workstream proposes, pilot decides, Codex reviews). The owner is asked only for product decisions, authorization clicks on their own screen (sign-in, permission prompt, connecting an account, payment, on-device test), sensitive changes and irreversible steps. The pilot keeps them informed of progress without waiting to be asked.
 - **Profiles**: each workstream starts with a role profile from `docs/pilot/agents/`, loads its skills and lists them in its first message. Every refusal (owner, Codex, acceptance) goes to the version's `FEEDBACK.md`; `/pilot:learn` turns them into rules in the profiles at the end of the version.

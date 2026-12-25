@@ -6,7 +6,7 @@ A development method for AI coding agents that ships a version of a mobile app o
 
 You stay the product owner. You make product calls, click what only you can authorize on your screen, and approve irreversible steps; the agents decide everything technical among themselves and keep you informed without being asked.
 
-It runs in **Claude Code, Codex, Grok Build, GitHub Copilot CLI, Antigravity CLI, OpenCode, Hermes and OpenClaw**, with the same commands and the same files in your repository. The skills are plain `SKILL.md` files in the open [Agent Skills](https://agentskills.io) format. What changes from one agent to another is in [Your agent](#your-agent).
+It runs in **Claude Code, Codex, Grok Build, GitHub Copilot CLI, Google's Antigravity CLI (Gemini 4 Neon), OpenCode, Hermes and OpenClaw**, with the same commands and the same files in your repository. The skills are plain `SKILL.md` files in the open [Agent Skills](https://agentskills.io) format. What changes from one agent to another is in [Your agent](#your-agent).
 
 > Works for any stack (React Native / Expo, native iOS and Android, Flutter, web apps, static sites). Project specifics live in one file in your repository, `docs/pilot/PROJECT.md`.
 
@@ -36,7 +36,7 @@ codex plugin marketplace add arfy-studio/agentic-pilot
 codex plugin add pilot@agentic-pilot
 ```
 
-**Grok Build, GitHub Copilot CLI, Antigravity CLI**, in a terminal:
+**Grok Build, GitHub Copilot CLI, Google's Antigravity CLI**, in a terminal:
 
 ```bash
 # Grok Build
@@ -47,7 +47,7 @@ grok plugin install pilot@agentic-pilot --trust
 copilot plugin marketplace add arfy-studio/agentic-pilot
 copilot plugin install pilot@agentic-pilot
 
-# Antigravity CLI
+# Antigravity CLI (Google)
 agy plugin install https://github.com/arfy-studio/agentic-pilot
 ```
 
@@ -100,6 +100,7 @@ After that, you only answer the questions it brings you. To pick a version up ag
 | use pilot in a project for the first time | `/pilot:setup` |
 | start a version, or pick it up again | `/pilot:start X.Y.Z` |
 | see where a version is | `/pilot:dashboard X.Y.Z` |
+| ask a simple question without paying for the strongest model | `/pilot:ask`, in a new session ([how](#your-everyday-questions)) |
 
 The agents call the [other skills](#skills) themselves.
 
@@ -128,6 +129,7 @@ Pilot merges (reviewed SHA, green CI) ─▶ Acceptance (functional E2E + QA she
 | Pilot | one session per version | reviews the issues, splits the work, launches workstreams, merges |
 | Workstreams | one linked session per category of tickets | scope, build, test, open the PR, run and fix the Codex review |
 | Decisions desk | linked session | puts one decision at a time in front of you |
+| Questions desk | a small session on a cheaper model | answers your everyday questions |
 | Mockups and UX | linked session | journey audits, mockups, animated previews |
 | Reviewer | Codex by default, read-only | reviews every PR against `AGENTS.md`, findings P0–P3 |
 
@@ -196,22 +198,35 @@ Pilot picks a profile ─▶ workstream loads its skills ─▶ first message li
 
 Only the work that decides quality runs on the expensive models. The pilot routes each task to the cheapest model that does it well, like a router would, and moves it up as soon as that model struggles:
 
-| Tier | Claude Code | Codex CLI | Runs |
-|---|---|---|---|
-| Strong | Opus 5.5, or Fable 5.2 for the hardest tasks | GPT-6.3 Astra | code workstreams, mockups and UX, the Codex review of every PR |
-| Standard | Sonnet 5.5 | GPT-6.2 Sol | the pilot, the decisions desk, acceptance, running tests |
-| Light | Haiku 5.5 | GPT-6 Luna | code searches, logs, quick questions, status lines, the dashboard |
+| Tier | Claude Code | Codex CLI | Antigravity CLI (Google) | Runs |
+|---|---|---|---|---|
+| Strong | Opus 5.6, or Fable 5.2 for the hardest tasks | GPT-6.3 Astra | Gemini 4 Neon, or Gemini 4 Carbon for the hardest tasks | code workstreams, mockups and UX, the Codex review of every PR |
+| Standard | Sonnet 5.6 | GPT-6.2 Sol | Gemini Helium | the pilot, the decisions desk, your everyday questions, acceptance, running tests |
+| Light | Haiku 5.5 | GPT-6 Luna | Gemini Helium, low thinking | code searches, logs, quick questions, status lines, the dashboard |
 
 Each session is launched on its profile's tier and hands its lookups to two plugin subagents, `scout` (light, read-only) and `runner` (standard, runs the checks and reports only the failures). A task that fails twice or gets something wrong on a smaller model moves up a tier, and `/pilot:learn` adjusts a role's tier from those escalations. Product code, merges and reviews never move down to save tokens. When a new model comes out, `/pilot:maintain models` replays a few of your closed tickets on it before you rely on it, then looks for rules it no longer needs. Details in [`reference/model-routing.md`](plugins/pilot/reference/model-routing.md); your project can change any of it in `docs/pilot/PROJECT.md`.
 
+### Your everyday questions
+
+"How do I connect my site's host to GitHub?" does not need the strongest model. Ask it in the questions desk, a small session that you open once and keep:
+
+```bash
+claude --model sonnet "/pilot:ask"
+```
+
+The pilot opens it for you when it starts a version; the command for each agent is in [`reference/hosts.md`](plugins/pilot/reference/hosts.md). It answers in plain words, checks the official documentation for anything that changes, and passes a question to the strong model by itself when a mistake would be expensive: production, security, payments, a choice that commits you.
+
+**Don't switch the model of a long conversation for one question.** Each model has its own cache, so the whole conversation is paid again at full price. A separate session avoids that.
+
 ## Skills
 
-You type `setup` and `start`. The pilot and its workstreams call most of the others; you can also call any of them yourself.
+You type `setup`, `start` and `ask`. The pilot and its workstreams call most of the others; you can also call any of them yourself.
 
 | Skill | Use it to |
 |---|---|
 | `/pilot:setup` | install the method in a repository, new or existing (PROJECT.md, RULES.md, DEVIATIONS.md if multi-platform, SECURITY.md, sensitive areas, security checks, a verify recipe, AGENTS.md, PR template, labels, scripts) and report missing guardrails |
 | `/pilot:start X.Y.Z` | open or resume the pilot of a version; creates its milestone and issues with you if there are none |
+| `/pilot:ask` | ask everyday questions (a tool, a term, basic product logic) on a cheaper model, which calls the strong one when needed |
 | `/pilot:review-issues X.Y.Z` | read every issue of a milestone and produce the scope analysis |
 | `/pilot:workstream X.Y.Z L` | work as workstream L, ticket by ticket |
 | `/pilot:scope #n` | plan an issue and pass the design gate |
@@ -250,6 +265,7 @@ The method, the files in your repository, the scripts and the dashboard are the 
 | pilot's cloud mode | yes | no | no | no | no | no |
 
 - **Reviewer**: a review is worth most when it comes from another agent than the one that wrote the code. Setup writes your choice in `docs/pilot/PROJECT.md`: `codex` by default, `claude` if Codex builds, `opencode` otherwise.
+- **Google**: with Antigravity CLI, building needs a paid Google AI Pro, Ultra or Enterprise plan, the ones that include Gemini 4 Neon. The free and Plus plans have only the lighter Gemini models, too light for product code here. pilot does not target the older Gemini CLI, which Google now keeps for API keys and company licences.
 - **How far it has been tested**: the method was built over real releases with Claude Code building and Codex reviewing. With Codex building, commands were run on a real model in December 2026, and both Codex and Claude Code reviewed a test pull request with the script. In Grok Build 1.0 (terminal), Copilot CLI 1.0, Antigravity CLI 1.6, OpenCode 1.19, Hermes 0.19 and OpenClaw 2026.9, installation, commands and access to the files were checked with a simulated model only: compatible, not yet proven. No full version has been shipped with any agent but Claude Code yet.
 
 Reports from other agents are very welcome.

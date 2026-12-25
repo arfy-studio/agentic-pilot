@@ -1,6 +1,6 @@
 {
   "name": "agentic-pilot",
-  "description": "A pilot + workstreams method for shipping mobile apps and websites with Claude Code, Codex, OpenCode, Hermes or OpenClaw.",
+  "description": "A pilot + workstreams method for shipping mobile apps and websites with Claude Code, Codex, Grok Build, Copilot, Google's Antigravity, OpenCode, Hermes or OpenClaw.",
   "owner": { "name": "agentic-pilot" },
   "plugins": [
     {

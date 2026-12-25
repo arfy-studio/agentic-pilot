@@ -16,7 +16,7 @@ The method is the same in every agent; only the plumbing changes. The skills are
 
 - **Commands you give the owner**, and the ones you put in a launch command, use the form that works here: the one they typed. In Codex, `pilot:start` in your skills list means the plugin is installed; a single `pilot` means the skill is linked. Grok Build also accepts the bare name (`/start`), except for `dashboard`, which is a command of its own: keep the `pilot:` prefix everywhere.
 - **Both instruction files exist?** Read both. A repository can be built by several agents: a rule that applies to all of them belongs in `AGENTS.md`, and `CLAUDE.md` can point to it. Antigravity never loads `CLAUDE.md` by itself.
-- **Briefs for `scout` and `runner`**: your subagent does not know these roles. Give it the text of `../agents/scout.md` or `../agents/runner.md` as its instructions, then the task. No subagent tool, or no cheaper model for it: do the step yourself. Copilot and Antigravity tell their model to change a subagent's model only when the owner's instructions ask for it: the tiers of `PROJECT.md` are that instruction.
+- **Briefs for `scout` and `runner`**: your subagent does not know these roles. Give it the text of `../agents/scout.md` or `../agents/runner.md` as its instructions, then the task. No subagent tool, or no cheaper model for it: do the step yourself. Copilot and Antigravity tell their model to change a subagent's model only when the owner's instructions ask for it: the tiers of `PROJECT.md` are that instruction. In Antigravity, a custom subagent takes `model: flash` or `model: pro`, not a model ID.
 - **The project's verify recipe** stays at `.claude/skills/verify/SKILL.md`. It is a plain file: read it by its path, even if your agent does not list it. It is not the `verify` command of pilot.
 - **Permissions**: never widen them yourself. If your sandbox blocks the network or writes to `.git` (Codex does by default), then `git commit`, `git push`, `gh` and the review script need an approval: ask for it, and tell the owner once which commands come back most often so that they can allow them.
 
@@ -40,6 +40,10 @@ tmux send-keys -t pilot-<L> '<launch command>' Enter
 | OpenCode | `opencode -m <provider/model> --prompt "Use the pilot skill: workstream X.Y.Z L. Brief: <path>"` |
 | Hermes | `hermes -m <model>`, then, once it is ready, `/pilot workstream X.Y.Z L. Brief: <path>` as a second `send-keys` |
 | OpenClaw | `openclaw tui --local --session pilot-<L> --message "/pilot workstream X.Y.Z L. Brief: <path>"` |
+
+**The questions desk** (`/pilot:ask`) starts the same way, in the main checkout, without a worktree or a brief: replace the text in quotes with `/pilot:ask` (`\$pilot:ask` in Codex, `Use the pilot skill: ask` in OpenCode, `/pilot ask` in Hermes and OpenClaw), take the **standard** model and name the window `pilot-ask`. In Claude Code: `claude --model sonnet "/pilot:ask"`. One is enough for the project, whatever the version.
+
+A question about the current session itself does not need it: `/btw <question>` in Claude Code, Grok Build and OpenClaw, `/side` in Codex, answers beside the conversation without adding to it. In Claude Code it reads the conversation at the reduced price and has no tools.
 
 - **The brief is a file**, `docs/versions/vX.Y.Z/briefs/<L>.md` in the main checkout, given by its absolute path: a long prompt breaks on shell quotes. It holds the mission, the profile and the paths that `start` lists. In Codex, `$` must reach it unexpanded.
 - **The worktree must see pilot.** Installed for the user, as in the README, it does. A link made inside the repository and not committed is missing from a new worktree: make it again there.

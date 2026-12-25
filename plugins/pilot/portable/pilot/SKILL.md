@@ -1,6 +1,6 @@
 ---
 name: pilot
-description: Ship a version of a mobile app or website the way a small product team would — one pilot session plans and merges, workstream sessions build in parallel in their own git worktrees, every pull request is reviewed before merge, an acceptance pass proves the build. Use when the user types "/pilot <command>" or "/pilot:<command>" (setup, start X.Y.Z, dashboard X.Y.Z, workstream X.Y.Z L, catch-up…), says "set up pilot", "start version X.Y.Z" or "launch the workstreams", or works in a repository that has docs/pilot/PROJECT.md.
+description: Ship a version of a mobile app or website the way a small product team would — one pilot session plans and merges, workstream sessions build in parallel in their own git worktrees, every pull request is reviewed before merge, an acceptance pass proves the build. Use when the user types "/pilot <command>" or "/pilot:<command>" (setup, start X.Y.Z, ask, dashboard X.Y.Z, workstream X.Y.Z L, catch-up…), says "set up pilot", "start version X.Y.Z" or "launch the workstreams", or works in a repository that has docs/pilot/PROJECT.md.
 ---
 
 # pilot
@@ -24,6 +24,7 @@ No command given: list the ones below in one message, and propose `setup` if the
 | `setup` | install the method in a repository, once |
 | `start X.Y.Z` | open or resume the pilot of a version |
 | `dashboard X.Y.Z` | follow the version live |
+| `ask [question]` | everyday questions, on a cheaper model |
 | `catch-up` | get back up to speed in a repository |
 | `review-issues X.Y.Z` | read a milestone and produce the scope analysis |
 | `workstream X.Y.Z L` | work as workstream L |
