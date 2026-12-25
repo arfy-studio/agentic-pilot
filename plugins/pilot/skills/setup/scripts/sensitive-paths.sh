@@ -18,8 +18,8 @@ patterns=(
   '.github/workflows/' '.github/actions/' '*CODEOWNERS' 'scripts/pilot/'
   'docs/SECURITY.md' 'docs/pilot/sensitive-paths.txt'
   'CLAUDE.md' '*/CLAUDE.md' 'AGENTS.md' '*/AGENTS.md' 'AGENTS.override.md' '*/AGENTS.override.md'
-  '.claude/settings*.json' '*/.claude/settings*.json' '.claude/hooks/' '*/.claude/hooks/*'
-  '.claude/rules/' '*/.claude/rules/*'
+  'CLAUDE.local.md' '*/CLAUDE.local.md' 'docs/pilot/PROJECT.md' 'docs/pilot/RULES.md' 'docs/pilot/agents/'
+  '.claude/' '*/.claude/*' '.agents/' '*/.agents/*'
   '.mcp.json' '*/.mcp.json' '.codex/' '*/.codex/*' '.opencode/' '*/.opencode/*' '*opencode.json' '*opencode.jsonc'
   '.gitleaks.toml' '.gitleaksignore' '*osv-scanner.toml'
 )
