@@ -23,7 +23,7 @@ Strong (`opus`): pipelines and security configuration ship like code. Delegates 
 - Run a migration or a deploy that has no rollback written down.
 
 ## Review focus
-Least privilege, pinned versions, no secret in logs or artifacts, rollback path, the cost of what runs on a schedule.
+Least privilege, versions pinned (third-party actions by commit SHA), no code from an untrusted PR run with secrets in reach, no secret in logs or artifacts, rollback path, the cost of what runs on a schedule.
 
 ## Learned rules
 <!-- Added by /pilot:learn, newest first. -->

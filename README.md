@@ -119,7 +119,7 @@ Read the full method in [`reference/method.md`](plugins/pilot/reference/method.m
 ### Governance
 
 - **Everything technical is decided between agents**: a workstream proposes, the pilot decides, Codex reviews, and the pilot arbitrates a disagreement with evidence. None of it reaches you.
-- **You are asked only for** product decisions and the authorization clicks only you can make on your screen (signing in, a permission prompt, connecting an account, a payment, a test on your device), plus your explicit OK for irreversible steps.
+- **You are asked only for** product decisions and the authorization clicks only you can make on your screen (signing in, a permission prompt, connecting an account, a payment, a test on your device), plus your explicit OK for sensitive changes and irreversible steps.
 - **The pilot informs you without being asked**: one short update at each change that matters (workstreams launched, PR opened or merged, something blocked, a version milestone).
 
 ## Shipping on time
@@ -132,19 +132,35 @@ Read the full method in [`reference/method.md`](plugins/pilot/reference/method.m
 
 ## Between versions
 
-- **Upkeep on a schedule.** `/pilot:maintain` fixes the root cause of flaky tests, removes dead code and expired exceptions, and keeps checks within the goals you set. Two small PRs at most per pass, through the same Codex review; silent when there is nothing to report.
+- **Upkeep on a schedule.** `/pilot:maintain` updates packages with known flaws, fixes the root cause of flaky tests, removes dead code and expired exceptions, and keeps checks within the goals you set. Two small PRs at most per pass, through the same Codex review; silent when there is nothing to report.
 - **In the cloud too.** In a Claude Code project, each workstream can run as a thread in its own container, with your laptop closed. Native iOS builds and simulators stay on your machine ([`reference/cloud.md`](plugins/pilot/reference/cloud.md)).
 
 ## Guardrails that hold
 
 - **Checked in the running product.** `/pilot:setup` writes down how to start your product and check a change in it (`.claude/skills/verify/`), so every session tests like a user instead of trusting green tests.
-- **A written threat model.** `docs/SECURITY.md` says what you protect, from whom, and which risks you accept. The review rates findings against it.
 - **The whole class, not the line.** A Codex finding is fixed everywhere it occurs in the PR before the next pass.
 - **The strictest check that fits.** A rule written only in prose gets forgotten. Each one goes as high as it can: types and compiler, import boundaries, lint with no ignored debt, tests and CI, and only then the review and prose. `/pilot:setup` reports the guardrails your project is missing.
 - **A golden module first.** On a new project or a new architecture, one module is built alone, reviewed in depth and turned into rules, then deleted and regenerated from those rules. Parallel work starts once it comes out right.
 - **Exceptions expire.** Every new `eslint-disable`, `@ts-expect-error` or skipped test carries a reason, an issue and an expiry date; Codex blocks the PR when one is missing or past.
 - **Intended platform differences are written down.** On a multi-platform project, `docs/pilot/DEVIATIONS.md` keeps them with their reason, so no agent "fixes" them later.
 - **Slow checks are regressions.** Typecheck, lint, build and E2E are timed at the start and end of each version; an unexplained rise of 25 % or 30 seconds gets its own ticket.
+
+## Security, and when you step in
+
+Agents write code fast, flaws included, and they hold your keys while they do it. pilot checks both sides: what they build, and what they are allowed to do.
+
+| | What happens | Who decides |
+|---|---|---|
+| **Every change** | new secrets and packages with known flaws block the pull request; another agent reviews the code | the agents |
+| **A sensitive change**: sign-in, personal data, payments, keys, CI, the agents' own settings | a test tries the forbidden thing and must be refused; the merge script stops until you say yes, and writes your answer on the pull request | you, on five plain lines |
+| **A release with accounts or personal data** | one page: each security rule, its proof, and what was *not* checked | you |
+| **A first launch with payments you process, health or children's data** | an outside review, which no agent replaces | a specialist, then you |
+
+- **A pull request cannot soften its own review.** The review rules come from your main branch, and text from strangers (issues, comments) informs the reviewer without giving it orders.
+- **A written threat model.** `docs/SECURITY.md` says how sensitive the project is, what you protect, from whom, what proves each rule, and which risks you accept.
+- **Isolation, agent by agent.** Setup tells you what your agent can reach on your machine, and the command that limits it.
+
+It lowers the risk; it does not make an app secure. The merge script stops an agent that forgets, not one that has been hijacked: for that, protect your main branch on GitHub and isolate the agents. Details, and the public work by Anthropic, OpenAI, SpaceX AI and OWASP it builds on: [`reference/security.md`](plugins/pilot/reference/security.md).
 
 ## Agents that learn
 
@@ -177,7 +193,7 @@ You type `setup` and `start`. The pilot and its workstreams call most of the oth
 
 | Skill | Use it to |
 |---|---|
-| `/pilot:setup` | install the method in a repository, new or existing (PROJECT.md, RULES.md, DEVIATIONS.md if multi-platform, SECURITY.md, a verify recipe, AGENTS.md, PR template, labels, scripts) and report missing guardrails |
+| `/pilot:setup` | install the method in a repository, new or existing (PROJECT.md, RULES.md, DEVIATIONS.md if multi-platform, SECURITY.md, sensitive areas, security checks, a verify recipe, AGENTS.md, PR template, labels, scripts) and report missing guardrails |
 | `/pilot:start X.Y.Z` | open or resume the pilot of a version; creates its milestone and issues with you if there are none |
 | `/pilot:review-issues X.Y.Z` | read every issue of a milestone and produce the scope analysis |
 | `/pilot:workstream X.Y.Z L` | work as workstream L, ticket by ticket |
@@ -192,7 +208,7 @@ You type `setup` and `start`. The pilot and its workstreams call most of the oth
 | `/pilot:ux-audit` | audit the key journeys against best-in-class references |
 | `/pilot:acceptance X.Y.Z` | acceptance, build, beta, submission, release |
 | `/pilot:learn X.Y.Z` | turn the version's refusals into rules in the agent profiles, or into checks when they repeat (end of version) |
-| `/pilot:maintain` | run an upkeep pass, once or every week: flaky tests, dead code, stale docs, expired exceptions, slow checks |
+| `/pilot:maintain` | run an upkeep pass, once or every week: flaky tests, dead code, stale docs, expired exceptions, known flaws, slow checks |
 | `/pilot:dashboard X.Y.Z` | follow the version as a live pipeline: stages, workstreams, tests, bugs, what is left; share or export it, or publish it on GitHub Pages |
 | `/pilot:disk-cleanup` | check free disk space and remove what is regenerable and unused, through the cheapest model |
 | `/pilot:catch-up` | get back up to speed in a repository |
@@ -228,7 +244,7 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 ## Safety
 
 - Nothing irreversible without your explicit approval in the conversation: production data, store submission, publishing, tags and releases, developer-portal changes.
-- Merges go only through `scripts/pilot/merge-pr.sh`, which refuses unless the PR head is exactly the SHA Codex reviewed and every check is green.
+- Merges go only through `scripts/pilot/merge-pr.sh`, which refuses unless the PR head is exactly the SHA Codex reviewed and every check is green, and asks for your OK on a sensitive change.
 - The reviewer only reads, in a detached worktree: Codex in its sandbox, Claude Code and OpenCode without any tool that writes or runs a command.
 - `/pilot:disk-cleanup` deletes nothing unless asked (`--apply-safe`), never touches a protected path, tracked files, a booted simulator or a worktree with an open PR or uncommitted work, and logs every removal.
 - The scripts that review, merge, report and delete (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) have tests that run on every PR of this repository (`node --test 'tests/*.test.mjs'`).

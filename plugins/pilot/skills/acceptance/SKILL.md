@@ -28,6 +28,7 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 - **Simulator exploration tool** (an agent that drives the simulator like a user): off by default, it loads the machine. On only for a bug you cannot reproduce otherwise, or for an exploratory "real user" pass (e.g. onboarding before a build); stopped at the end of each pass.
 - **Interactive QA**: what E2E sees badly — motion and smoothness, internal states, the matrix sizes × languages × account states (free, trial, paid, expired) × reduced motion, every platform. Captures as evidence. Stop only your own devices at the end.
 - **Production-like pass** (mandatory before any beta build): signed build, real services (analytics, payments in sandbox, server), **no overrides**, a recorded end-to-end journey (fresh install, sandbox purchase, the headline feature from a cold start), and the gesture list per feature (keyboard, photo, mic, large text, screen reader). Check every feature flag of the version exists in the flag service with the planned state.
+- **Security sheet** (level 2 or 3 in `docs/SECURITY.md`): run every refusal test on the candidate SHA, scan the whole repository, and write the sheet (`../../reference/security.md` §5), with what was not checked. A rule without a proof, or a failed one, is a P0 or P1 bug. Level 3: the specialist's review before the first launch, and again after a change to access, payment or data rules; no agent stands in for it.
 - **Manual cases** for the owner (sandbox payment, real device, notifications, wearables): a short list, each with what they should see; ideally a checklist page they can tick from their phone.
 - **Real beginners**: when the version changes the experience, two or three people from the target audience try the build; note where they hesitate.
 - **Timings**: have `runner` time typecheck, lint, build and E2E on the candidate SHA and note them in `PILOT.md`. An abnormal rise (`../../reference/cadence.md` §6) goes in the version report with its ticket; it does not block the build by itself.
@@ -35,7 +36,7 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 
 ## 3. Pre-build check (to the owner, by the pilot)
 
-Release PR, candidate SHA, Codex review and its SHA, real CI (`gh pr checks`), E2E on that SHA, QA sheet sent, QA pass, production-like pass, open bugs. If anything is missing, say it **before** the command.
+Release PR, candidate SHA, Codex review and its SHA, real CI (`gh pr checks`), E2E on that SHA, QA sheet sent, QA pass, production-like pass, security sheet (levels 2 and 3), open bugs. If anything is missing, say it **before** the command.
 
 **Build time**: announced only once every PR of the build has a favorable Codex review, plus one hour of margin. If it slips, tell the owner at once with the cause and the new time; never wait to be asked. Then build with the `PROJECT.md` command; never auto-submit from a build.
 

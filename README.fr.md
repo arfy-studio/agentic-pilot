@@ -119,7 +119,7 @@ La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/m
 ### Gouvernance
 
 - **Tout ce qui est technique se décide entre agents** : le chantier propose, le pilote tranche, Codex relit, et le pilote arbitre un désaccord preuves à l'appui. Rien de tout ça ne remonte jusqu'à vous.
-- **On ne vous sollicite que pour** les décisions produit et les clics d'autorisation que vous seul pouvez faire à l'écran (connexion, demande de permission, branchement d'un compte, paiement, test sur votre appareil), plus votre accord explicite pour les étapes irréversibles.
+- **On ne vous sollicite que pour** les décisions produit et les clics d'autorisation que vous seul pouvez faire à l'écran (connexion, demande de permission, branchement d'un compte, paiement, test sur votre appareil), plus votre accord explicite pour les changements sensibles et les étapes irréversibles.
 - **Le pilote vous informe sans que vous demandiez** : un message court à chaque changement qui compte (chantiers lancés, PR ouverte ou fusionnée, blocage, étape de la version).
 
 ## Livrer à l'heure
@@ -132,19 +132,35 @@ La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/m
 
 ## Entre deux versions
 
-- **Un entretien programmé.** `/pilot:maintain` corrige la cause des tests instables, retire le code mort et les exceptions expirées, et garde les vérifications dans les objectifs que vous fixez. Deux petites PR au plus par passage, avec la même relecture Codex ; aucun message quand il n'y a rien à dire.
+- **Un entretien programmé.** `/pilot:maintain` met à jour les paquets qui ont une faille connue, corrige la cause des tests instables, retire le code mort et les exceptions expirées, et garde les vérifications dans les objectifs que vous fixez. Deux petites PR au plus par passage, avec la même relecture Codex ; aucun message quand il n'y a rien à dire.
 - **Dans le cloud aussi.** Dans un projet Claude Code, chaque chantier peut tourner comme un fil dans son propre conteneur, ordinateur fermé. Les builds iOS natifs et les simulateurs restent sur votre machine ([`reference/cloud.md`](plugins/pilot/reference/cloud.md)).
 
 ## Des garde-fous qui tiennent
 
 - **Vérifié dans le produit qui tourne.** `/pilot:setup` note comment démarrer votre produit et y contrôler un changement (`.claude/skills/verify/`) : chaque session teste comme un utilisateur au lieu de se fier à des tests verts.
-- **Un modèle de menaces écrit.** `docs/SECURITY.md` dit ce que vous protégez, contre qui, et quels risques vous acceptez. La relecture classe ses remarques à partir de lui.
 - **Toute la famille d'erreurs, pas la ligne.** Une remarque de Codex est corrigée partout où elle se répète dans la PR avant la passe suivante.
 - **Le contrôle le plus strict possible.** Une règle écrite seulement en prose finit oubliée. Chacune va aussi haut qu'elle peut : types et compilateur, frontières d'imports, lint sans dette ignorée, tests et CI, et seulement ensuite la relecture et la prose. `/pilot:setup` signale les garde-fous qui manquent à votre projet.
 - **Un module de référence d'abord.** Sur un nouveau projet ou une nouvelle architecture, un seul module est construit, relu en profondeur et transformé en règles, puis supprimé et régénéré à partir de ces règles. Le travail en parallèle commence une fois qu'il sort correctement.
 - **Les exceptions expirent.** Chaque nouveau `eslint-disable`, `@ts-expect-error` ou test sauté porte une raison, une issue et une date d'expiration ; Codex bloque la PR s'il en manque une ou si la date est passée.
 - **Les différences voulues entre plateformes sont écrites.** Sur un projet multi-plateforme, `docs/pilot/DEVIATIONS.md` les garde avec leur raison, pour qu'aucun agent ne les « corrige » plus tard.
 - **Une vérification qui ralentit est une régression.** Typecheck, lint, build et E2E sont chronométrés au début et à la fin de chaque version ; une hausse inexpliquée de 25 % ou de 30 secondes reçoit son propre ticket.
+
+## La sécurité, et quand vous intervenez
+
+Les agents écrivent du code vite, failles comprises, et ils ont vos clés entre les mains pendant ce temps. pilot contrôle les deux côtés : ce qu'ils construisent, et ce qu'ils ont le droit de faire.
+
+| | Ce qui se passe | Qui décide |
+|---|---|---|
+| **Chaque changement** | un nouveau secret ou un paquet avec une faille connue bloque la pull request ; un autre agent relit le code | les agents |
+| **Un changement sensible** : connexion, données personnelles, paiements, clés, CI, réglages des agents | un test essaie ce qui est interdit et doit être refusé ; le script de fusion s'arrête jusqu'à votre oui, et note votre réponse sur la pull request | vous, sur cinq lignes simples |
+| **Une version avec des comptes ou des données personnelles** | une page : chaque règle de sécurité, sa preuve, et ce qui n'a *pas* été vérifié | vous |
+| **Un premier lancement avec des paiements que vous traitez, des données de santé ou d'enfants** | une relecture extérieure, qu'aucun agent ne remplace | un spécialiste, puis vous |
+
+- **Une pull request ne peut pas adoucir sa propre relecture.** Les règles de relecture viennent de votre branche principale, et les textes d'inconnus (issues, commentaires) informent le relecteur sans lui donner d'ordres.
+- **Un modèle de menaces écrit.** `docs/SECURITY.md` dit à quel point le projet est sensible, ce que vous protégez, contre qui, ce qui prouve chaque règle, et quels risques vous acceptez.
+- **L'isolement, agent par agent.** Setup vous dit ce que votre agent peut atteindre sur votre machine, et la commande qui le limite.
+
+Cela réduit le risque, cela ne rend pas une app sûre. Le script de fusion arrête un agent qui oublie, pas un agent détourné : pour cela, protégez votre branche principale sur GitHub et isolez les agents. Le détail, et les travaux publics d'Anthropic, d'OpenAI, de SpaceX AI et de l'OWASP sur lesquels cela s'appuie : [`reference/security.md`](plugins/pilot/reference/security.md).
 
 ## Des agents qui progressent
 
@@ -177,7 +193,7 @@ Vous tapez `setup` et `start`. Le pilote et ses chantiers appellent la plupart d
 
 | Skill | Pour |
 |---|---|
-| `/pilot:setup` | installer la méthode dans un dépôt, neuf ou existant (PROJECT.md, RULES.md, DEVIATIONS.md si multi-plateforme, SECURITY.md, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
+| `/pilot:setup` | installer la méthode dans un dépôt, neuf ou existant (PROJECT.md, RULES.md, DEVIATIONS.md si multi-plateforme, SECURITY.md, zones sensibles, contrôles de sécurité, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
 | `/pilot:start X.Y.Z` | ouvrir ou reprendre le pilote d'une version ; crée son jalon et ses issues avec vous s'il n'y en a pas |
 | `/pilot:review-issues X.Y.Z` | lire toutes les issues d'un jalon et produire l'analyse de périmètre |
 | `/pilot:workstream X.Y.Z L` | travailler comme chantier L, ticket par ticket |
@@ -228,7 +244,7 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 ## Sécurité
 
 - Rien d'irréversible sans votre accord explicite dans la conversation : données de production, soumission aux stores, publication, tags et releases, portail développeur.
-- Les fusions passent uniquement par `scripts/pilot/merge-pr.sh`, qui refuse si la tête de la PR n'est pas exactement le SHA relu par Codex ou si une vérification n'est pas verte.
+- Les fusions passent uniquement par `scripts/pilot/merge-pr.sh`, qui refuse si la tête de la PR n'est pas exactement le SHA relu par Codex ou si une vérification n'est pas verte, et qui demande votre accord pour un changement sensible.
 - Le relecteur ne fait que lire, dans un worktree détaché : Codex dans son bac à sable, Claude Code et OpenCode sans aucun outil qui écrit ou lance une commande.
 - `/pilot:disk-cleanup` ne supprime rien sans qu'on le lui demande (`--apply-safe`), ne touche jamais un chemin protégé, des fichiers suivis par git, un simulateur démarré ni un worktree avec une PR ouverte ou du travail non commité, et consigne chaque suppression.
 - Les scripts qui relisent, fusionnent, rendent compte et suppriment (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).

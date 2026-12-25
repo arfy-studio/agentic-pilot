@@ -1,0 +1,48 @@
+# Security checks on every pull request. Installed by /pilot:setup.
+# They look at what the PR adds, so an old problem never blocks new work;
+# /pilot:maintain scans the whole repository.
+# merge-pr.sh refuses a PR while one of them is red.
+name: Pilot security
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: No new secret (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The rules of the base branch: a PR cannot add its own exception.
+      - name: Scan the commits of the PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          rm -f .gitleaks.toml .gitleaksignore
+          for f in .gitleaks.toml .gitleaksignore; do
+            if git cat-file -e "$BASE_SHA:$f" 2>/dev/null; then git show "$BASE_SHA:$f" > "$f"; fi
+          done
+          go run github.com/zricethezav/gitleaks/v8@v8.30.1 git . \
+            --log-opts="$BASE_SHA..$HEAD_SHA" --ignore-gitleaks-allow --redact --no-banner
+
+  dependencies:
+    name: No new vulnerable dependency (OSV)
+    # Google's workflow: scans the base and the PR, fails on what the PR adds.
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    with:
+      upload-sarif: false
+      scan-args: |-
+        --allow-no-lockfiles
+        -r
+        ./
