@@ -43,7 +43,7 @@ Workstreams **start without waiting for the owner**: the pilot launches them as 
 - **GitHub**: milestone `vX.Y.Z` = the version; one issue = one PR.
 - **Docs tool** (Notion, Docs, wiki): optional, updated on the triggers `AGENTS.md` defines.
 
-The method runs in Claude Code, Codex, OpenCode, Hermes and OpenClaw; what each one calls a session, a subagent or a review is in [`hosts.md`](hosts.md).
+The method runs in Claude Code, Codex, Grok Build, GitHub Copilot CLI, Antigravity CLI, OpenCode, Hermes and OpenClaw; what each one calls a session, a subagent or a review is in [`hosts.md`](hosts.md).
 
 In a Claude Code project, sessions run as cloud threads that share no disk: what moves and what stays on the owner's machine is in [`cloud.md`](cloud.md).
 

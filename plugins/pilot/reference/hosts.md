@@ -4,19 +4,19 @@ The method is the same in every agent; only the plumbing changes. The skills are
 
 ## Translation
 
-| The skills say | Claude Code | Codex | OpenCode, Hermes, OpenClaw |
-|---|---|---|---|
-| `/pilot:start 1.7.0` | as written | `$pilot:start 1.7.0` (plugin) or `$pilot start 1.7.0` (linked skill) | `/pilot start 1.7.0` |
-| "load a skill", "the Skill tool" | Skill tool | read the skill's `SKILL.md` from your skills list | your skill tool, or read its `SKILL.md` |
-| `CLAUDE.md` (builder's rules) | `CLAUDE.md` | `AGENTS.md`, section "How we work" | `AGENTS.md`, section "How we work" |
-| `scout`, `runner` subagents | the plugin's subagents | a subagent: `explorer` for scout, `worker` for runner | your subagent tool: `explore` or `general` (OpenCode), `delegate_task` (Hermes), `sessions_spawn` (OpenClaw) |
-| "linked session" | desktop app session | terminal session (below) | terminal session (below) |
-| Strong, standard, light model | `opus`, `sonnet`, `haiku` | the Codex column of `model-routing.md` | the "Your agent" models of `PROJECT.md` |
-| Artifact | Artifact | a file in the repository, or the project's preview host | same |
+| The skills say | Claude Code | Codex | Grok Build, Copilot CLI, Antigravity CLI | OpenCode, Hermes, OpenClaw |
+|---|---|---|---|---|
+| `/pilot:start 1.7.0` | as written | `$pilot:start 1.7.0` (plugin) or `$pilot start 1.7.0` (linked skill) | as written | `/pilot start 1.7.0` |
+| "load a skill", "the Skill tool" | Skill tool | read the skill's `SKILL.md` from your skills list | your skill tool, or read its `SKILL.md` | your skill tool, or read its `SKILL.md` |
+| `CLAUDE.md` (builder's rules) | `CLAUDE.md` | `AGENTS.md`, section "How we work" | `AGENTS.md`, section "How we work" | `AGENTS.md`, section "How we work" |
+| `scout`, `runner` subagents | the plugin's subagents | a subagent: `explorer` for scout, `worker` for runner | `spawn_subagent` (Grok Build), `task` with `pilot:scout` or `pilot:runner` (Copilot), `invoke_subagent` with `research` or `self` (Antigravity) | your subagent tool: `explore` or `general` (OpenCode), `delegate_task` (Hermes), `sessions_spawn` (OpenClaw) |
+| "linked session" | desktop app session | terminal session (below) | terminal session (below) | terminal session (below) |
+| Strong, standard, light model | `opus`, `sonnet`, `haiku` | the Codex column of `model-routing.md` | the "Your agent" models of `PROJECT.md` | the "Your agent" models of `PROJECT.md` |
+| Artifact | Artifact | a file in the repository, or the project's preview host | same | same |
 
-- **Commands you give the owner**, and the ones you put in a launch command, use the form that works here: the one they typed. In Codex, `pilot:start` in your skills list means the plugin is installed; a single `pilot` means the skill is linked.
-- **Both instruction files exist?** Read both. A repository can be built by several agents: a rule that applies to all of them belongs in `AGENTS.md`, and `CLAUDE.md` can point to it.
-- **Briefs for `scout` and `runner`**: your subagent does not know these roles. Give it the text of `../agents/scout.md` or `../agents/runner.md` as its instructions, then the task. No subagent tool, or no cheaper model for it: do the step yourself.
+- **Commands you give the owner**, and the ones you put in a launch command, use the form that works here: the one they typed. In Codex, `pilot:start` in your skills list means the plugin is installed; a single `pilot` means the skill is linked. Grok Build also accepts the bare name (`/start`), except for `dashboard`, which is a command of its own: keep the `pilot:` prefix everywhere.
+- **Both instruction files exist?** Read both. A repository can be built by several agents: a rule that applies to all of them belongs in `AGENTS.md`, and `CLAUDE.md` can point to it. Antigravity never loads `CLAUDE.md` by itself.
+- **Briefs for `scout` and `runner`**: your subagent does not know these roles. Give it the text of `../agents/scout.md` or `../agents/runner.md` as its instructions, then the task. No subagent tool, or no cheaper model for it: do the step yourself. Copilot and Antigravity tell their model to change a subagent's model only when the owner's instructions ask for it: the tiers of `PROJECT.md` are that instruction.
 - **The project's verify recipe** stays at `.claude/skills/verify/SKILL.md`. It is a plain file: read it by its path, even if your agent does not list it. It is not the `verify` command of pilot.
 - **Permissions**: never widen them yourself. If your sandbox blocks the network or writes to `.git` (Codex does by default), then `git commit`, `git push`, `gh` and the review script need an approval: ask for it, and tell the owner once which commands come back most often so that they can allow them.
 
@@ -34,6 +34,9 @@ tmux send-keys -t pilot-<L> '<launch command>' Enter
 |---|---|
 | Claude Code | `claude --model <alias> "/pilot:workstream X.Y.Z L. Brief: <path>"` |
 | Codex | `codex -m <id> "\$pilot:workstream X.Y.Z L. Brief: <path>"` |
+| Grok Build | `grok -m <id> "/pilot:workstream X.Y.Z L. Brief: <path>"` (`grok models` lists the IDs) |
+| Copilot CLI | `copilot --model <id> -i "/pilot:workstream X.Y.Z L. Brief: <path>"` (`/model` lists the IDs) |
+| Antigravity CLI | `agy --model <id> -i "/pilot:workstream X.Y.Z L. Brief: <path>"` (`agy models` lists the IDs) |
 | OpenCode | `opencode -m <provider/model> --prompt "Use the pilot skill: workstream X.Y.Z L. Brief: <path>"` |
 | Hermes | `hermes -m <model>`, then, once it is ready, `/pilot workstream X.Y.Z L. Brief: <path>` as a second `send-keys` |
 | OpenClaw | `openclaw tui --local --session pilot-<L> --message "/pilot workstream X.Y.Z L. Brief: <path>"` |
@@ -53,6 +56,9 @@ A permission prompt asks before a mistake; isolation limits what the mistake can
 |---|---|---|
 | Claude Code | shell commands not isolated | `/sandbox`. Its documentation calls it a guard against mistakes, not a security boundary: use a container for a repository you don't trust |
 | Codex | sandbox on: writes in the project only, no network | keep it; never `danger-full-access` on the owner's machine |
+| Grok Build | off | `grok --sandbox workspace`: writes in the project and in temporary folders only; commits still work in a git worktree. It isolates no files on Windows |
+| Copilot CLI | off | `/sandbox enable`: covers shell commands. From inside it, creating or removing a git worktree fails: the owner runs that step outside |
+| Antigravity CLI | off | `agy --sandbox`: commands have no network until the owner allows a domain, so `git push` and `gh` need `github.com` and `api.github.com` |
 | OpenCode | none; the project itself says that its permission prompts do not isolate anything | a container or virtual machine |
 | Hermes | commands run on the machine | `terminal.backend: docker` for commands; the whole agent in a container if it reads untrusted text |
 | OpenClaw | off | `agents.defaults.sandbox` in its configuration |
@@ -67,11 +73,11 @@ The owner turns it on: an agent never changes its own isolation or permissions. 
 
 | Builder | Reviewer to prefer | Otherwise |
 |---|---|---|
-| Claude Code, OpenCode, Hermes, OpenClaw | `codex` | `claude`, then `opencode` |
+| Any agent but Codex | `codex` | `claude`, then `opencode` |
 | Codex | `claude` | `opencode` on another vendor's model, then `codex`: a new session, never the one that wrote the code |
 
 ```bash
 PILOT_REVIEWER=claude REVIEW_MODEL=opus bash scripts/pilot/codex-review.sh <PR> "vX.Y.Z · workstream L"
 ```
 
-The script keeps its name for every reviewer. `claude` and `opencode` get only tools that read, and the diff as a file; `codex` runs in its read-only sandbox. Hermes and OpenClaw can build but not review: they have no read-only mode the script can rely on. Builder and reviewer are the same agent: say so in the pre-merge report, so that the owner knows the second look is weaker.
+The script keeps its name for every reviewer. `claude` and `opencode` get only tools that read, and the diff as a file; `codex` runs in its read-only sandbox. Hermes and OpenClaw can build but not review: they have no read-only mode the script can rely on. Grok Build, Copilot and Antigravity build too, but the script does not know them as reviewers yet. Builder and reviewer are the same agent: say so in the pre-merge report, so that the owner knows the second look is weaker.

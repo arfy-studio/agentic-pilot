@@ -1,6 +1,6 @@
 ## How we work (pilot method)
 
-This repository uses the pilot method (`/pilot:*` skills; `$pilot:*` in Codex, `/pilot <command>` in OpenCode, Hermes and OpenClaw). Read `docs/pilot/PROJECT.md` and `docs/pilot/RULES.md` before acting.
+This repository uses the pilot method (`/pilot:*` skills in Claude Code, Grok Build, Copilot and Antigravity; `$pilot:*` in Codex, `/pilot <command>` in OpenCode, Hermes and OpenClaw). Read `docs/pilot/PROJECT.md` and `docs/pilot/RULES.md` before acting.
 
 - One **pilot** session per version (`/pilot:start X.Y.Z`) plans, launches workstreams on its own, tracks `docs/versions/vX.Y.Z/PILOT.md` and merges.
 - **Workstreams** (`/pilot:workstream X.Y.Z L`) build in their own worktree and report to the pilot.

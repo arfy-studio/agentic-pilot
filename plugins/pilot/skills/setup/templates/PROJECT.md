@@ -18,7 +18,7 @@
 
 ## Agents
 <!-- hosts.md in the plugin. Prefer a reviewer that is not the builder. -->
-- Builder: Claude Code | Codex | OpenCode | Hermes | OpenClaw
+- Builder: Claude Code | Codex | Grok Build | Copilot CLI | Antigravity CLI | OpenCode | Hermes | OpenClaw
 - Reviewer (`PILOT_REVIEWER`): `codex` | `claude` | `opencode`
 
 ## Platforms

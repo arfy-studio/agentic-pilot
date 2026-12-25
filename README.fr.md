@@ -6,7 +6,7 @@ Une méthode de développement pour agents de code IA, qui livre une version d'u
 
 Vous restez le responsable produit. Vous tranchez les questions produit, faites les clics d'autorisation que vous seul pouvez faire à l'écran et approuvez les étapes irréversibles ; les agents décident de tout le technique entre eux et vous tiennent au courant sans que vous ayez à demander.
 
-Elle tourne dans **Claude Code, Codex, OpenCode, Hermes et OpenClaw**, avec les mêmes commandes et les mêmes fichiers dans votre dépôt. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io). Ce qui change d'un agent à l'autre est dans [Votre agent](#votre-agent).
+Elle tourne dans **Claude Code, Codex, Grok Build, GitHub Copilot CLI, Antigravity CLI, OpenCode, Hermes et OpenClaw**, avec les mêmes commandes et les mêmes fichiers dans votre dépôt. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io). Ce qui change d'un agent à l'autre est dans [Votre agent](#votre-agent).
 
 > Fonctionne avec n'importe quelle stack (React Native / Expo, iOS et Android natifs, Flutter, apps web, sites statiques). Ce qui est propre à votre projet tient dans un seul fichier de votre dépôt, `docs/pilot/PROJECT.md`.
 
@@ -14,7 +14,7 @@ Elle tourne dans **Claude Code, Codex, OpenCode, Hermes et OpenClaw**, avec les 
 
 Deux commandes : `setup` une fois par projet, puis `start` à chaque version. Elles sont écrites ci-dessous comme dans Claude Code ; dans un autre agent, seul le préfixe change :
 
-| Claude Code | Codex | OpenCode, Hermes, OpenClaw |
+| Claude Code, Grok Build, Copilot, Antigravity | Codex | OpenCode, Hermes, OpenClaw |
 |---|---|---|
 | `/pilot:start 1.6.1` | `$pilot:start 1.6.1` | `/pilot start 1.6.1` |
 
@@ -35,6 +35,23 @@ Il vous faut [GitHub CLI](https://cli.github.com) connecté (`gh auth login`), N
 codex plugin marketplace add arfy-studio/agentic-pilot
 codex plugin add pilot@agentic-pilot
 ```
+
+**Grok Build, GitHub Copilot CLI, Antigravity CLI**, dans un terminal :
+
+```bash
+# Grok Build
+grok plugin marketplace add arfy-studio/agentic-pilot
+grok plugin install pilot@agentic-pilot --trust
+
+# GitHub Copilot CLI
+copilot plugin marketplace add arfy-studio/agentic-pilot
+copilot plugin install pilot@agentic-pilot
+
+# Antigravity CLI
+agy plugin install https://github.com/arfy-studio/agentic-pilot
+```
+
+Grok Build (anciennement Cursor) charge aussi les plugins de Claude Code : si pilot y est déjà installé sur le même ordinateur, sautez cette étape. Pour mettre à jour : `grok plugin update pilot`, `copilot plugin update pilot`, ou de nouveau la ligne `agy` ci-dessus.
 
 **OpenCode, Hermes, OpenClaw**, dans un terminal : téléchargez pilot une fois, puis liez-le à votre agent.
 
@@ -223,17 +240,17 @@ Vous tapez `setup` et `start`. Le pilote et ses chantiers appellent la plupart d
 
 La méthode, les fichiers dans votre dépôt, les scripts et le tableau de bord sont les mêmes partout. Voici ce qui diffère ; les agents lisent le détail dans [`reference/hosts.md`](plugins/pilot/reference/hosts.md).
 
-| | Claude Code | Codex | OpenCode | Hermes | OpenClaw |
-|---|---|---|---|---|---|
-| Installation | plugin | plugin | lien | lien | lien |
-| Construit une version | oui | oui | oui | oui | oui |
-| Peut relire les pull requests | oui | oui (par défaut) | oui | non | non |
-| Les chantiers s'ouvrent dans | l'app de bureau ou `tmux` | `tmux` | `tmux` | `tmux` | `tmux` |
-| Modèles | `opus`, `sonnet`, `haiku` | modèles GPT | les vôtres, un par niveau | les vôtres, un par niveau | les vôtres, un par niveau |
-| Mode cloud de pilot | oui | non | non | non | non |
+| | Claude Code | Codex | Grok Build, Copilot, Antigravity | OpenCode | Hermes | OpenClaw |
+|---|---|---|---|---|---|---|
+| Installation | plugin | plugin | plugin | lien | lien | lien |
+| Construit une version | oui | oui | oui | oui | oui | oui |
+| Peut relire les pull requests | oui | oui (par défaut) | pas encore | oui | non | non |
+| Les chantiers s'ouvrent dans | l'app de bureau ou `tmux` | `tmux` | `tmux` | `tmux` | `tmux` | `tmux` |
+| Modèles | `opus`, `sonnet`, `haiku` | modèles GPT | les vôtres, un par niveau | les vôtres, un par niveau | les vôtres, un par niveau | les vôtres, un par niveau |
+| Mode cloud de pilot | oui | non | non | non | non | non |
 
 - **Relecteur** : une relecture vaut surtout si elle vient d'un autre agent que celui qui a écrit le code. Setup note votre choix dans `docs/pilot/PROJECT.md` : `codex` par défaut, `claude` si Codex construit, `opencode` sinon.
-- **Ce qui a été testé** : la méthode s'est construite sur de vraies versions, avec Claude Code pour développer et Codex pour relire. Avec Codex pour développer, les commandes ont tourné sur un vrai modèle en décembre 2026, et Codex comme Claude Code ont relu une pull request d'essai avec le script. Dans OpenCode 1.19, Hermes 0.19 et OpenClaw 2026.9, l'installation, les commandes et l'accès aux fichiers n'ont été vérifiés qu'avec un modèle simulé. Aucune version complète n'a encore été livrée avec ces quatre agents.
+- **Ce qui a été testé** : la méthode s'est construite sur de vraies versions, avec Claude Code pour développer et Codex pour relire. Avec Codex pour développer, les commandes ont tourné sur un vrai modèle en décembre 2026, et Codex comme Claude Code ont relu une pull request d'essai avec le script. Dans Grok Build 1.0 (terminal), Copilot CLI 1.0, Antigravity CLI 1.6, OpenCode 1.19, Hermes 0.19 et OpenClaw 2026.9, l'installation, les commandes et l'accès aux fichiers n'ont été vérifiés qu'avec un modèle simulé : compatible, pas encore éprouvé. Aucune version complète n'a encore été livrée avec un autre agent que Claude Code.
 
 Les retours depuis d'autres agents sont les bienvenus.
 
