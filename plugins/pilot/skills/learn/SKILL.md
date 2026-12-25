@@ -38,7 +38,7 @@ For each refusal, ask: would a rule have prevented it, on another ticket? Keep i
 
 ## 3. Write the rules
 
-In the profile's "Learned rules" section, newest first, in the format of `../../reference/agents/README.md`: the rule in one imperative line, the source, **the example that caused it** (what was refused, with its link, and what was accepted instead), and when it applies. A rule that an older one already states: sharpen the old one instead of adding a twin. A rule that contradicts an older one: replace it and say so. About twenty rules per profile at most; merge or prune beyond that.
+In the profile's "Learned rules" section, newest first, in the format of `../../reference/agents/README.md`: the rule in one imperative line, the source, **the example that caused it** (what was refused, with its link, and what was accepted instead), when it applies, and the model that made the mistake (Model column of `PILOT.md`). A rule that an older one already states: sharpen the old one instead of adding a twin. A rule that contradicts an older one: replace it and say so. About twenty rules per profile at most; merge or prune beyond that.
 
 **Model tiers**: read the `escalated:` lines of the workstream files. A role whose tasks moved up a tier several times for the same kind of task gets its tier changed in its profile's "Model" section (or a delegation rule narrowed), with the escalations as the example. A role that never needed its tier can be proposed one tier lower, as a question for the pilot, never for code, merges or reviews.
 

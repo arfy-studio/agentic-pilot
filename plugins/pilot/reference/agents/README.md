@@ -55,6 +55,9 @@ A profile is copied into projects, so it stays self-contained: no relative links
 - Source: owner | Codex P1.2 on PR #n | acceptance case <id>
 - Example: <what was refused, with a link> → <what was accepted instead>
 - Applies when: <the situation that triggers it>
+- Model: <the model that made the mistake>
 ```
+
+Write the result you want, not a recipe around one model's weakness: the next model follows the recipe to the letter. The "Model" line says which rules to try without when the model changes (`model-routing.md`).
 
 The example is not optional: a rule without the case that caused it gets misapplied or ignored. Keep at most about twenty learned rules per profile; when there are more, merge rules that say the same thing and drop the ones a newer rule replaced. A rule broken again after it was written becomes a type, a lint rule or a test (`/pilot:learn`), and leaves the profile once that check runs.

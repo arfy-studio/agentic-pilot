@@ -65,6 +65,8 @@ Machine: … · cache: cold | warm
 | Light | `haiku` | `gpt-6-luna` | searches, logs, status lines, dashboard |
 - Review model (`REVIEW_MODEL`): `gpt-6.3-astra`
 - Overrides for this project: none
+- Models last checked: strong … · standard … · YYYY-MM-DD
+- Model trial: #… · #… · #… (closed tickets replayed when a model changes: one routine, one that took several passes, one refused or blocked)
 
 ## Devices
 - Dedicated E2E simulator: …
