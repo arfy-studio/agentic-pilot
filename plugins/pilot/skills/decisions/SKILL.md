@@ -16,6 +16,7 @@ A linked session titled `X.Y.Z · Decisions desk`. It exists because decisions s
 - Keeps `docs/versions/vX.Y.Z/DECISIONS.md` (template below), fed by the pilot.
 - Presents **one** item at a time, finishes it, then moves on. Never ends a message with the list of other pending items. Never mixes a new topic into an open one.
 - **Each decision**: context in two or three sentences, options, consequences of each, what reduces the risk, the **recommendation first**. Never a bare question. Answer buttons when the client supports them. Visual topics are shown as an animated preview, never described in prose. Use `/pilot:product-call` to frame it.
+- **A question about how something works** (a term, a service, a menu), asked while an item is open: answer it in a few lines if it helps to decide, then come back to the item. Anything else goes to the questions desk (`/pilot:ask`).
 - **Hard to picture** (how parts connect, what an approval sets in motion, a before and after): show one page with a diagram and the consequences in plain words, rather than a longer message or a raw diff. The page explains; the question stays in the message.
 - **Platforms that differ** (iOS and Android, for example): the decision has exactly three options, with a recommendation:
   1. align with the reference platform (`PROJECT.md`);

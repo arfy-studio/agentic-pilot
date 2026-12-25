@@ -10,10 +10,11 @@ The golden rule: **mockup first for anything visible, one PR per ticket, a favor
 | **Pilot** (one session per version) | reviews the issues, splits the version into workstreams, picks each one's profile, launches them on its own, decides technical questions, keeps the owner informed, merges ready PRs, keeps the scope | write product code |
 | **Workstream** (one linked session per category of tickets, in its own git worktree, started with a role profile) | loads its profile's skills and lists them in its first message, scopes, builds, tests, opens the PR, runs the Codex review, fixes until favorable, logs every refusal, reports to the pilot | merge, touch another workstream's files, talk product with the owner directly |
 | **Decisions desk** (linked session) | puts **one** decision or manual task at a time in front of the owner, with context and a recommendation, and reports answers word for word | decide for the owner, mix two topics |
+| **Questions desk** (`/pilot:ask`, a small session on a standard model) | answers the owner's everyday questions in plain words, passes the ones that deserve it to the strong model | change anything, answer a product decision |
 | **Mockups / UX** (linked session) | journey audits, experience charter, mockups in the design tool, animated previews, second opinion from Codex | write app code |
 | **Codex** (CLI, read-only; or the reviewer named in `PROJECT.md`) | reviews every PR against `AGENTS.md`, numbered P0–P3 findings, re-reviews fixes | build features, merge |
 
-The owner talks to the pilot and the decisions desk. Everything else (code, PRs, reviews, merges, GitHub setup) is the agents' job, without asking.
+The owner talks to the pilot and the decisions desk, and asks the questions desk anything else. Everything else (code, PRs, reviews, merges, GitHub setup) is the agents' job, without asking.
 
 ### Governance: who decides what
 

@@ -6,7 +6,7 @@ Une méthode de développement pour agents de code IA, qui livre une version d'u
 
 Vous restez le responsable produit. Vous tranchez les questions produit, faites les clics d'autorisation que vous seul pouvez faire à l'écran et approuvez les étapes irréversibles ; les agents décident de tout le technique entre eux et vous tiennent au courant sans que vous ayez à demander.
 
-Elle tourne dans **Claude Code, Codex, Grok Build, GitHub Copilot CLI, Antigravity CLI, OpenCode, Hermes et OpenClaw**, avec les mêmes commandes et les mêmes fichiers dans votre dépôt. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io). Ce qui change d'un agent à l'autre est dans [Votre agent](#votre-agent).
+Elle tourne dans **Claude Code, Codex, Grok Build, GitHub Copilot CLI, Antigravity CLI de Google (Gemini 4 Neon), OpenCode, Hermes et OpenClaw**, avec les mêmes commandes et les mêmes fichiers dans votre dépôt. Les skills sont de simples fichiers `SKILL.md` au format ouvert [Agent Skills](https://agentskills.io). Ce qui change d'un agent à l'autre est dans [Votre agent](#votre-agent).
 
 > Fonctionne avec n'importe quelle stack (React Native / Expo, iOS et Android natifs, Flutter, apps web, sites statiques). Ce qui est propre à votre projet tient dans un seul fichier de votre dépôt, `docs/pilot/PROJECT.md`.
 
@@ -36,7 +36,7 @@ codex plugin marketplace add arfy-studio/agentic-pilot
 codex plugin add pilot@agentic-pilot
 ```
 
-**Grok Build, GitHub Copilot CLI, Antigravity CLI**, dans un terminal :
+**Grok Build, GitHub Copilot CLI, Antigravity CLI de Google**, dans un terminal :
 
 ```bash
 # Grok Build
@@ -47,7 +47,7 @@ grok plugin install pilot@agentic-pilot --trust
 copilot plugin marketplace add arfy-studio/agentic-pilot
 copilot plugin install pilot@agentic-pilot
 
-# Antigravity CLI
+# Antigravity CLI (Google)
 agy plugin install https://github.com/arfy-studio/agentic-pilot
 ```
 
@@ -100,6 +100,7 @@ Après, vous répondez seulement aux questions qu'il vous apporte. Pour reprendr
 | utiliser pilot dans un projet pour la première fois | `/pilot:setup` |
 | commencer une version, ou la reprendre | `/pilot:start X.Y.Z` |
 | voir où en est une version | `/pilot:dashboard X.Y.Z` |
+| poser une question simple sans payer le modèle le plus fort | `/pilot:ask`, dans une nouvelle session ([comment](#vos-questions-de-tous-les-jours)) |
 
 Les agents appellent eux-mêmes les [autres skills](#les-skills).
 
@@ -128,6 +129,7 @@ Le pilote fusionne (SHA relu, CI verte) ─▶ Recette (E2E fonctionnels + planc
 | Pilote | une session par version | relit les issues, découpe le travail, lance les chantiers, fusionne |
 | Chantiers | une session liée par catégorie de tickets | cadrent, codent, testent, ouvrent la PR, font tourner et corrigent la review Codex |
 | Bureau des décisions | session liée | vous présente une décision à la fois |
+| Guichet des questions | une petite session sur un modèle moins cher | répond à vos questions de tous les jours |
 | Maquettes et UX | session liée | audits de parcours, maquettes, aperçus animés |
 | Relecteur | Codex par défaut, lecture seule | relit chaque PR selon `AGENTS.md`, points P0 à P3 |
 
@@ -196,22 +198,35 @@ Le pilote choisit un profil ─▶ le chantier charge ses skills ─▶ son prem
 
 Seul le travail qui fait la qualité tourne sur les modèles chers. Le pilote envoie chaque tâche au modèle le moins cher qui la fait bien, à la manière d'un routeur, et la fait monter dès que ce modèle peine :
 
-| Niveau | Claude Code | Codex CLI | Fait tourner |
-|---|---|---|---|
-| Fort | Opus 5.5, ou Fable 5.2 pour les tâches les plus dures | GPT-6.3 Astra | les chantiers de code, les maquettes et l'UX, la relecture Codex de chaque PR |
-| Standard | Sonnet 5.5 | GPT-6.2 Sol | le pilote, le guichet des décisions, la recette, les tests |
-| Léger | Haiku 5.5 | GPT-6 Luna | les recherches dans le code, les logs, les questions rapides, les points d'étape, le tableau de bord |
+| Niveau | Claude Code | Codex CLI | Antigravity CLI (Google) | Fait tourner |
+|---|---|---|---|---|
+| Fort | Opus 5.6, ou Fable 5.2 pour les tâches les plus dures | GPT-6.3 Astra | Gemini 4 Neon, ou Gemini 4 Carbon pour les tâches les plus dures | les chantiers de code, les maquettes et l'UX, la relecture Codex de chaque PR |
+| Standard | Sonnet 5.6 | GPT-6.2 Sol | Gemini Helium | le pilote, le bureau des décisions, vos questions de tous les jours, la recette, les tests |
+| Léger | Haiku 5.5 | GPT-6 Luna | Gemini Helium, réflexion basse | les recherches dans le code, les logs, les questions rapides, les points d'étape, le tableau de bord |
 
 Chaque session est lancée au niveau de son profil et confie ses recherches à deux sous-agents du plugin : `scout` (léger, lecture seule) et `runner` (standard, lance les vérifications et ne remonte que les échecs). Une tâche qui échoue deux fois ou se trompe sur un petit modèle monte d'un niveau, et `/pilot:learn` ajuste le niveau d'un rôle à partir de ces remontées. Le code produit, les fusions et les relectures ne descendent jamais d'un niveau pour économiser des tokens. Quand un nouveau modèle sort, `/pilot:maintain models` lui fait refaire quelques-uns de vos tickets fermés avant que vous comptiez dessus, puis cherche les règles dont il n'a plus besoin. Détails dans [`reference/model-routing.md`](plugins/pilot/reference/model-routing.md) ; votre projet peut tout changer dans `docs/pilot/PROJECT.md`.
 
+### Vos questions de tous les jours
+
+« Comment relier mon hébergeur à GitHub ? » ne demande pas le modèle le plus fort. Posez-la au guichet des questions, une petite session que vous ouvrez une fois et que vous gardez :
+
+```bash
+claude --model sonnet "/pilot:ask"
+```
+
+Le pilote l'ouvre pour vous quand il démarre une version ; la commande de chaque agent est dans [`reference/hosts.md`](plugins/pilot/reference/hosts.md). Il répond en mots simples, vérifie dans la documentation officielle ce qui peut changer, et passe de lui-même la question au modèle fort quand une erreur coûterait cher : production, sécurité, paiements, un choix qui vous engage.
+
+**Ne changez pas le modèle d'une longue conversation pour une seule question.** Chaque modèle a son propre cache : toute la conversation est alors repayée au plein tarif. Une session à part l'évite.
+
 ## Les skills
 
-Vous tapez `setup` et `start`. Le pilote et ses chantiers appellent la plupart des autres ; vous pouvez aussi les appeler vous-même.
+Vous tapez `setup`, `start` et `ask`. Le pilote et ses chantiers appellent la plupart des autres ; vous pouvez aussi les appeler vous-même.
 
 | Skill | Pour |
 |---|---|
 | `/pilot:setup` | installer la méthode dans un dépôt, neuf ou existant (PROJECT.md, RULES.md, DEVIATIONS.md si multi-plateforme, SECURITY.md, zones sensibles, contrôles de sécurité, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
 | `/pilot:start X.Y.Z` | ouvrir ou reprendre le pilote d'une version ; crée son jalon et ses issues avec vous s'il n'y en a pas |
+| `/pilot:ask` | poser vos questions de tous les jours (un outil, un mot, la logique produit de base) à un modèle moins cher, qui appelle le fort au besoin |
 | `/pilot:review-issues X.Y.Z` | lire toutes les issues d'un jalon et produire l'analyse de périmètre |
 | `/pilot:workstream X.Y.Z L` | travailler comme chantier L, ticket par ticket |
 | `/pilot:scope #n` | cadrer une issue et passer la porte design |
@@ -250,6 +265,7 @@ La méthode, les fichiers dans votre dépôt, les scripts et le tableau de bord 
 | Mode cloud de pilot | oui | non | non | non | non | non |
 
 - **Relecteur** : une relecture vaut surtout si elle vient d'un autre agent que celui qui a écrit le code. Setup note votre choix dans `docs/pilot/PROJECT.md` : `codex` par défaut, `claude` si Codex construit, `opencode` sinon.
+- **Google** : avec Antigravity CLI, il faut pour développer un forfait payant Google AI Pro, Ultra ou Enterprise, ceux qui comprennent Gemini 4 Neon. Les forfaits gratuit et Plus n'ont que les modèles Gemini légers, trop justes ici pour le code du produit. pilot ne vise pas l'ancien Gemini CLI, que Google réserve désormais aux clés API et aux licences d'entreprise.
 - **Ce qui a été testé** : la méthode s'est construite sur de vraies versions, avec Claude Code pour développer et Codex pour relire. Avec Codex pour développer, les commandes ont tourné sur un vrai modèle en décembre 2026, et Codex comme Claude Code ont relu une pull request d'essai avec le script. Dans Grok Build 1.0 (terminal), Copilot CLI 1.0, Antigravity CLI 1.6, OpenCode 1.19, Hermes 0.19 et OpenClaw 2026.9, l'installation, les commandes et l'accès aux fichiers n'ont été vérifiés qu'avec un modèle simulé : compatible, pas encore éprouvé. Aucune version complète n'a encore été livrée avec un autre agent que Claude Code.
 
 Les retours depuis d'autres agents sont les bienvenus.
