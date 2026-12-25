@@ -1,0 +1,16 @@
+# Areas of this project where a merge needs the owner's OK. One pattern per line,
+# as for `git diff -- <pattern>`: a folder (src/auth/), a file, or a word (*payment*).
+# Case is ignored and `*` also matches `/`. merge-pr.sh reads it from the base branch.
+#
+# CI workflows, agent settings and instructions, scripts/pilot/, docs/SECURITY.md
+# and this file are always covered: don't list them.
+
+# Sign-in, roles and access rules
+
+# Personal data: schema, migrations, export, deletion
+
+# Payments and subscriptions
+
+# Keys and server configuration
+
+# Production deploy

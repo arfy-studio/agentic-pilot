@@ -45,6 +45,20 @@ tmux send-keys -t pilot-<L> '<launch command>' Enter
 - **No `tmux`** (or Windows without WSL): give the owner one command per session to paste in a new terminal. Everything else is the same.
 - **One agent can launch another**: a Codex pilot can run a Claude Code workstream. Write the agent in the Model column of `PILOT.md`.
 
+## Isolation
+
+A permission prompt asks before a mistake; isolation limits what the mistake can reach. The strongest one is the same for every agent: run it in a **container, a virtual machine or a cloud session** that holds only this repository and test credentials. On the owner's machine, what each agent offers (read in its documentation in December 2026):
+
+| Agent | Out of the box | To turn on |
+|---|---|---|
+| Claude Code | shell commands not isolated | `/sandbox`. Its documentation calls it a guard against mistakes, not a security boundary: use a container for a repository you don't trust |
+| Codex | sandbox on: writes in the project only, no network | keep it; never `danger-full-access` on the owner's machine |
+| OpenCode | none; the project itself says that its permission prompts do not isolate anything | a container or virtual machine |
+| Hermes | commands run on the machine | `terminal.backend: docker` for commands; the whole agent in a container if it reads untrusted text |
+| OpenClaw | off | `agents.defaults.sandbox` in its configuration |
+
+The owner turns it on: an agent never changes its own isolation or permissions. Simulators and native builds need the real machine; keep production keys off it. Why, and what else to limit: `security.md` §4.
+
 **Messages between sessions.** Without linked sessions, files carry them. The workstream writes each report at the top of the "Log" of its workstream file, in the main checkout. The pilot reads those files at every exchange and at each 20-minute status, and answers with `tmux send-keys -t pilot-<L> '<one line>' Enter`, after checking that the window waits for input. A longer answer goes in the brief file, and the line says "read the brief again". Never type into a window that shows a permission prompt: that click belongs to the owner.
 
 ## Who reviews

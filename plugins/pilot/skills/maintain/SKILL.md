@@ -1,7 +1,7 @@
 ---
 name: maintain
 description: Run one upkeep pass on a repository between or during versions — root causes of flaky tests, dead code, stale docs, expired exceptions, slow checks, oversized bundles — as a few small PRs that go through the normal Codex loop. Made to run on a schedule. Use with "/pilot:maintain", "/pilot:maintain <topic>", or to set up the weekly run.
-argument-hint: "[topic: flaky | dead-code | docs | exceptions | speed | size]"
+argument-hint: "[topic: security | flaky | dead-code | docs | exceptions | speed | size]"
 ---
 
 # Maintenance pass
@@ -24,6 +24,7 @@ Take the topic given, or go down this list and keep the one or two with the clea
 
 | Topic | Evidence | Done when |
 |---|---|---|
+| `security` | the whole repository scanned: `osv-scanner` for dependencies, `gitleaks` for secrets (commands in `../setup/SKILL.md`); a rule of `docs/SECURITY.md` without a proof; a pattern of `docs/pilot/sensitive-paths.txt` that matches nothing | the package is updated and the checks pass; the test exists. A leaked key goes to the owner at once, before any PR |
 | `flaky` | CI history: the same test red then green on one SHA | the root cause is fixed and the test passes 20 runs in a row; never a retry, a longer timeout or a skip |
 | `exceptions` | `git grep "pilot-exception("` with a past date | the bypass is gone, or its issue explains a new date |
 | `exceptions`, unmarked | lint, type or test bypasses without a marker, and comments that excuse a workaround; start with the kind copied into the most files | the cause is fixed and every copy is gone; what must stay (a browser or vendor quirk) carries its reason |

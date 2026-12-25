@@ -20,6 +20,8 @@ The script reads the PR, preloads linked issues and previous reviews (the Codex 
 
 `PILOT_REVIEWER=codex|claude|opencode` picks the reviewer (default `codex`) and `REVIEW_MODEL=<id>` its model for a pass (`CODEX_MODEL` still works for Codex); without it, the reviewer uses its configured default. Always pass the review model of `docs/pilot/PROJECT.md` (section "Models", the strong tier): a review is never run on a lighter model to save tokens. A `model_not_found` error means the model left your plan: `codex debug models` lists the current ones. `REVIEW_LANGUAGE` sets the language of the review (default English).
 
+**What steers the reviewer.** `AGENTS.md`, `CLAUDE.md` and `docs/SECURITY.md` are read from the base branch: a PR that edits them is judged by the old version. Only issues, comments and reviews by people with a role in the repository count as decisions; the rest is given to the reviewer in a separate file, as information. A PR opened by someone outside the team, a bot included, is refused until the pilot has read its diff and sets `PILOT_OUTSIDE_PR=ok`.
+
 ## 3. Handle the review
 
 By severity, P0 first:
@@ -41,6 +43,7 @@ Only when Codex is **favorable on the latest SHA with no open P0 or P1** (a P2 s
 - link to the favorable review on that SHA;
 - CI: `gh pr checks <PR>` all green on that SHA;
 - the ticket's E2E on that SHA (or why there is none);
+- sensitive files touched (`bash scripts/pilot/sensitive-paths.sh <base> <sha>`), with the five lines for the owner (`security.md` §2), or "none";
 - design deviations accepted by the owner, PR questions answered;
 - on-device test by the owner required by the ticket? done or pending.
 
@@ -49,14 +52,14 @@ Nothing of this on another SHA. A commit after the favorable review means a new 
 ## 5. Merge (pilot only)
 
 ```bash
-bash scripts/pilot/merge-pr.sh <PR> <reviewed-sha> --base <base> [--method merge|squash]
+bash scripts/pilot/merge-pr.sh <PR> <reviewed-sha> --base <base> [--method merge|squash] [--owner-ok "<their words>"]
 ```
 
-The script refuses if the PR is not open, does not target the expected base, its head is not the reviewed SHA, or a check is not green. Never merge any other way. After the merge, check the base CI before merging the next PR.
+The script refuses if the PR is not open, does not target the expected base, its head is not the reviewed SHA, or a check is not green, or if it touches a sensitive file and has no owner's OK. Never merge any other way. After the merge, check the base CI before merging the next PR.
 
 ## Severity scale (shared with acceptance)
 
-- **P0**: security or privacy flaw, data loss, crash, wrong payment or subscription, production at risk.
+- **P0**: security or privacy flaw, data loss, crash, wrong payment or subscription, production at risk; an agent's permissions widened or a security check loosened without a reason written in the PR for the owner to judge.
 - **P1**: behaviour contradicts decisions, spec or mockups; regression; important case untested; a test deleted, skipped or made less strict so that the change passes, without a reason in the PR; an exception without an issue or a date, or past its date (below).
 - **P2**: fixed in the PR when it takes under 15 minutes, otherwise a linked follow-up issue: hard-coded strings or styles, missing translation, accessibility, layout tied to device model, missing test ID on an E2E journey, avoidable debt.
 - **P3**: suggestion (readability, naming).
