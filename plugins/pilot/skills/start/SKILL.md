@@ -23,7 +23,7 @@ The owner types one command; fill the gaps yourself instead of sending them to a
 
 ## Resume
 
-If `docs/versions/vX.Y.Z/PILOT.md` exists: re-read it, the milestone, open PRs and their latest Codex review, each active workstream's file. Update the table, then continue below at "At every exchange".
+If `docs/versions/vX.Y.Z/PILOT.md` exists: re-read it, the milestone, open PRs and their latest Codex review, each active workstream's file. Where they disagree, GitHub and git win over the files. Update the table, then continue below at "At every exchange".
 
 ## Start a version
 

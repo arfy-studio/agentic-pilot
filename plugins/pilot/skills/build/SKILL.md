@@ -18,6 +18,6 @@ argument-hint: "#issue"
 - **No silent bypass**: a lint, type, boundary or test exception carries `pilot-exception(#issue, until YYYY-MM-DD): <reason>` (`../../reference/codex-review.md`, "Expiring exceptions"). Fix the cause first; the exception is for what cannot be fixed in this ticket.
 - **Replace, don't add beside**: a new helper, component or API that replaces an old one moves every caller and deletes the old one in the same PR. Too big for one PR: the last PR of the stack deletes it, with its issue open from the start. The next agent copies whatever it finds, the old way and "temporary" workaround comments included.
 - Small conventional commits; the project compiles at every commit.
-- Every 30–45 minutes, or before the context gets long, update the workstream file's log.
+- Every 30–45 minutes, or before the context gets long, update the workstream file's log and read the ticket's acceptance criteria again: is the work still going there?
 - Missing or contradictory information: question in the file, tell the pilot, keep going on another part.
 - When everything is built: `/pilot:verify`.

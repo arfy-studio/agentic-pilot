@@ -23,7 +23,7 @@ You work only in your worktree, on your branches, and report to the pilot. In th
    Learned rules read: <n> (R1–Rn)
    ```
    A skill you could not load is listed as missing, never left out.
-5. Resume where your file stopped.
+5. Resume where your file stopped, **after checking that it is still true**: the file says what the last session believed. Look at the branch, its last commit, uncommitted changes, the PR and its state, the reviewed SHA and new comments on the issue. They win over the file; correct it first.
 
 ## For each ticket, in the order the pilot gave
 
@@ -42,7 +42,8 @@ You work only in your worktree, on your branches, and report to the pilot. In th
 - Never push to the base, never force-push, never merge.
 - Nothing in production (database, flags, remote config, payments, stores): write the exact action in the PR for the owner.
 - Simulators and emulators: only yours, named explicitly.
-- Keep your file current at every step: it is your memory if you are relaunched.
+- Keep your file current at every step: it is your memory if you are relaunched. Write what you ruled out and why, not only what is done: a new session starts from the same clues and has the same first idea.
+- **A command that was cut off may have worked.** After a timeout or a lost connection on a push, a PR, a comment, an issue or a deploy, look whether it happened before you run it again.
 - While working, send the pilot a one-line status every 20 minutes, even between stops (`vX.Y.Z · workstream L · <what you are doing>`), so silence means something is wrong.
 - **Stuck: change approach, then stop cleanly.** An obstacle is not a reason to wait: try another approach within the ticket's scope, and finish the parts it does not touch. When two fixes fail at the same check, suspect what they both assume: write that assumption down and test it directly before a third. After three different approaches have failed, or at the end of the ticket's time budget (note its start in your file), stop. Never weaken a test, widen the scope or bypass a check to get through. Push the branch, write in your file what you tried, where it stops and the **one** decision or fact that would unblock it, report `blocked` to the pilot, and take the next ticket.
 - Technical choices are yours and the pilot's; never ask the owner about them.
@@ -83,7 +84,7 @@ Stops: open product question, missing or different mockup, design deviation, blo
 - Questions for the owner: …
 
 ## Log
-- YYYY-MM-DD: done …, left …, blocked by …
+- YYYY-MM-DD: done …, left …, ruled out … (why), blocked by …
 
 ## Deviations from the mockup
 | Screen | Deviation | Why | Owner's OK |

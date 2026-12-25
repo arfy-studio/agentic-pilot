@@ -202,7 +202,7 @@ Only the work that decides quality runs on the expensive models. The pilot route
 | Standard | Sonnet 5.5 | GPT-6.2 Sol | the pilot, the decisions desk, acceptance, running tests |
 | Light | Haiku 5.5 | GPT-6 Luna | code searches, logs, quick questions, status lines, the dashboard |
 
-Each session is launched on its profile's tier and hands its lookups to two plugin subagents, `scout` (light, read-only) and `runner` (standard, runs the checks and reports only the failures). A task that fails twice or gets something wrong on a smaller model moves up a tier, and `/pilot:learn` adjusts a role's tier from those escalations. Product code, merges and reviews never move down to save tokens. Details in [`reference/model-routing.md`](plugins/pilot/reference/model-routing.md); your project can change any of it in `docs/pilot/PROJECT.md`.
+Each session is launched on its profile's tier and hands its lookups to two plugin subagents, `scout` (light, read-only) and `runner` (standard, runs the checks and reports only the failures). A task that fails twice or gets something wrong on a smaller model moves up a tier, and `/pilot:learn` adjusts a role's tier from those escalations. Product code, merges and reviews never move down to save tokens. When a new model comes out, `/pilot:maintain models` replays a few of your closed tickets on it before you rely on it, then looks for rules it no longer needs. Details in [`reference/model-routing.md`](plugins/pilot/reference/model-routing.md); your project can change any of it in `docs/pilot/PROJECT.md`.
 
 ## Skills
 

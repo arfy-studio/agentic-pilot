@@ -41,6 +41,15 @@ Use the Claude Code aliases (`opus`, `sonnet`, `haiku`, `fable`), not full IDs: 
 - **Codex picks its model per call.** `codex exec -m <id>`, or `REVIEW_MODEL=<id>` for `codex-review.sh`. The review always uses the strong model from `PROJECT.md`.
 - **The project decides.** `PROJECT.md` can move a role up or down a tier, or pin an ID. The profile's "Model" line and this table are defaults.
 
+## Effort, the second dial
+
+Most agents also let you set how hard a model works (`claude --effort <level>`, `codex -c model_reasoning_effort=<level>`; your agent's `--help` says if it has one). Leave it on the model's default. The kind of failure says which dial to turn:
+
+- **It skipped work** (a file not read, tests not run) and the effort was below the default: put the effort back up, same model.
+- **It had everything it needed and still got it wrong**: move up a tier.
+
+Source: [choosing a model and an effort level](https://www.claude.com/blog/claude-model-and-effort-level-in-claude-code) (Anthropic).
+
 ## Moving up a tier
 
 A task on a light or standard model moves up one tier, on the same step, as soon as one of these happens:
@@ -53,3 +62,15 @@ A task on a light or standard model moves up one tier, on the same step, as soon
 Moving up is not a failure, it is the routing working: note it in one line in the workstream file (`escalated: <step> · <from> → <to> · <why>`). A role that keeps moving up for the same kind of task belongs in a higher tier: `/pilot:learn` proposes the change in its profile.
 
 Never move down to save tokens on: product code, a merge, the Codex review of a PR, anything the owner will read as a recommendation, or anything irreversible.
+
+## When a model changes
+
+Aliases move to the new model by themselves, and a new model does not only do better: it reads the same rules differently. One team thought a new model had broken its citations; it was following, for the first time, an outdated line that the older models had ignored ([talk](https://claude.com/code-with-claude/session/tyo-the-capability-curve)). So a new model on the strong or standard tier gets a trial, through `/pilot:maintain models`, between two versions and never during one.
+
+1. **Three to five closed tickets of this project**, listed in `PROJECT.md` ("Model trial"): a routine one, one that took several review passes, one that was refused, blocked or escalated. Keep at least one that the current model fails: a set that every model passes no longer measures anything, so replace its easy cases.
+2. **Replay each one blind.** Start from a copy that holds only the commit before the fix (`git init`, then `git fetch --depth 1 <repository> <sha>`), with the text of the ticket and the project's rules, without the PR or its number. Nothing is pushed.
+3. **Judge on the accepted result**: the tests of the merged PR, the acceptance criteria, then the reviewer. Write down per ticket: passed or not, P0 and P1 found, time.
+4. **Decide.** As good or better: write the new model and the date in `PROJECT.md`. Worse on a ticket: look first for a rule it now takes literally, fix that rule and replay. Still worse: pin the previous model for that role, with an issue to try again.
+5. **Then try to remove rules.** A learned rule that names an older model ("Model" line) may no longer be needed: replay its example without it. The mistake does not come back in two runs: propose removing the rule, with that evidence.
+
+A few replays are a warning light, not a measurement: say how many you ran.
