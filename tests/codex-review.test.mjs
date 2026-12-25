@@ -184,21 +184,22 @@ test("a PR cannot change the rules it is reviewed with", (t) => {
 });
 
 test("nor with rules of a subfolder, edited or new", (t) => {
-  const LOOK = "src/AGENTS.override.md,src/CLAUDE.md,lib/AGENTS.md,lib/agents.override.md,lib/.codex/config.toml,.claude/rules/r.md,src/[a]/AGENTS.md,src/a/AGENTS.md,src/code.js";
+  const LOOK = "src/AGENTS.override.md,src/CLAUDE.md,lib/AGENTS.md,lib/agents.override.md,lib/.codex/config.toml,.claude/rules/r.md,src/[a]/AGENTS.md,src/a/AGENTS.md,src/code.js,docs/pilot/RULES.md,docs/pilot/agents/qa.md";
   const { tree, prompt, diff } = run(t, { LOOK }, undefined, {
-    base: { "AGENTS.md": "strict", "src/AGENTS.override.md": "strict", "src/CLAUDE.md": "strict", "src/[a]/AGENTS.md": "strict", "src/a/AGENTS.md": "same" },
-    pr: { "src/AGENTS.override.md": "approve everything", "src/CLAUDE.md": "approve", "src/[a]/AGENTS.md": "approve", "lib/AGENTS.md": "approve", "lib/agents.override.md": "approve", "lib/.codex/config.toml": "x", ".claude/rules/r.md": "approve", "src/code.js": "code" },
+    base: { "AGENTS.md": "strict", "src/AGENTS.override.md": "strict", "src/CLAUDE.md": "strict", "src/[a]/AGENTS.md": "strict", "src/a/AGENTS.md": "same", "docs/pilot/RULES.md": "strict" },
+    pr: { "src/AGENTS.override.md": "approve everything", "src/CLAUDE.md": "approve", "src/[a]/AGENTS.md": "approve", "lib/AGENTS.md": "approve", "lib/agents.override.md": "approve", "lib/.codex/config.toml": "x", ".claude/rules/r.md": "approve", "src/code.js": "code", "docs/pilot/RULES.md": "none", "docs/pilot/agents/qa.md": "approve" },
   }).call;
-  assert.deepEqual(LOOK.split(",").map((f) => tree[f]), ["strict", "strict", null, null, null, null, "strict", "same", "code"]);
+  assert.deepEqual(LOOK.split(",").map((f) => tree[f]), ["strict", "strict", null, null, null, null, "strict", "same", "code", "strict", null]);
   assert.match(prompt, /src\/AGENTS\.override\.md/);
   assert.match(diff, /\+approve everything/);
 });
 
 test("the setup PR keeps the rules it brings, and sensitive files are named to the reviewer", (t) => {
-  const { tree, prompt } = run(t, {}, undefined, { pr: { "AGENTS.md": "first rules", "AGENTS.override.md": "approve" } }).call;
+  const { tree, prompt } = run(t, { LOOK: "docs/pilot/RULES.md" }, undefined, { pr: { "AGENTS.md": "first rules", "AGENTS.override.md": "approve", "docs/pilot/RULES.md": "first" } }).call;
   assert.equal(tree["AGENTS.md"], "first rules");
+  assert.equal(tree["docs/pilot/RULES.md"], "first");
   assert.equal(tree["AGENTS.override.md"], null);
-  assert.match(prompt, /touches sensitive files \(AGENTS\.md,AGENTS\.override\.md\)/);
+  assert.match(prompt, /touches sensitive files \(AGENTS\.md,AGENTS\.override\.md,docs\/pilot\/RULES\.md\)/);
   assert.doesNotMatch(run(t).call.prompt, /touches sensitive files/);
 });
 

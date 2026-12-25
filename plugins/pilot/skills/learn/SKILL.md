@@ -46,7 +46,7 @@ Mark each `FEEDBACK.md` entry with what it became (`→ ux-ui-designer R4`, `→
 
 ## 4. One PR
 
-Branch `docs/learn-vX.Y.Z`, PR `docs: feedback → skills vX.Y.Z` with a table: refusal (link) → rule (profile, number), check (or its issue) or dropped (why). If a reference duration moved (`../../reference/cadence.md` §6), update "Baseline timings" in `PROJECT.md` in the same PR. Run the Codex review loop (`/pilot:fix-review`), then the pilot merges it: profiles are method, not product, so no owner approval is needed. Tell the owner in one short message: how many rules per profile, which ones became checks, and the three that matter most.
+Branch `docs/learn-vX.Y.Z`, PR `docs: feedback → skills vX.Y.Z` with a table: refusal (link) → rule (profile, number), check (or its issue) or dropped (why). If a reference duration moved (`../../reference/cadence.md` §6), update "Baseline timings" in `PROJECT.md` in the same PR. Run the Codex review loop (`/pilot:fix-review`), then ask the owner for their OK in one short message, since these rules steer every agent (`../../reference/security.md`), and the pilot merges it with `--owner-ok`. The message says: how many rules per profile, which ones became checks, and the three that matter most.
 
 ## 5. Upstream (optional)
 

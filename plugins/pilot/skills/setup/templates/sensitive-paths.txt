@@ -2,7 +2,8 @@
 # as for `git diff -- <pattern>`: a folder (src/auth/), a file, or a word (*payment*).
 # Case is ignored and `*` also matches `/`. merge-pr.sh reads it from the base branch.
 #
-# CI workflows, agent settings and instructions, scripts/pilot/, docs/SECURITY.md
+# CI workflows, agent settings, skills and instructions (docs/pilot/PROJECT.md,
+# RULES.md and agents/ included), scripts/pilot/, docs/SECURITY.md
 # and this file are always covered: don't list them.
 
 # Sign-in, roles and access rules

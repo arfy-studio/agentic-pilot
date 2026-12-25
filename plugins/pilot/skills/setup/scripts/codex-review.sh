@@ -94,7 +94,8 @@ sensitive="$(bash "$(dirname "${BASH_SOURCE[0]}")/sensitive-paths.sh" "$base" "$
 
 # The rules of this review are the base branch's, in every folder, since a scoped file
 # overrides the root: a PR that edits them is judged by the old ones, and its edit is
-# visible in the diff. A new one is taken out, except the rules that the setup PR
+# visible in the diff. docs/pilot/ holds the owner's rules and the profiles that
+# AGENTS.md and CLAUDE.md send the reviewer to. A new file is taken out, except the rules that the setup PR
 # brings to a project without any. `*` also matches `/`.
 rules_note=""
 rules=()
@@ -103,7 +104,7 @@ while IFS= read -r -d '' f; do rules+=("$f"); done < <(
   git diff --name-only --no-renames -z "origin/$base" "$head" -- \
     ':(top,icase)AGENTS.md' ':(top,icase)*/AGENTS.md' ':(top,icase)AGENTS.override.md' ':(top,icase)*/AGENTS.override.md' \
     ':(top,icase)CLAUDE.md' ':(top,icase)*/CLAUDE.md' ':(top,icase)CLAUDE.local.md' ':(top,icase)*/CLAUDE.local.md' \
-    ':(top,icase)docs/SECURITY.md' ':(top,icase).codex' ':(top,icase)*/.codex/*' \
+    ':(top,icase)docs/SECURITY.md' ':(top,icase)docs/pilot' ':(top,icase).codex' ':(top,icase)*/.codex/*' \
     ':(top,icase).claude' ':(top,icase)*/.claude/*' ':(top,icase).agents' ':(top,icase)*/.agents/*'
 )
 setup_pr=true
@@ -111,7 +112,7 @@ if git cat-file -e "origin/$base:AGENTS.md" 2>/dev/null; then setup_pr=false; fi
 for f in ${rules[@]+"${rules[@]}"}; do
   if git cat-file -e "origin/$base:$f" 2>/dev/null; then
     restore+=("$f")
-  elif [[ "$setup_pr" == true && ( "$f" == AGENTS.md || "$f" == CLAUDE.md || "$f" == docs/SECURITY.md ) ]]; then
+  elif [[ "$setup_pr" == true && ( "$f" == AGENTS.md || "$f" == CLAUDE.md || "$f" == docs/SECURITY.md || "$f" == docs/pilot/* ) ]]; then
     continue
   fi
   # `git rm`, not `rm`: it never follows a symbolic link planted by the PR.
