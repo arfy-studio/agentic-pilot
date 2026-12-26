@@ -6,6 +6,21 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.20.0 · A website that gets found (2026-12-26)
+
+pilot shipped websites but said nothing about how people find them. It now has a command for it, built on official documentation and on your own search data rather than on tricks.
+
+### Added
+- `/pilot:seo`, for websites. `audit` says where the site stands and gives five actions at most. `page <search>` prepares one page for one search, checked by a second look before it goes live. `weekly` reports what moved and what to do about it.
+- `/pilot:seo connect`: links your agent to Google Search Console, read-only and free, through Google's own server. It includes the figures for Google's AI answers.
+- `/pilot:seo source <link>`: examines an SEO article, video or thread, checks its claims, and keeps only what you approve.
+- `reference/seo.md`: what is confirmed, what is common practice, what was not kept, and why.
+- `docs/pilot/SEO.md` in your project, created at the first use: the site's facts, the plan, the pages followed.
+
+### Not tested yet
+- The commands on a real site with a real model.
+- Signing in to Google's Search Console server: it answers and lists its two tools, but no account was connected. Google has not documented it yet.
+
 ## v0.19.0 · pilot says how it understood you (2026-12-26)
 
 A request is rarely complete, above all when it is long or dictated. Until now, an agent filed it as it was and guessed the rest. Now it says what it understood before it builds, and asks only what would change the work.

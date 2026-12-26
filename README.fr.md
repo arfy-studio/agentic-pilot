@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [v0.19.0](CHANGELOG.md)
+[English](README.md) · **Français** · [v0.20.0](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -126,6 +126,7 @@ Après, vous répondez seulement aux questions qu'il vous apporte. Pour reprendr
 | utiliser pilot dans un projet pour la première fois | `/pilot:setup` |
 | commencer une version, la reprendre, ou prendre en main une version déjà commencée | `/pilot:start X.Y.Z` |
 | voir où en est une version | `/pilot:dashboard X.Y.Z` |
+| faire trouver un site sur Google et dans les réponses des IA | `/pilot:seo` ([comment](#trouvé-sur-google-et-dans-les-réponses-des-ia)) |
 | poser une question simple sans payer le modèle le plus fort | `/pilot:ask`, dans une nouvelle session ([comment](#vos-questions-de-tous-les-jours)) |
 
 Les agents appellent eux-mêmes les [autres skills](#les-skills).
@@ -240,6 +241,16 @@ Le pilote l'ouvre pour vous quand il démarre une version ; la commande de chaqu
 
 **Ne changez pas le modèle d'une longue conversation pour une seule question.** Chaque modèle a son propre cache : toute la conversation est alors repayée au plein tarif. Une session à part l'évite.
 
+## Trouvé sur Google et dans les réponses des IA
+
+Pour les sites web. `/pilot:seo` regarde où en est votre site, à partir de vos vraies données de recherche, et donne cinq choses à faire au plus, la meilleure d'abord. Il travaille ensuite une page pour une recherche à la fois, et vérifie chaque semaine ce qui a bougé.
+
+- **Les données de Google, gratuitement.** `/pilot:seo connect` relie votre agent à la Search Console, en lecture seule, par le serveur de Google lui-même : quelles recherches montrent votre site, sur quelle page, et dans les réponses IA de Google. Google n'a pas encore documenté ce serveur ; un export marche aussi.
+- **Rien d'inventé, rien en série.** Une page doit avoir quelque chose que les dix premiers résultats n'ont pas, et chaque chiffre y est vrai. Une série de pages presque identiques, Google appelle ça du spam.
+- **Il s'améliore avec ce que vous lisez.** Donnez-lui un article avec `/pilot:seo source <lien>` : il vérifie chaque affirmation dans la documentation officielle, puis ne garde, avec votre accord, que ce qui tient.
+
+Ce dont on est sûr, ce qui n'est qu'un usage courant, et ce qu'on n'a pas gardé : [`reference/seo.md`](plugins/pilot/reference/seo.md) (en anglais).
+
 ## Des versions qu'on peut retracer
 
 Quelle version est en ligne, que contient-elle, et quel commit est-ce ? Pour chaque version, pilot garde quatre choses d'accord entre elles :
@@ -253,7 +264,7 @@ La version suivante commence par vérifier que la précédente a les quatre. Pou
 
 ## Les skills
 
-Vous tapez `setup`, `start` et `ask`. Le pilote et ses chantiers appellent la plupart des autres ; vous pouvez aussi les appeler vous-même.
+Vous tapez `setup`, `start`, `ask` et `seo`. Le pilote et ses chantiers appellent la plupart des autres ; vous pouvez aussi les appeler vous-même.
 
 | Skill | Pour |
 |---|---|
@@ -271,6 +282,7 @@ Vous tapez `setup`, `start` et `ask`. Le pilote et ses chantiers appellent la pl
 | `/pilot:product-call` | cadrer une décision produit, classer la version suivante, ou mettre une idée à l'épreuve avant de la construire |
 | `/pilot:mockups X.Y.Z` | maquettes, aperçus animés, PR de design |
 | `/pilot:ux-audit` | auditer les parcours clés face aux meilleures références |
+| `/pilot:seo` | aider un site à être trouvé sur Google et dans les réponses des IA : `audit`, `page <recherche>`, `weekly` (point de la semaine), `connect` (données de Google), `source <lien>` (examiner un article avant de s'en servir) |
 | `/pilot:acceptance X.Y.Z` | recette, build, bêta, soumission, publication |
 | `/pilot:release X.Y.Z` | décrire une version dans le journal des versions et le README, puis créer son tag et sa release GitHub ; `history` le fait pour les versions passées |
 | `/pilot:learn X.Y.Z` | transformer les refus de la version en règles dans les profils d'agents, ou en contrôles quand ils se répètent (fin de version) |
@@ -318,7 +330,7 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 
 ## Quoi de neuf
 
-**v0.19.0**, 26 décembre 2026 : quand vous demandez un changement, l'agent dit d'abord ce qu'il a compris (le résultat, jusqu'où aller, ce qui manque), pose deux questions au plus, et commence sans attendre quand tout est clair.
+**v0.20.0**, 26 décembre 2026 : `/pilot:seo` aide un site à être trouvé sur Google et dans les réponses des IA, à partir de vos vraies données de recherche, et vérifie tout article SEO que vous lui donnez avant de s'en servir.
 
 Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 
