@@ -57,7 +57,8 @@ fs.appendFileSync(passes, "x");
 const pass = fs.readFileSync(passes, "utf8").length;
 if (pass > 1 && process.env.FAIL_AGAIN) process.exit(1);
 const diff = fs.readFileSync(path.join(work, "diff.patch"), "utf8");
-const shown = process.env.SHOW ? JSON.parse(process.env.SHOW)[pass - 1] : diff;
+let shown = process.env.SHOW ? JSON.parse(process.env.SHOW)[pass - 1] : diff, input = "look";
+if (Array.isArray(shown)) [input, shown] = shown; // [what the call asked for, what came back]
 const answer = process.env.EMPTY ? "" : "Pass " + pass + ". Verdict: favorable";
 const print = (...all) => process.stdout.write(all.map((e) => JSON.stringify(e)).join("\\n") + "\\n");
 if (name === "codex") {
@@ -67,10 +68,10 @@ if (name === "codex") {
   if (!process.env.NO_SESSION) {
     const dir = path.join(process.env.CODEX_HOME, "sessions/2026/12/26");
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, "rollout-" + id + ".jsonl"), JSON.stringify({ type: "response_item", payload: { type: "custom_tool_call_output", output: [{ type: "input_text", text: shown }] } }) + "\\n");
+    fs.writeFileSync(path.join(dir, "rollout-" + id + ".jsonl"), JSON.stringify({ type: "response_item", payload: { type: "custom_tool_call", call_id: "c", input } }) + "\\n" + JSON.stringify({ type: "response_item", payload: { type: "custom_tool_call_output", call_id: "c", output: [{ type: "input_text", text: shown }] } }) + "\\n");
   }
-} else if (name === "claude") print({ type: "user", message: { content: [{ type: "tool_result", content: shown }] } }, { type: "result", result: answer });
-else print({ type: "text", part: { text: "let me look" } }, { type: "tool_use", part: { state: { output: shown } } }, { type: "text", part: { text: answer } });
+} else if (name === "claude") print({ type: "assistant", message: { content: [{ type: "tool_use", id: "c", input: { file_path: input } }] } }, { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "c", content: shown }] } }, { type: "result", result: answer });
+else print({ type: "text", part: { text: "let me look" } }, { type: "tool_use", part: { state: { input: { filePath: input }, output: shown } } }, { type: "text", part: { text: answer } });
 `;
 
 function run(t, env = {}, installed = ["codex", "claude", "opencode"], files = {}) {
@@ -285,7 +286,38 @@ test("a second pass is measured on what changed since the reviewed commit", (t) 
 
 test("a JSON answer that was cut, a line that starts with ++", (t) => {
   const files = { base: { "old.js": "const old = 1;\n" }, pr: { "n.txt": "++ b/other.js\nplain text\n" } };
-  const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify(['{"output":"-base\\n+second\\n+++ b/other.js\\n+plain text\\n+cu']) }, undefined, files);
+  const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify(['{"output":"diff --git a/a.txt b/a.txt\\n+++ b/a.txt\\n-base\\n+second\\ndiff --git a/n.txt b/n.txt\\n+++ b/n.txt\\n+++ b/other.js\\n+plain text\\n+cu']) }, undefined, files);
   assert.equal(r.passes, 1, r.posted);
+  assert.match(r.posted, /every changed line of 2 file/);
+});
+
+for (const PILOT_REVIEWER of ["codex", "claude", "opencode"]) {
+  test(`${PILOT_REVIEWER}: the same line read in one file proves nothing about another`, (t) => {
+    const same = "module.exports = true;\n";
+    const files = { pr: { "a.js": same, "b.js": same } };
+    for (const first of ["a.js:1:module.exports = true;", ["/x/tree/a.js", "1\tmodule.exports = true;"], ["src/a.js", "module.exports = true;"]]) {
+      const r = run(t, { PILOT_REVIEWER, REVIEW_BY: "NONE", SHOW: JSON.stringify([first, ["a.txt", "-base\n+second"]]) }, undefined, files);
+      assert.equal(r.passes, 2);
+      assert.match(r.posted, /- `b\.js`: 0 of 1/);
+      assert[Array.isArray(first) && first[0] === "src/a.js" ? "match" : "doesNotMatch"](r.posted, /`a\.js`/);
+    }
+  });
+}
+
+test("a line repeated in one file counts where it was shown", (t) => {
+  const files = { pr: { "r.js": "one();\nreturn null;\ntwo();\nthree();\nreturn null;\nfour();\n" } };
+  const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], ["head r.js", "one();\nreturn null;\ntwo();"]]) }, undefined, files);
+  assert.match(r.posted, /- `r\.js`: 3 of 6/);
+});
+
+test("a very short value counts as a change", (t) => {
+  const files = { base: { "c.json": '[\n"US",\n1\n]\n' }, pr: { "c.json": '[\n"GB",\n2\n]\n' } };
+  const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], "nothing"]) }, undefined, files);
+  assert.match(r.posted, /- `c\.json`: 0 of 4/);
+});
+
+test("a piece of a diff without its header goes to the file it comes from", (t) => {
+  const files = { pr: { "p.js": "alpha();\nbeta();\ngamma();\n" } };
+  const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify(["-base\n+second\ndiff --git a/p.js b/p.js\n+++ b/p.js\n@@ -0,0 +1,3 @@\n+alpha();", "+beta();\n+gamma();"]) }, undefined, files);
   assert.match(r.posted, /every changed line of 2 file/);
 });
