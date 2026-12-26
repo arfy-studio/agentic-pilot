@@ -74,7 +74,7 @@ const names = (text, path) => {
 // as { mark, text }. mark null: the line carries no diff mark, or it may be its own text.
 function forms(line) {
   const out = [];
-  for (const l of new Set([line, line.replace(/^\s*\d+\s*[\t:|-]\s?/, "")])) {
+  for (const l of new Set([line, line.replace(/^\s*\d+\s*[\t→:|-]\s?/, "")])) {
     out.push({ mark: null, text: l.trim() });
     if (/^[+-]/.test(l)) out.push({ mark: l[0], text: l.slice(1).trim() });
   }
@@ -117,7 +117,7 @@ function changed(patch) {
 // passage has them, from the header of a diff hunk, else from the longest run of lines that
 // follow each other; between equal runs, the first.
 function place(passage, lines, seen, numbered) {
-  const entries = passage.map((raw) => ({ raw, forms: forms(raw), n: Number(raw.match(/^\s*(\d+)\s*[\t:|-]/)?.[1]) }));
+  const entries = passage.map((raw) => ({ raw, forms: forms(raw), n: Number(raw.match(/^\s*(\d+)\s*[\t→:|-]/)?.[1]) }));
   const same = (entry, line) => line && entry.forms.some((f) => f.text === line.text && (f.mark === null || f.mark === line.mark));
 
   const byNumber = new Map(lines.filter((l) => l.now).map((l) => [l.now, l]));
@@ -162,7 +162,7 @@ function place(passage, lines, seen, numbered) {
   };
   for (let k = 0; k < entries.length;) {
     const entry = entries[k];
-    const hunk = entry.raw.match(/^(?:\s*\d+\s*[\t:|-]\s?)?@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    const hunk = entry.raw.match(/^(?:\s*\d+\s*[\t→:|-]\s?)?@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
     let best = [];
     if (hunk && entries[k + 1]) {
       const start = lines.findIndex((l, i) => (l.mark === "-" ? l.old === Number(hunk[1]) : l.now === Number(hunk[2])) && !used.has(i) && same(entries[k + 1], l));
@@ -206,7 +206,7 @@ function shownLines(all, files) {
     const found = new Map();
     let owners = named.length ? named : null, passage = [];
     for (const raw of text.split("\n")) {
-      const line = raw.replace(/^\s*\d+[\t:|]\s?(?=(diff --git|---|\+\+\+) )/, "");
+      const line = raw.replace(/^\s*\d+[\t→:|]\s?(?=(diff --git|---|\+\+\+) )/, "");
       const header = line.match(/^diff --git .* b\/(.+)$/) ?? line.match(/^\+\+\+ b\/(.+?)\t?$/);
       if (header && (files.has(header[1]) || line.startsWith("diff "))) {
         close(owners, passage);
