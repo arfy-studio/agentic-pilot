@@ -16,6 +16,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const HEADING = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?) · (.+) \((\d{4}-\d{2}-\d{2})\)$/;
+const COMMIT = /^<!-- commit: ([0-9a-f]{40}) -->$/m;
 
 export function compare(a, b) {
   const split = (v) => {
@@ -55,7 +56,9 @@ export function parseChangelog(text) {
     versions.push(current);
   }
   for (const v of versions) {
-    v.notes = v.lines.join("\n").trim();
+    const body = v.lines.join("\n");
+    v.commit = body.match(COMMIT)?.[1]; // a past version: the commit that was built, for sync
+    v.notes = body.replace(COMMIT, "").trim();
     delete v.lines;
     v.untagged = /^_Not tagged: .+_$/m.test(v.notes); // shipped, but nothing proves which commit it was
     if (!v.untagged && !/^[-*] \S/m.test(v.notes)) errors.push(`v${v.version}: no line says what changed`);
@@ -120,6 +123,8 @@ function publish(gh, versions, entry, sha) {
   const tag = `v${entry.version}`;
   const title = `${tag} · ${entry.title}`;
   if (entry.untagged) die(`CHANGELOG.md says that the commit of ${tag} is unknown: it gets no tag`);
+  if (entry.commit && sha && sha !== entry.commit) die(`CHANGELOG.md says that ${tag} is ${entry.commit}, not ${sha}`);
+  sha ??= entry.commit;
   const existing = releases.get(tag);
   if (existing?.draft) die(`${tag} has a draft release on GitHub: publish it or delete it first`);
   if (tags.has(tag)) {
@@ -190,11 +195,12 @@ function main([command, ...rest]) {
     const sha = fullSha(args[0]);
     const { versions } = readChangelog();
     const gh = github();
-    // Oldest first, so that GitHub lists them in order. Only the newest can be given a new tag.
+    // Oldest first, so that GitHub lists them in order. A past version gets a tag
+    // only on the commit that its entry names.
     for (const entry of [...versions].reverse()) {
       if (entry.untagged) continue;
       if (gh.releases.get(`v${entry.version}`)?.draft === false && gh.tags.has(`v${entry.version}`)) continue;
-      publish(gh, versions, entry, entry === versions[0] && !gh.tags.has(`v${entry.version}`) ? sha : undefined);
+      publish(gh, versions, entry, entry === versions[0] && !entry.commit && !gh.tags.has(`v${entry.version}`) ? sha : undefined);
     }
     console.log(versions.length ? `✓ up to date: v${versions[0].version}` : "✓ no version to release yet");
   } else {
