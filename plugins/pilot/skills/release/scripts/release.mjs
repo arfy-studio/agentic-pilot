@@ -193,7 +193,7 @@ function main([command, ...rest]) {
     // Oldest first, so that GitHub lists them in order. Only the newest can be given a new tag.
     for (const entry of [...versions].reverse()) {
       if (entry.untagged) continue;
-      if (gh.releases.has(`v${entry.version}`) && gh.tags.has(`v${entry.version}`)) continue;
+      if (gh.releases.get(`v${entry.version}`)?.draft === false && gh.tags.has(`v${entry.version}`)) continue;
       publish(gh, versions, entry, entry === versions[0] && !gh.tags.has(`v${entry.version}`) ? sha : undefined);
     }
     console.log(versions.length ? `✓ up to date: v${versions[0].version}` : "✓ no version to release yet");
