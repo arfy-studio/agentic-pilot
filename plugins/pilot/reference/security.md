@@ -78,7 +78,7 @@ Read in December 2026. Summaries, not quotes; none of these teams endorses pilot
 
 - **Anthropic**: [how the Claude Code team reviews code](https://claude.dev/blog/solving-code-review-at-anthropic/) (the change sets the risk tier; an agent's approval never counts as a person's; CI and listed paths always need a person), [how they contain Claude](https://anthropic.com/engineering/how-we-contain-claude) (isolation first, credentials kept out), [Boris Cherny on the bar for AI-written code](https://x.com/bcherny/status/2098217573276131577) (higher than for a person's).
 - **OpenAI**: [running Codex safely](https://openai.com/index/running-codex-safely/) (sandbox, limited network, approvals, logs), [Codex approvals and security](https://learn.chatgpt.com/docs/agent-approvals-security).
-- **SpaceX AI**: [Grok Build's sandbox](https://docs.grok.com/build/features/sandbox) (one profile per use, the strictest for untrusted repositories).
+- **SpaceXSI**: [Grok Build's sandbox](https://docs.grok.com/build/features/sandbox) (one profile per use, the strictest for untrusted repositories).
 - **OWASP**: [Secure Coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html), [Top 10 for agentic applications](https://genai.owasp.org/top-10-for-agentic-applications-2026/).
 - **Meta**: [the Agents Rule of Two](https://ai.meta.com/blog/practical-ai-agent-security/).
 - **Cloud Security Alliance**: [Comment and Control](https://labs.cloudsecurityalliance.org/research/csa-research-note-comment-control-github-prompt-injection-20/) (April 2026: a pull request's title or comments hijacked three AI agents running in GitHub Actions).

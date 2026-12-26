@@ -10,6 +10,24 @@ Elle tourne dans **Claude Code, Codex, Grok Build, GitHub Copilot CLI, Antigravi
 
 > Fonctionne avec n'importe quelle stack (React Native / Expo, iOS et Android natifs, Flutter, apps web, sites statiques). Ce qui est propre à votre projet tient dans un seul fichier de votre dépôt, `docs/pilot/PROJECT.md`.
 
+## Pourquoi
+
+Demander à une seule session d'IA de « faire la version 1.4 » ne tient pas longtemps : le contexte sature, les décisions se perdent dans les descriptions de PR, les relectures sautent et « ça devrait marcher » remplace la preuve. pilot est ce qui reste après avoir livré plusieurs apps mobiles en production avec Claude Code, en payant chaque erreur une fois.
+
+### Sur quoi c'est basé
+
+Nous ne sommes pas partis d'une page blanche. pilot met en pratique ce que partagent publiquement des ingénieurs qui construisent ces agents, et y ajoute ce que nos propres versions nous ont appris.
+
+| Qui | Ce qu'ils partagent | Ce que pilot en fait |
+|---|---|---|
+| **Anthropic**, le créateur de Claude Code | [Donner à l'agent un moyen de vérifier son travail](https://x.com/bcherny/status/2135821789733499201), [dire le résultat voulu, pas chaque étape](https://x.com/bcherny/status/2135821793848156191), [écrire ses modèles de menace](https://x.com/bcherny/status/2135821797371326959) | Une recette de vérification par projet, des consignes qui donnent le résultat et la preuve, un `SECURITY.md` |
+| **OpenAI**, deux personnes sur la façon de mieux utiliser Codex | [Garder le fichier de consignes court](https://x.com/ericlim/status/2131515954270236760), [apprendre des anciennes pull requests](https://x.com/jxnlco/status/2131467510889447474) | `maintain` allège les consignes, le cadrage commence par les anciens correctifs des mêmes fichiers |
+| **SpaceXSI**, des personnes qui travaillent sur Grok | [Une preuve se relit mieux qu'une pull request](https://x.com/poteto/status/2109436202554372476), [comment Grok pour Android a été construit](https://grok.com/news/how-we-built-grok-android) | Une preuve dans chaque pull request, un module de référence, le contrôle le plus strict qui convient |
+| **Open source** | [gstack](https://github.com/garrytan/gstack), [impeccable](https://github.com/pbakaus/impeccable), [un essai d'Armin Ronacher](https://lucumr.pocoo.org/2026/9/7/astra-why/) | Les questions produit avant le code, la qualité du design, un budget de temps par ticket |
+| **Nos propres versions** | [`lessons.md`](plugins/pilot/reference/lessons.md) | Des règles qui viennent chacune d'un incident réel, le nôtre ou celui d'une autre équipe quand la règle le dit |
+
+Ce sont des résumés, pas des citations. pilot est un projet indépendant, et aucune de ces personnes ni de ces entreprises ne le cautionne. Les sources sur la sécurité sont dans [`security.md`](plugins/pilot/reference/security.md).
+
 ## Démarrer
 
 Deux commandes : `setup` une fois par projet, puis `start` à chaque version. Elles sont écrites ci-dessous comme dans Claude Code ; dans un autre agent, seul le préfixe change :
@@ -29,12 +47,16 @@ Il vous faut [GitHub CLI](https://cli.github.com) connecté (`gh auth login`), N
 /plugin install pilot@agentic-pilot
 ```
 
+Pour mettre à jour, dans un terminal : `claude plugin marketplace update agentic-pilot`, puis `claude plugin update pilot@agentic-pilot`.
+
 **Codex**, dans un terminal :
 
 ```bash
 codex plugin marketplace add arfy-studio/agentic-pilot
 codex plugin add pilot@agentic-pilot
 ```
+
+Pour mettre à jour : `codex plugin marketplace upgrade agentic-pilot`.
 
 **Grok Build, GitHub Copilot CLI, Antigravity CLI de Google**, dans un terminal :
 
@@ -107,10 +129,6 @@ Après, vous répondez seulement aux questions qu'il vous apporte. Pour reprendr
 
 Les agents appellent eux-mêmes les [autres skills](#les-skills).
 
-## Pourquoi
-
-Demander à une seule session d'IA de « faire la version 1.4 » ne tient pas longtemps : le contexte sature, les décisions se perdent dans les descriptions de PR, les relectures sautent et « ça devrait marcher » remplace la preuve. Cette méthode est ce qui reste après avoir livré plusieurs apps mobiles en production avec Claude Code, en payant chaque erreur une fois. Chaque règle de [`lessons.md`](plugins/pilot/reference/lessons.md) vient d'un incident réel.
-
 ## Comment ça marche
 
 ```
@@ -182,7 +200,7 @@ Les agents écrivent du code vite, failles comprises, et ils ont vos clés entre
 - **Un modèle de menaces écrit.** `docs/SECURITY.md` dit à quel point le projet est sensible, ce que vous protégez, contre qui, ce qui prouve chaque règle, et quels risques vous acceptez.
 - **L'isolement, agent par agent.** Setup vous dit ce que votre agent peut atteindre sur votre machine, et la commande qui le limite.
 
-Cela réduit le risque, cela ne rend pas une app sûre. Le script de fusion arrête un agent qui oublie, pas un agent détourné : pour cela, protégez votre branche principale sur GitHub et isolez les agents. Le détail, et les travaux publics d'Anthropic, d'OpenAI, de SpaceX AI et de l'OWASP sur lesquels cela s'appuie : [`reference/security.md`](plugins/pilot/reference/security.md).
+Cela réduit le risque, cela ne rend pas une app sûre. Le script de fusion arrête un agent qui oublie, pas un agent détourné : pour cela, protégez votre branche principale sur GitHub et isolez les agents. Le détail, et les travaux publics d'Anthropic, d'OpenAI, de SpaceXSI et de l'OWASP sur lesquels cela s'appuie : [`reference/security.md`](plugins/pilot/reference/security.md).
 
 ## Des agents qui progressent
 
