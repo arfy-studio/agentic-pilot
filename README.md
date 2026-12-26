@@ -10,6 +10,24 @@ It runs in **Claude Code, Codex, Grok Build, GitHub Copilot CLI, Google's Antigr
 
 > Works for any stack (React Native / Expo, native iOS and Android, Flutter, web apps, static sites). Project specifics live in one file in your repository, `docs/pilot/PROJECT.md`.
 
+## Why
+
+Asking one AI session to "build version 1.4" falls apart quickly: context runs out, decisions get lost in PR bodies, reviews are skipped, and "it should work" replaces evidence. pilot is what was left after shipping several production mobile apps with Claude Code and paying for each mistake once.
+
+### What it's based on
+
+We didn't start from a blank page. pilot puts to work what engineers who build these agents share in public, and adds what our own releases taught us.
+
+| Who | What they share | What pilot does with it |
+|---|---|---|
+| **Anthropic**, the creator of Claude Code | [Give the agent a way to check its own work](https://x.com/bcherny/status/2135821789733499201), [state the outcome, not every step](https://x.com/bcherny/status/2135821793848156191), [write down your threat models](https://x.com/bcherny/status/2135821797371326959) | A verify recipe per project, briefs that state the outcome and the proof, a `SECURITY.md` |
+| **OpenAI**, two people on getting more out of Codex | [Keep the instruction file short](https://x.com/ericlim/status/2131515954270236760), [learn from past pull requests](https://x.com/jxnlco/status/2131467510889447474) | `maintain` prunes the instructions, scoping starts with past fixes on the same files |
+| **SpaceXSI**, people working on Grok | [A proof is easier to review than a pull request](https://x.com/poteto/status/2109436202554372476), [how Grok for Android was built](https://grok.com/news/how-we-built-grok-android) | Evidence in every pull request, one reference module, the strictest check that fits |
+| **Open source** | [gstack](https://github.com/garrytan/gstack), [impeccable](https://github.com/pbakaus/impeccable), [an essay by Armin Ronacher](https://lucumr.pocoo.org/2026/9/7/astra-why/) | Product questions before any code, design quality, a time budget on every ticket |
+| **Our own releases** | [`lessons.md`](plugins/pilot/reference/lessons.md) | Rules that each come from a real incident, ours or another team's when the rule says so |
+
+These are summaries, not quotes. pilot is an independent project, and none of these people or companies endorses it. The security sources are listed in [`security.md`](plugins/pilot/reference/security.md).
+
 ## Get started
 
 Two commands: `setup` once per project, then `start` for each version. They are written below as in Claude Code; in another agent, only the prefix changes:
@@ -29,12 +47,16 @@ You need [GitHub CLI](https://cli.github.com) signed in (`gh auth login`), Node.
 /plugin install pilot@agentic-pilot
 ```
 
+To update, in a terminal: `claude plugin marketplace update agentic-pilot`, then `claude plugin update pilot@agentic-pilot`.
+
 **Codex**, in a terminal:
 
 ```bash
 codex plugin marketplace add arfy-studio/agentic-pilot
 codex plugin add pilot@agentic-pilot
 ```
+
+To update: `codex plugin marketplace upgrade agentic-pilot`.
 
 **Grok Build, GitHub Copilot CLI, Google's Antigravity CLI**, in a terminal:
 
@@ -107,10 +129,6 @@ After that, you only answer the questions it brings you. To pick a version up ag
 
 The agents call the [other skills](#skills) themselves.
 
-## Why
-
-Asking one AI session to "build version 1.4" falls apart quickly: context runs out, decisions get lost in PR bodies, reviews are skipped, and "it should work" replaces evidence. This method is what was left after shipping several production mobile apps with Claude Code and paying for each mistake once. Every rule in [`lessons.md`](plugins/pilot/reference/lessons.md) comes from a real incident.
-
 ## How it works
 
 ```
@@ -182,7 +200,7 @@ Agents write code fast, flaws included, and they hold your keys while they do it
 - **A written threat model.** `docs/SECURITY.md` says how sensitive the project is, what you protect, from whom, what proves each rule, and which risks you accept.
 - **Isolation, agent by agent.** Setup tells you what your agent can reach on your machine, and the command that limits it.
 
-It lowers the risk; it does not make an app secure. The merge script stops an agent that forgets, not one that has been hijacked: for that, protect your main branch on GitHub and isolate the agents. Details, and the public work by Anthropic, OpenAI, SpaceX AI and OWASP it builds on: [`reference/security.md`](plugins/pilot/reference/security.md).
+It lowers the risk; it does not make an app secure. The merge script stops an agent that forgets, not one that has been hijacked: for that, protect your main branch on GitHub and isolate the agents. Details, and the public work by Anthropic, OpenAI, SpaceXSI and OWASP it builds on: [`reference/security.md`](plugins/pilot/reference/security.md).
 
 ## Agents that learn
 
