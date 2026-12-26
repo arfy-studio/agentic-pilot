@@ -6,6 +6,11 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.18.1 · Tags of past versions, corrected (2026-12-26)
+
+### Fixed
+- `releases.md` said that the release workflow can tag the versions already shipped. GitHub can refuse it on old commits, as it did for this repository: the page now says to push those tags once from your computer. New versions are not affected.
+
 ## v0.18.0 · Every version gets a tag, a release and a changelog (2026-12-26)
 
 Nothing said what a version contained, and the method left tags and releases to each project's own habits. Now every version is numbered, described and published the same way, in this repository and in the projects that use pilot.

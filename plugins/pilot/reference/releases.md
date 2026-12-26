@@ -83,4 +83,6 @@ A project that has never done this gets its past back once, with `/pilot:release
 2. For each version, find **the commit that was built**, with its evidence. No commit can be proved: the version gets no tag, and its entry carries the line `_Not tagged: commit unknown._`, which the script respects. Never guess one.
 3. Write each entry from the commits and PRs between two versions. Say in the introduction of the changelog that these were written afterwards, and when. A version without reliable information gets one line that says so.
 4. Show the owner the table (version, date, commit, title) and the texts. One OK covers the list as shown.
-5. Merge the changelog, then publish from the oldest to the newest. A project that publishes from CI: write the commit under each heading as `<!-- commit: <40-character SHA> -->`, and the workflow does it. The line is invisible and stays out of the release.
+5. Merge the changelog, then publish from the oldest to the newest.
+   - **From the owner's computer**: `release.mjs publish` for each version.
+   - **From CI**: write the commit under each heading as `<!-- commit: <40-character SHA> -->` (invisible, and kept out of the release). The workflow then writes the releases, but GitHub can refuse it a tag on an old commit ("Resource not accessible by integration"), and a cloud session may not be allowed to create tags at all. In both cases, push the past tags once from the owner's computer, then run the workflow again: it uses the tags it finds. New versions are not affected.
