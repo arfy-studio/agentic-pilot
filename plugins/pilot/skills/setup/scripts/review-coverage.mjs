@@ -69,6 +69,9 @@ const names = (text, path) => {
   }
   return false;
 };
+// The same, when the call first goes to a folder: "cd src && cat a.js" names src/a.js.
+const asksFor = (input, path) => names(input, path) || [...path.matchAll(/\//g)].some(({ index: i }) =>
+  names(input, path.slice(i + 1)) && [path.slice(0, i), path.slice(0, i + 1)].some((dir) => names(input, dir)));
 
 // The same line comes back bare, with a diff mark or with its number: every reading of it,
 // as { mark, text }. mark null: the line carries no diff mark, or it may be its own text.
@@ -115,10 +118,11 @@ function changed(patch) {
 // A line of the passage stands for one line of the file only, so a block that is repeated
 // in the file and was read once counts once. The place comes from the line numbers when the
 // passage has them, from the header of a diff hunk, else from the longest run of lines that
-// follow each other; between equal runs, the first.
-function place(passage, lines, seen, numbered) {
+// follow each other; between equal runs, the first. In a piece of a diff, a changed line
+// always has its mark.
+function place(passage, lines, seen, { numbered = null, diff = false } = {}) {
   const entries = passage.map((raw) => ({ raw, forms: forms(raw), n: Number(raw.match(/^\s*(\d+)\s*[\t→:|-]/)?.[1]) }));
-  const same = (entry, line) => line && entry.forms.some((f) => f.text === line.text && (f.mark === null || f.mark === line.mark));
+  const same = (entry, line) => line && entry.forms.some((f) => f.text === line.text && (f.mark === null ? !diff || line.mark === " " : f.mark === line.mark));
 
   const byNumber = new Map(lines.filter((l) => l.now).map((l) => [l.now, l]));
   const placed = entries.filter((e) => same(e, byNumber.get(e.n)));
@@ -182,16 +186,18 @@ function place(passage, lines, seen, numbered) {
 // The changed lines that the tools' answers show, as a set. Each passage goes to the file it
 // comes from, so that a line read in one file proves nothing about the same line in another.
 // The file is named by a diff header, by the path in front of the line, or by the call.
-// Otherwise (a piece of a diff), it is the only file whose lines make up most of the passage;
-// none: the passage is not used.
+// A piece of a diff without its header goes to the only file whose lines make up most of it.
+// Anything else, such as a file the PR does not change, is not used.
 function shownLines(all, files) {
   const paths = [...files.keys()];
   const texts = new Map(paths.map((p) => [p, new Set(files.get(p).map((l) => l.text).filter((t) => t && hasText(t)))]));
   const seen = new Set();
-  const close = (owners, passage) => {
+  const close = (owners, passage, input) => {
     const useful = passage.filter((l) => hasText(l) && !l.startsWith("@@"));
     if (!useful.length) return;
-    if (!owners) {
+    const diff = !owners;
+    if (diff) {
+      if (input && !/diff|patch|\bgit\b|tool-output/.test(input)) return;
       const votes = paths.map((p) => [p, useful.filter((l) => forms(l).some((f) => texts.get(p).has(f.text))).length]);
       const best = Math.max(...votes.map(([, n]) => n));
       owners = best * 2 > useful.length ? votes.filter(([, n]) => n === best).map(([p]) => p) : [];
@@ -199,17 +205,17 @@ function shownLines(all, files) {
     }
     owners = owners.filter((p) => files.has(p));
     // Several files in one call: each run of lines goes to one of them.
-    if (owners.length) place(passage, owners.flatMap((p) => [{ mark: "@", text: null }, ...files.get(p)]), seen, owners.length > 1 ? false : null);
+    if (owners.length) place(passage, owners.flatMap((p) => [{ mark: "@", text: null }, ...files.get(p)]), seen, { diff, numbered: diff || owners.length > 1 ? false : null });
   };
   const read = (input, text) => {
-    const named = paths.filter((p) => names(input, p));
+    const named = paths.filter((p) => asksFor(input, p));
     const found = new Map();
     let owners = named.length ? named : null, passage = [];
     for (const raw of text.split("\n")) {
       const line = raw.replace(/^\s*\d+[\t→:|]\s?(?=(diff --git|---|\+\+\+) )/, "");
       const header = line.match(/^diff --git .* b\/(.+)$/) ?? line.match(/^\+\+\+ b\/(.+?)\t?$/);
       if (header && (files.has(header[1]) || line.startsWith("diff "))) {
-        close(owners, passage);
+        close(owners, passage, input);
         [owners, passage] = [[header[1]], []];
         continue;
       }
@@ -219,8 +225,8 @@ function shownLines(all, files) {
       else if (found.has(path)) found.get(path).push(raw.slice(at[1].length + 1));
       else found.set(path, [raw.slice(at[1].length + 1)]);
     }
-    close(owners, passage);
-    for (const [path, lines] of found) place(lines, files.get(path), seen, true);
+    close(owners, passage, input);
+    for (const [path, lines] of found) place(lines, files.get(path), seen, { numbered: true });
   };
   for (const { input, text } of all) {
     read(input, text);
