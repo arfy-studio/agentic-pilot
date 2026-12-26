@@ -1,0 +1,27 @@
+# When a version is merged, creates its tag and its GitHub Release from CHANGELOG.md.
+# The same script and steps as in the projects that use pilot (reference/releases.md).
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    name: Tag and GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Publish what CHANGELOG.md describes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node plugins/pilot/skills/release/scripts/release.mjs sync "$GITHUB_SHA"

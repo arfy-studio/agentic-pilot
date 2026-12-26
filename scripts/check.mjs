@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Repository checks with no dependencies: manifests, skill frontmatter,
-// script syntax and relative links in Markdown. Run: node scripts/check.mjs
+// Repository checks with no dependencies: manifests, skill frontmatter, script syntax,
+// relative links in Markdown, and the version. Run: node scripts/check.mjs [--base <ref>]
+// With --base, a change to the plugin must also come with a new version.
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -95,6 +96,25 @@ for (const file of files.filter((f) => f.endsWith(".md"))) {
     const path = decodeURIComponent(target.split("#")[0]);
     if (!existsSync(join(dirname(file), path))) fail(file, `broken link "${target}"`);
   }
+}
+
+// 6. The version: the changelog's newest entry is the plugin's, and both READMEs name it.
+const pluginFile = "plugins/pilot/.claude-plugin/plugin.json";
+const version = readJson(join(root, pluginFile))?.version;
+try {
+  const script = join(root, "plugins/pilot/skills/release/scripts/release.mjs");
+  execFileSync(process.execPath, [script, "check", "--in", pluginFile, "--in", "README.md", "--in", "README.fr.md"], { cwd: root, stdio: "pipe" });
+} catch (e) {
+  errors.push(String(e.stderr).trim().replace(/^✗ /gm, ""));
+}
+// Installed plugins update when this number changes: without a new one, nobody gets the change.
+const base = process.argv[2] === "--base" ? process.argv[3] : null;
+if (base) {
+  const git = (...a) => execFileSync("git", ["-C", root, ...a], { encoding: "utf8" });
+  const from = git("merge-base", base, "HEAD").trim();
+  const changed = git("diff", "--name-only", from, "--", "plugins/").trim();
+  if (changed && JSON.parse(git("show", `${base}:${pluginFile}`)).version === version)
+    errors.push(`plugins/ changed, but the version is still ${version}: give it a new number and its entry in CHANGELOG.md`);
 }
 
 if (errors.length) {

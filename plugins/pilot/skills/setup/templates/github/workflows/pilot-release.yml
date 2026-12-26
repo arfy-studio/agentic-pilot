@@ -1,0 +1,28 @@
+# Optional: for a repository where merging to the default branch is releasing (website, package).
+# When CHANGELOG.md has a version that is not published yet, creates its tag and its GitHub
+# Release. Not for an app that goes through a store: there, release once it is out.
+name: Pilot release
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+
+permissions:
+  contents: write
+
+concurrency: pilot-release
+
+jobs:
+  release:
+    name: Tag and GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Publish what CHANGELOG.md describes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/pilot/release.mjs sync "$GITHUB_SHA"

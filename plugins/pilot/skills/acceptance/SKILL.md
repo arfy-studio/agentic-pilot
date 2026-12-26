@@ -14,7 +14,7 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 
 - **Content freeze the day before the build**: from then on, only fixes enter; new content goes to the next version.
 - Base up to date, every PR of the version merged, no `design-sync` open.
-- Version bump in the files the build actually reads, in a small PR reviewed by Codex.
+- **Version PR**, reviewed by Codex: the version bump in the files the build actually reads, its entry in `CHANGELOG.md` and the README brought up to date (`../release/SKILL.md`, "prepare"). The commit you build already contains them.
 - **Candidate SHA** = the commit that will be built. Record it in `PILOT.md` (`Candidate SHA:` line): the dashboard ignores results of any other SHA.
 - Release PR (e.g. `release/X.Y.Z` → `main`) opened with labels and milestone.
 
@@ -37,7 +37,7 @@ A linked session `X.Y.Z · Acceptance`, with the `qa` profile (load it and list 
 
 ## 3. Pre-build check (to the owner, by the pilot)
 
-Release PR, candidate SHA, Codex review and its SHA, real CI (`gh pr checks`), E2E on that SHA, QA sheet sent, QA pass, production-like pass, security sheet (levels 2 and 3), open bugs. If anything is missing, say it **before** the command.
+Release PR, candidate SHA, changelog and README naming the version (`release.mjs check`), Codex review and its SHA, real CI (`gh pr checks`), E2E on that SHA, QA sheet sent, QA pass, production-like pass, security sheet (levels 2 and 3), open bugs. If anything is missing, say it **before** the command.
 
 **Build time**: announced only once every PR of the build has a favorable Codex review, plus one hour of margin. If it slips, tell the owner at once with the cause and the new time; never wait to be asked. Then build with the `PROJECT.md` command; never auto-submit from a build.
 
@@ -48,8 +48,8 @@ Release PR, candidate SHA, Codex review and its SHA, real CI (`gh pr checks`), E
 
 ## 5. Pre-submit check, then submission or production deploy
 
-Same check as before the build, plus build numbers, release notes in every language, the owner's test feedback. **Only after the owner's explicit OK on the version and the SHA**, one platform at a time. Distinguish: build, beta upload, submission for review, approval, actual release. Record each event only with its evidence, in the `## Release` table of `PILOT.md`.
+Same check as before the build, plus build numbers, store release notes in every language, the text of the GitHub Release, the owner's test feedback. **Only after the owner's explicit OK on the version, the SHA and that text** (one OK, which also covers the tag and the release), one platform at a time. Distinguish: build, beta upload, submission for review, approval, actual release. Record each event only with its evidence, in the `## Release` table of `PILOT.md`.
 
 ## 6. After release
 
-The project's release ritual (`PROJECT.md`): merge to `main`, release receipt, tag on the built commit and GitHub Release (after the owner's OK on the SHA), README, version page in the docs tool, milestone closed. Then collect store reviews, support messages and analytics: the **top three frictions** go to the next version's milestone (`/pilot:product-call` to rank them). Then the pilot runs **feedback → skills** (`/pilot:learn X.Y.Z`).
+Merge to `main`, then the tag on the built commit and the GitHub Release (`../release/SKILL.md`, "publish"), then the project's own steps (`PROJECT.md`, "Versions and releases"): release receipt, version page in the docs tool, milestone closed. **The version is finished when `node scripts/pilot/release.mjs status` ends with a tick.** Then collect store reviews, support messages and analytics: the **top three frictions** go to the next version's milestone (`/pilot:product-call` to rank them). Then the pilot runs **feedback → skills** (`/pilot:learn X.Y.Z`).

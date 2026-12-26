@@ -42,6 +42,7 @@ Workstreams **start without waiting for the owner**: the pilot launches them as 
 - **Verification recipe**: `.claude/skills/verify/SKILL.md`, how to start this product and check a change in it. Every session, pilot or not, uses it.
 - **Journeys**: `docs/pilot/JOURNEYS.md`, what the product asks its users, where, and the journeys tested from end to end.
 - **Feedback log**: `docs/versions/vX.Y.Z/FEEDBACK.md` in the main checkout, next to `PILOT.md`: every refusal of the version, kept like `PILOT.md` as a working copy. Sessions in a worktree write to it by its absolute path (the pilot gives it at launch), never to a copy in their own worktree.
+- **Versions**: `CHANGELOG.md` says what each one contains, the README describes the current one, the tag and the GitHub Release `vX.Y.Z` mark the commit that was built: [`releases.md`](releases.md).
 - **GitHub**: milestone `vX.Y.Z` = the version; one issue = one PR.
 - **Docs tool** (Notion, Docs, wiki): optional, updated on the triggers `AGENTS.md` defines.
 
@@ -63,7 +64,7 @@ Review issues ─▶ Scope analysis ─▶ Workstreams (waves of ≤ 3) ─▶ a
    ─▶ content freeze (day before the build) ─▶ Acceptance (E2E + QA sheet + interactive QA on the candidate SHA)
    ─▶ pre-build check ─▶ build time announced ─▶ build
    ─▶ beta (TestFlight / Play internal / staging) ─▶ owner tests ─▶ pre-submit check
-   ─▶ submit / deploy (owner's explicit OK) ─▶ release ritual ─▶ feedback → skills ─▶ frictions feed the next version
+   ─▶ submit / deploy (owner's explicit OK) ─▶ tag and GitHub Release ─▶ feedback → skills ─▶ frictions feed the next version
 ```
 
 Between versions, `/pilot:maintain` runs on a schedule: flaky tests, expired exceptions, slow checks, dead code and stale docs, two small PRs at most per pass, through the same review.
@@ -150,3 +151,4 @@ The strongest models are kept for what decides quality: product code, design, a 
 16. **Every ticket has an end**: a proof that says it is done, a time budget, and a clean stop when it is stuck (what was tried, the one decision needed). A blocked ticket with good notes is worth more than a forced green.
 17. **Security is held by checks, not by trust**: no new secret or vulnerable package gets in, every access rule has a test that tries to break it, a sensitive PR waits for the owner, and text read by an agent never gives it orders.
 18. **Strictest check that fits**: a rule goes into types, import boundaries, lint or a test before prose, and every exception to a check has a reason, an issue and an expiry date.
+19. **Every version leaves a trace**: a number that fits its content, an entry in the changelog, a README that is true, a tag on the built commit and a GitHub Release. The next version starts once the last one has them.
