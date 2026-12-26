@@ -1,0 +1,149 @@
+# Changelog
+
+Every version of pilot, newest first. Each one has a git tag and a [GitHub Release](https://github.com/arfy-studio/agentic-pilot/releases) with the same text.
+
+pilot is still before 1.0: a new minor version (`0.18.0`) adds something or changes how the method works, a patch (`0.18.1`) only fixes. What each number means, and how a version is published: [`releases.md`](plugins/pilot/reference/releases.md).
+
+v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
+
+## v0.18.0 · Every version gets a tag, a release and a changelog (2026-12-26)
+
+Nothing said what a version contained, and the method left tags and releases to each project's own habits. Now every version is numbered, described and published the same way, in this repository and in the projects that use pilot.
+
+### Added
+- `/pilot:release X.Y.Z`: writes what the version contains, updates the README, then creates the tag and the GitHub Release after your OK. `/pilot:release history` does the same for the versions already shipped.
+- `reference/releases.md`: how to choose the number, what a release says, what stays out of it, and what to do when a release was wrong.
+- `release.mjs`: checks that the changelog is valid and that the README names the version, lists what misses a tag or a release, and publishes. It never moves a tag and never rewrites a release.
+- A "Release note" line in the pull request template: one sentence written while the change is fresh, gathered at the end of the version.
+- For websites and packages, an optional GitHub workflow that publishes the release when the version is merged.
+- This changelog, and the releases of the past versions.
+
+### Changed
+- `/pilot:start` checks that the previous version was tagged and released before it opens the next one.
+- `/pilot:acceptance` prepares the changelog and the README with the version number, so that the commit you build already contains them.
+- `/pilot:setup` installs the changelog, the script and the line in `PROJECT.md`. A project already set up gets them at its next `/pilot:start`.
+
+### Not tested yet
+- A full version of an app released with these steps, and the optional workflow in another repository.
+
+## v0.17.0 · Chained journeys, and a pilot that opens by itself (2026-12-26)
+
+### Added
+- Chained journeys: one install from first launch to the main screen, with different answers and ways to pay, where nothing already answered is asked again. They catch what no single screen shows, such as a permission asked twice.
+- `docs/pilot/JOURNEYS.md`, which lists what the product asks its users and every place that asks it. Scope, verify, the review and acceptance use it.
+- `/pilot:start` takes over a version already half built without a pilot: it keeps the branches and pull requests, and gets a review for what was merged without one.
+
+### Changed
+- In a project set up with pilot, asking for a change opens or resumes the pilot of the version. You no longer have to type the command. It is an instruction to the agent, not a lock.
+- An exploratory pass on the simulator is due before the build when onboarding, sign-in, payment, a permission or a reminder changes.
+
+### Not tested yet
+- The automatic opening with a real model.
+
+## v0.16.0 · Everyday questions on a cheaper model (2026-12-25)
+
+### Added
+- `/pilot:ask`, the questions desk: a small session on the standard model that answers in plain words, checks the official documentation, and calls the strong model only when a mistake would be expensive.
+- Gemini models for each tier in Antigravity CLI, and which Google plans can build.
+
+### Changed
+- A long session never changes model for one question: each model has its own cache, so the whole conversation would be paid again.
+- Claude model names brought up to date (Opus 5.6, Sonnet 5.6).
+
+### Not tested yet
+- A real Gemini model, and the desk in agents other than Claude.
+
+## v0.15.0 · Try a new model before relying on it (2026-12-25)
+
+### Added
+- `/pilot:maintain models`: when a model changes, it replays three to five closed tickets on it without showing the answer, compares, then looks for rules the new model no longer needs. Security limits and your own rules are never candidates.
+- Effort as a second dial: skipped work calls for more effort, a wrong answer with everything in hand calls for a stronger model.
+
+### Changed
+- A resumed workstream checks git and GitHub before trusting its own notes, looks before repeating a command that was cut off, and keeps what it ruled out.
+- The acceptance criteria are read again at each step of the build.
+
+### Not tested yet
+- A full model trial on a real project.
+
+## v0.14.0 · Grok Build, Copilot CLI and Antigravity CLI (2026-12-25)
+
+### Added
+- pilot runs in Grok Build, GitHub Copilot CLI and Google's Antigravity CLI, with the same plugin and the same `/pilot:<command>` as in Claude Code.
+- The settings and instruction files of these agents count as sensitive changes, which wait for your OK.
+
+### Not tested yet
+- A real model in these three agents: installation, commands and access to the files were checked with a simulated one. They can build a version, not review pull requests.
+
+## v0.13.0 · Security held by checks (2026-12-25)
+
+### Added
+- `merge-pr.sh` refuses a pull request that touches sign-in, data, payments, keys, CI or the agents' settings without the owner's OK, and writes that OK on the pull request.
+- `pilot-security.yml`: new secrets and new packages with known flaws block a pull request.
+- `reference/security.md`: three project levels, who decides what, tests that try the forbidden thing, limits for the agents, and a security sheet before a release.
+
+### Security
+- A pull request can no longer soften its own review: the review rules, profiles and skills are read from the base branch.
+- Text written by people outside the team is kept apart from the team's decisions, and a pull request from outside is reviewed on request only. Before this version, a stranger's comment on a public repository reached the reviewer mixed with the rest. If you installed pilot earlier, update `scripts/pilot/` in your project.
+
+### Not tested yet
+- `pilot-security.yml` running on GitHub, and a full version shipped with these rules.
+
+## v0.12.0 · Codex, OpenCode, Hermes and OpenClaw (2026-12-24)
+
+### Added
+- pilot runs in Codex as a plugin, and in OpenCode, Hermes and OpenClaw through one entry skill, `portable/pilot`.
+- `reference/hosts.md` translates sessions, subagents, models and permissions for each agent.
+- The reviewer can be Codex, Claude Code or OpenCode, always read-only.
+
+### Changed
+- Setup records who builds and who reviews. Nothing changes for Claude Code users.
+
+### Not tested yet
+- A full version shipped with any agent other than Claude Code, and a review by OpenCode with a real model.
+
+## v0.11.0 · Test big ideas, and catch generated-looking design (2026-12-24)
+
+### Added
+- `/pilot:product-call` tests a big idea with four questions at most, then recommends to build it, to test it first or to drop it.
+- `reference/design-quality.md`: how bold each kind of screen should be, the reflexes that look AI-made, the quality floor, and the limit on choices.
+- Credits and licences for gstack (MIT) and impeccable (Apache 2.0), whose ideas are adapted here.
+
+### Changed
+- Product decisions rank what people did above what they said, and each version takes one posture: expand, hold or cut.
+
+## v0.10.0 · A map of the app, and bugs reproduced first (2026-12-24)
+
+### Added
+- The verify recipe lists each feature, how to reach it and what proves that it works.
+
+### Changed
+- A bug is reproduced before it is fixed. One that no longer happens gets its missing test, not a new fix.
+- After two failed fixes at the same check, the assumption they share is tested before a third.
+- The code that was replaced is deleted in the same change, and shared code needs a proof by running it.
+- In a review, a blocking finding needs a scenario that fails. Doubts about security, privacy or data loss are always reported.
+
+## v0.9.0 · A simple start, and an end for every ticket (2026-12-24)
+
+### Added
+- Setup handles a brand-new project, an empty repository and a repository without CI.
+- Every ticket has an end: a proof for each criterion, a time budget, and a clean stop when it is stuck.
+- After an absence, the owner gets one summary, decisions first.
+
+### Changed
+- Two commands to know: `/pilot:setup` once per project, `/pilot:start` for each version. Start fills the gaps itself when the project, the version or its milestone is missing.
+- A test deleted, skipped or weakened so that a change passes is a blocking finding.
+- Scope reads the fix history of the files it is about to change, and upkeep also trims instruction files.
+- This repository scans for secrets with the gitleaks command line.
+
+## v0.8.0 · First public version (2026-12-24)
+
+A method for AI coding agents that ships a version of a mobile app or a website the way a small product team would, packaged as a Claude Code plugin with 19 skills.
+
+### Added
+- One pilot session per version plans and merges; up to three workstreams build in parallel, each in its own git worktree; a decisions desk puts one product question at a time in front of you.
+- Agent profiles by role (design, video and 3D, CI, app development, QA), and `/pilot:learn`, which turns every refusal into a rule.
+- A design gate, a Codex review of every pull request, and `merge-pr.sh`, which merges only the commit that was reviewed, with green checks.
+- Acceptance: end-to-end tests, a sheet with every screen, a pass in real conditions, then build, beta and release.
+- A live dashboard of the version, which can be shared or exported.
+- Each task on the cheapest model that does it well, scheduled upkeep, disk cleanup, a written threat model, and a cloud mode.

@@ -2,6 +2,9 @@ Closes #
 
 ## Summary
 
+## Release note
+<!-- One sentence for the person who uses the product. Goes into CHANGELOG.md with the version. Nothing visible: write "none". -->
+
 ## Acceptance criteria
 - [ ] … (evidence)
 

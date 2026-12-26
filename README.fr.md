@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français**
+[English](README.md) · **Français** · [v0.18.0](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -239,6 +239,17 @@ Le pilote l'ouvre pour vous quand il démarre une version ; la commande de chaqu
 
 **Ne changez pas le modèle d'une longue conversation pour une seule question.** Chaque modèle a son propre cache : toute la conversation est alors repayée au plein tarif. Une session à part l'évite.
 
+## Des versions qu'on peut retracer
+
+Quelle version est en ligne, que contient-elle, et quel commit est-ce ? Pour chaque version, pilot garde quatre choses d'accord entre elles :
+
+- **Un numéro qui correspond à son contenu** : un correctif ne fait que corriger, une version mineure ajoute quelque chose, une version majeure demande aux gens d'agir ou de réapprendre.
+- **Un journal des versions**, réuni à partir d'une phrase écrite dans chaque pull request, avec des mots que vos utilisateurs comprennent. Il dit aussi ce qui n'a pas été testé.
+- **Un README qui dit vrai**, corrigé avant le build, pas des mois plus tard.
+- **Un tag git et une release GitHub** sur le commit exact qui a été construit, après votre accord. Un tag publié ne bouge jamais.
+
+La version suivante commence par vérifier que la précédente a les quatre. Pour un produit qui a déjà un passé, `/pilot:release history` retrouve le commit de chaque ancienne version et écrit sa release ; un commit impossible à prouver ne reçoit pas de tag. Le détail : [`reference/releases.md`](plugins/pilot/reference/releases.md).
+
 ## Les skills
 
 Vous tapez `setup`, `start` et `ask`. Le pilote et ses chantiers appellent la plupart des autres ; vous pouvez aussi les appeler vous-même.
@@ -260,6 +271,7 @@ Vous tapez `setup`, `start` et `ask`. Le pilote et ses chantiers appellent la pl
 | `/pilot:mockups X.Y.Z` | maquettes, aperçus animés, PR de design |
 | `/pilot:ux-audit` | auditer les parcours clés face aux meilleures références |
 | `/pilot:acceptance X.Y.Z` | recette, build, bêta, soumission, publication |
+| `/pilot:release X.Y.Z` | décrire une version dans le journal des versions et le README, puis créer son tag et sa release GitHub ; `history` le fait pour les versions passées |
 | `/pilot:learn X.Y.Z` | transformer les refus de la version en règles dans les profils d'agents, ou en contrôles quand ils se répètent (fin de version) |
 | `/pilot:maintain` | faire un passage d'entretien, une fois ou chaque semaine : tests instables, code mort, docs périmées, exceptions expirées, vérifications lentes |
 | `/pilot:dashboard X.Y.Z` | suivre la version comme un pipeline en direct : étapes, chantiers, tests, bugs, reste à faire ; le partager, l'exporter ou le publier sur GitHub Pages |
@@ -293,7 +305,7 @@ Les retours depuis d'autres agents sont les bienvenus.
 
 ## L'adapter
 
-Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mode de fusion, commandes, appareils, services, rituel de publication. Vos règles permanentes vont dans `docs/pilot/RULES.md`, avec leur date et vos mots exacts. Les différences voulues entre plateformes vont dans `docs/pilot/DEVIATIONS.md`. Les profils de vos agents, et les règles qu'ils ont apprises, vont dans `docs/pilot/agents/` ; ajoutez vos propres profils (rédacteur, data…) avec les mêmes sections. Les skills restent génériques ; si vous vous surprenez à en modifier un pour votre projet, il manque sans doute un champ à l'adaptateur (ouvrez une issue).
+Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mode de fusion, commandes, appareils, services, versions et releases. Vos règles permanentes vont dans `docs/pilot/RULES.md`, avec leur date et vos mots exacts. Les différences voulues entre plateformes vont dans `docs/pilot/DEVIATIONS.md`. Les profils de vos agents, et les règles qu'ils ont apprises, vont dans `docs/pilot/agents/` ; ajoutez vos propres profils (rédacteur, data…) avec les mêmes sections. Les skills restent génériques ; si vous vous surprenez à en modifier un pour votre projet, il manque sans doute un champ à l'adaptateur (ouvrez une issue).
 
 ## Sécurité
 
@@ -301,7 +313,13 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 - Les fusions passent uniquement par `scripts/pilot/merge-pr.sh`, qui refuse si la tête de la PR n'est pas exactement le SHA relu par Codex ou si une vérification n'est pas verte, et qui demande votre accord pour un changement sensible.
 - Le relecteur ne fait que lire, dans un worktree détaché : Codex dans son bac à sable, Claude Code et OpenCode sans aucun outil qui écrit ou lance une commande.
 - `/pilot:disk-cleanup` ne supprime rien sans qu'on le lui demande (`--apply-safe`), ne touche jamais un chemin protégé, des fichiers suivis par git, un simulateur démarré ni un worktree avec une PR ouverte ou du travail non commité, et consigne chaque suppression.
-- Les scripts qui relisent, fusionnent, rendent compte et suppriment (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
+- Les scripts qui relisent, fusionnent, rendent compte, publient et suppriment (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`, `release.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
+
+## Quoi de neuf
+
+**v0.18.0**, 26 décembre 2026 : chaque version reçoit maintenant un numéro, une entrée au journal des versions, un tag et une release GitHub, dans ce dépôt et dans vos projets (`/pilot:release`).
+
+Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 
 ## Contribuer
 

@@ -32,6 +32,7 @@ Take the topic given, or go down this list and keep the one or two with the clea
 | `speed` | typecheck, lint, build, CI against "Baseline timings" | the goal in `PROJECT.md` is met, measured before and after on the same machine and cache state |
 | `dead-code` | no reference in code, tests, config, routes or dynamic imports | removed, checks and build green |
 | `docs` | a command, path or option in the docs that the repository contradicts | the doc matches what running it shows |
+| `docs`, versions | `node scripts/pilot/release.mjs status` lists something, or the README describes an older version | the README is true for the current version; a missing tag or release goes to the owner (`../release/SKILL.md`), never published by this pass |
 | `docs`, instruction files | in `CLAUDE.md`, `AGENTS.md` or a profile: a rule said twice, contradicted elsewhere, already enforced by a check, or a step-by-step recipe where the expected result is enough | the file is shorter and the PR gives one reason per line removed |
 | `size` | bundle or app size against the goal | the goal is met, with the figures |
 

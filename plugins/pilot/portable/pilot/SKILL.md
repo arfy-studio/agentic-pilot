@@ -33,4 +33,5 @@ No command given: list the ones below in one message, and propose `setup` if the
 | `decisions X.Y.Z` · `product-call` | product decisions |
 | `mockups X.Y.Z` · `ux-audit` | design |
 | `acceptance X.Y.Z` | acceptance, build, beta, release |
+| `release X.Y.Z` · `release history` | changelog, README, tag and GitHub Release; the same for past versions |
 | `learn X.Y.Z` · `maintain` · `disk-cleanup` | rules learned, upkeep, disk space |

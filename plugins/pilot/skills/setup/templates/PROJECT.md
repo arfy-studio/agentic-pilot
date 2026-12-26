@@ -88,5 +88,9 @@ Machine: … · cache: cold | warm
 ## Docs tool (optional)
 - Project page: … · Release log: … · Decisions: …
 
-## Release ritual
-Link to the repository's runbook.
+## Versions and releases
+<!-- releases.md in the plugin: number, changelog, README, tag, GitHub Release. -->
+- Last version released: … · Files that hold the version: README.md, …
+- Check: `node scripts/pilot/release.mjs check X.Y.Z --in README.md --in …`
+- Published: by hand once the version is out | from CI when the version PR is merged (`pilot-release.yml`)
+- Other steps of this project (receipt, docs page, announcement): … | link to the runbook
