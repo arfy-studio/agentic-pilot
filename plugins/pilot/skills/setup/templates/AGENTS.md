@@ -40,6 +40,7 @@ Also check:
 - files changed that the ticket does not explain;
 - 1:1 with the mockups (every deviation listed in the PR and accepted by the owner);
 - every visible feature ships with an E2E test, every bug fix with a test that reproduces it; E2E checks behaviour (navigation, state kept, no crash), not visuals;
+- a change that asks the user something (permission, sign-in, plan, consent, rating) or adds a pop-up: look for every other place that asks the same thing, in other words too. Asked again after an answer, against `docs/pilot/JOURNEYS.md`: P1. No test that goes through both places in one run: P1;
 - migrations are versioned and tested;
 - an internal optimisation carried over from another platform comes with a measurement on the target platform;
 - the PR does not touch `design/` (except a design PR) or production;

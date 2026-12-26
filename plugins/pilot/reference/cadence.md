@@ -45,7 +45,7 @@ What the first measurement showed (one mobile app, six days, 126 merged PRs): 39
 
 - **One regression test per bug the owner finds.** Every bug the owner finds while using the app gets an issue labelled `owner-bug`, and its PR adds a test that failed before the fix: a unit test when possible, E2E only when the bug lives in a journey. The test name carries the issue number and stays blocking forever; it is removed only with the owner's approval.
 - **The fast checks on every PR**: types, lint, translations, format, unit tests, builds. A few minutes.
-- **The critical journeys before every build**: first launch to account and paywall, the core loop of the app, offline, purchase restore, plus every `owner-bug` E2E.
+- **The critical journeys before every build**: first launch to account and paywall and on to the main screen (chained, §7), the core loop of the app, offline, purchase restore, plus every `owner-bug` E2E.
 - **The visual QA sheet before every build** (`acceptance` skill).
 
 ## 4. What no longer blocks a PR
@@ -79,3 +79,17 @@ Agents never complain that a check went from 10 seconds to 2 minutes. Small slow
 - **Reference**: the "Baseline timings" table of `docs/pilot/PROJECT.md`; if it is empty, the first measurement fills it. The start and end durations go into `PILOT.md`, then into the version's receipt.
 - **A regression is +25 % or +30 s against the reference**, confirmed by a second run, without a clear reason (a larger E2E suite is one). Ignore differences under 5 seconds: they are noise. Report it with the numbers of §1 and open a ticket for it, for a `ci-infra` workstream.
 - **Move the reference only** when a check got faster or its rise is explained, with the new date. Overwriting it at every version would hide a slow drift.
+
+## 7. Chained journeys: bugs that live between two screens
+
+Each screen can pass its own test while the product asks twice for the same thing, forgets an answer or shows a paywall to someone who just paid. These bugs exist only when one user goes through all the screens in a row, so one test has to do it too.
+
+`docs/pilot/JOURNEYS.md` lists what the product asks and the journeys to chain (template in the `setup` skill). No such file: write it from the code the first time a ticket or an acceptance needs it.
+
+- **One run, one install.** From first launch to the main screen, then quit and reopen. Nothing is reset, granted in advance or forced between steps: a test that starts from a prepared state cannot see what the previous screen left behind. The system's permission dialog is answered in the run, not granted by the test's setup.
+- **At every step, check three things**: nothing already answered is asked again, whatever the words or the screen; nothing on screen contradicts what the user just did (plan, account, permission, language); no two pop-ups at once, and none that returns after being closed.
+- **Vary the answers and the way in**: yes, no and later; trial, purchase, promo code, restore, skip. The full table goes to a unit test of the function that decides (next point), which costs nothing to run. E2E keeps the few journeys most users take, each new way in, and at least one refusal; with several questions, vary them all in the same runs instead of multiplying the runs.
+- **One place decides.** Whether to ask something is one function that reads the real state (the system's permission, the server's plan), called by every screen that can ask. Two screens with their own rule are the bug waiting to happen.
+- **What the test tool cannot do** (a real store payment, a system dialog on one platform) goes to the production-like pass or the owner's manual cases, named as such. Never left out in silence.
+
+Exact steps find the repeats you thought of. For the others, the exploratory pass of `acceptance` walks the same journeys like a new user.

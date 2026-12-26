@@ -2,6 +2,11 @@
 
 This repository uses the pilot method (`/pilot:*` skills in Claude Code, Grok Build, Copilot and Antigravity; `$pilot:*` in Codex, `/pilot <command>` in OpenCode, Hermes and OpenClaw). Read `docs/pilot/PROJECT.md` and `docs/pilot/RULES.md` before acting.
 
+- **Every version goes through the pilot, without the owner having to ask.** This is for a session that was given no pilot role (it was not launched as a pilot, workstream, desk, acceptance or upkeep session). When the owner asks it to build, change or fix something in the product, before touching code:
+  1. Look for the version in progress: `docs/versions/*/PILOT.md` in the main checkout, else the open milestones and `release/*` branches.
+  2. **It has a pilot**: put the request in an issue of its milestone (or a later one if it is out of scope) and tell the owner in one line that the pilot takes it. If no pilot session is open any more, resume it here with `/pilot:start X.Y.Z`.
+  3. **No pilot yet**, whether work has started or not: say in one line "I'm opening the pilot for X.Y.Z", then follow `/pilot:start X.Y.Z` in this session. It takes over what is already under way.
+  Questions, reading and explanations need none of this. The owner says to do one change without the pilot: do it on a branch, with a PR and its review, and go back to the rule afterwards.
 - One **pilot** session per version (`/pilot:start X.Y.Z`) plans, launches workstreams on its own, tracks `docs/versions/vX.Y.Z/PILOT.md` and merges.
 - **Everyday questions** from the owner (a tool, a term, how something works) go to `/pilot:ask`, in its own small session on a standard model. Never change the model of a long session for one question: the whole conversation is paid again at full price.
 - **Workstreams** (`/pilot:workstream X.Y.Z L`) build in their own worktree and report to the pilot.

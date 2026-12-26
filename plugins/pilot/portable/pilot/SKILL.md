@@ -1,6 +1,6 @@
 ---
 name: pilot
-description: Ship a version of a mobile app or website the way a small product team would — one pilot session plans and merges, workstream sessions build in parallel in their own git worktrees, every pull request is reviewed before merge, an acceptance pass proves the build. Use when the user types "/pilot <command>" or "/pilot:<command>" (setup, start X.Y.Z, ask, dashboard X.Y.Z, workstream X.Y.Z L, catch-up…), says "set up pilot", "start version X.Y.Z" or "launch the workstreams", or works in a repository that has docs/pilot/PROJECT.md.
+description: Ship a version of a mobile app or website the way a small product team would — one pilot session plans and merges, workstream sessions build in parallel in their own git worktrees, every pull request is reviewed before merge, an acceptance pass proves the build. Use when the user types "/pilot <command>" or "/pilot:<command>" (setup, start X.Y.Z, ask, dashboard X.Y.Z, workstream X.Y.Z L, catch-up…), says "set up pilot", "start version X.Y.Z" or "launch the workstreams", or asks to build, change or fix something in a repository that has docs/pilot/PROJECT.md.
 ---
 
 # pilot
@@ -22,7 +22,7 @@ No command given: list the ones below in one message, and propose `setup` if the
 | Command | Use it to |
 |---|---|
 | `setup` | install the method in a repository, once |
-| `start X.Y.Z` | open or resume the pilot of a version |
+| `start X.Y.Z` | open or resume the pilot of a version, or take over one already half built |
 | `dashboard X.Y.Z` | follow the version live |
 | `ask [question]` | everyday questions, on a cheaper model |
 | `catch-up` | get back up to speed in a repository |

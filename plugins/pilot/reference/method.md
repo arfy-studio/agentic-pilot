@@ -40,6 +40,7 @@ Workstreams **start without waiting for the owner**: the pilot launches them as 
 - **Threat model**: `docs/SECURITY.md`, what the project protects, from whom, the risk level and the risks the owner accepted. It keeps reviews from being either careless or overcautious.
 - **Sensitive areas**: `docs/pilot/sensitive-paths.txt`, where a merge needs the owner's OK. What is checked, by what and when a person decides: [`security.md`](security.md).
 - **Verification recipe**: `.claude/skills/verify/SKILL.md`, how to start this product and check a change in it. Every session, pilot or not, uses it.
+- **Journeys**: `docs/pilot/JOURNEYS.md`, what the product asks its users, where, and the journeys tested from end to end.
 - **Feedback log**: `docs/versions/vX.Y.Z/FEEDBACK.md` in the main checkout, next to `PILOT.md`: every refusal of the version, kept like `PILOT.md` as a working copy. Sessions in a worktree write to it by its absolute path (the pilot gives it at launch), never to a copy in their own worktree.
 - **GitHub**: milestone `vX.Y.Z` = the version; one issue = one PR.
 - **Docs tool** (Notion, Docs, wiki): optional, updated on the triggers `AGENTS.md` defines.
@@ -69,6 +70,12 @@ Between versions, `/pilot:maintain` runs on a schedule: flaky tests, expired exc
 
 Throughout the cycle the pilot keeps the machine's disk under control with `/pilot:disk-cleanup`: at the start of each session, after each merge, before a local native build and at the end of the version. A script removes only what is regenerable and unused, through the cheapest model; the pilot decides the rest for its own workstreams and asks the owner only about other projects.
 
+## Every version goes through the pilot
+
+Once a project is set up, the owner does not have to remember a command. The section that setup adds to the agent's instructions tells any session asked to build something to look for the version in progress, and to open or resume its pilot itself. Leaving the method for one change takes the owner's words, for that change only. A version that began without a pilot is taken over where it stands (`start`, "Take over a version already under way"), not restarted.
+
+It is an instruction, not a lock: an agent can still miss it. Its sign is a pull request with no milestone and no workstream; the pilot or `catch-up` that finds one brings it into the version.
+
 ## Build discipline
 
 1. **Content freeze the day before the build.** After it, only fixes enter the candidate; anything new goes to the next version.
@@ -82,9 +89,10 @@ Throughout the cycle the pilot keeps the machine's disk under control with `/pil
 
 - **E2E proves that it works**: navigation, state kept, nothing crashes. One test per fixed bug, so it cannot come back. E2E does not judge visuals.
 - **Default E2E tool: [e2e](https://github.com/e2e-inc/e2e)** (open source, Apache-2.0), one TypeScript API for the web (Chromium, Firefox, WebKit through Playwright) and mobile (iOS simulators, Android emulators, devices). Write exact steps (locators and assertions, no model, no cost) first; use an agent step (`agent.act`) only where a locator is fragile, and commit its replay cache (`.e2e/cache`) so CI replays it without a model call. Agent assertions (`agent.assert`, `waitFor`, `extract`) call the model on every run: keep them out of the per-PR suite. A project that already runs another tool (Maestro, Detox, Playwright) keeps it; `PROJECT.md` names the tool.
+- **Chained journeys prove that the screens agree with each other**: one install from first launch to the main screen, where nothing already answered is asked again (`cadence.md` §7, `docs/pilot/JOURNEYS.md`).
 - **The QA sheet judges visuals**: before each build, a capture of every screen of the candidate SHA, reviewed by a second look (another session or Codex), sent to the owner before the beta (TestFlight, Play internal, staging).
 - **Agents write the scenarios**, never the owner.
-- **Exploration tools that drive the simulator like a user** (e.g. Argent) are **off by default**, because they load the machine. Turn one on only for a bug that cannot be reproduced otherwise, or for an exploratory "real user" pass (for example onboarding before a build), and stop it at the end of each pass.
+- **Exploration tools that drive the simulator like a user** (e.g. Argent) are **off by default**, because they load the machine. Turn one on only for a bug that cannot be reproduced otherwise, or for an exploratory "real user" pass (due before the build when the version changes onboarding, sign-in, payment, a permission or a reminder), and stop it at the end of each pass.
 
 ## Agents that learn
 
