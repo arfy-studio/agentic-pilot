@@ -93,12 +93,15 @@ The pilot asks what the version should contain. Answer in your own words ("fix t
 
 After that, you only answer the questions it brings you. To pick a version up again later, type the same command.
 
+- **You forgot to start the pilot?** Once a project is set up, asking your agent for a change is enough: it opens the pilot of the version, or resumes it, by itself. It is an instruction your agent reads at each session, not a lock; typing the command always works.
+- **The version is already half built?** Type the same command with its number. The pilot takes stock of the branches and pull requests, keeps them, reviews what was merged without a review, and carries on from there. Project not set up yet: `/pilot:setup` first, without waiting for the end of the version.
+
 ### Which command do I type?
 
 | I want to… | Type |
 |---|---|
 | use pilot in a project for the first time | `/pilot:setup` |
-| start a version, or pick it up again | `/pilot:start X.Y.Z` |
+| start a version, pick it up again, or take over one already under way | `/pilot:start X.Y.Z` |
 | see where a version is | `/pilot:dashboard X.Y.Z` |
 | ask a simple question without paying for the strongest model | `/pilot:ask`, in a new session ([how](#your-everyday-questions)) |
 
@@ -145,7 +148,7 @@ Read the full method in [`reference/method.md`](plugins/pilot/reference/method.m
 
 - **Build discipline.** Content is frozen the day before the build. A build time is announced only once every PR has a favorable Codex review, plus one hour of margin. PRs are merged as soon as each one is ready, never all at the end. Sessions report every 20 minutes and a silent one is checked, then relaunched only once it is confirmed stopped. A slip is announced at once, with its cause and the new time.
 - **Short loops.** No "branch must be up to date" rule: the base is merged into a PR only on a conflict. Codex blocks on P0 and P1 only, in two passes at most; a P2 left open becomes a linked follow-up issue. PRs stay under ~400 changed lines of code, and CI runs only the jobs a PR touches. The pilot measures where the time of each version went ([`reference/cadence.md`](plugins/pilot/reference/cadence.md)).
-- **Each test layer has one job.** E2E proves that journeys work, never how they look, and every bug you find gets a regression test that stays blocking. A **QA sheet** with a capture of every screen of the build, read by a second look, reaches you before any beta. Tools that drive the simulator like a user (e.g. Argent) stay **off by default** and run only for an unreproducible bug or a planned exploratory pass.
+- **Each test layer has one job.** E2E proves that journeys work, never how they look, and every bug you find gets a regression test that stays blocking. **Chained journeys** go from first launch to the main screen on one install, with different answers and ways to pay, to catch what no single screen shows: a permission asked twice, a paywall after a purchase. A **QA sheet** with a capture of every screen of the build, read by a second look, reaches you before any beta. Tools that drive the simulator like a user (e.g. Argent) stay **off by default** and run only for an unreproducible bug or an exploratory pass, due before the build when onboarding, sign-in, payment, a permission or a reminder changes.
 - **Default E2E tool: [e2e](https://github.com/e2e-inc/e2e)** (open source), one API for the web (Chromium, Firefox, WebKit) and mobile (iOS simulators, Android emulators). Exact steps first, with no model and no cost; AI steps only where a locator is fragile, replayed from a committed cache. A project that already runs Maestro, Detox or Playwright keeps it.
 - **A disk under control.** On a machine shared by many sessions, `/pilot:disk-cleanup` checks free space at set moments (start of session, after each merge, before a native build), removes only what is regenerable and unused, and asks before anything else.
 
@@ -224,8 +227,8 @@ You type `setup`, `start` and `ask`. The pilot and its workstreams call most of 
 
 | Skill | Use it to |
 |---|---|
-| `/pilot:setup` | install the method in a repository, new or existing (PROJECT.md, RULES.md, DEVIATIONS.md if multi-platform, SECURITY.md, sensitive areas, security checks, a verify recipe, AGENTS.md, PR template, labels, scripts) and report missing guardrails |
-| `/pilot:start X.Y.Z` | open or resume the pilot of a version; creates its milestone and issues with you if there are none |
+| `/pilot:setup` | install the method in a repository, new or existing (PROJECT.md, RULES.md, DEVIATIONS.md if multi-platform, JOURNEYS.md, SECURITY.md, sensitive areas, security checks, a verify recipe, AGENTS.md, PR template, labels, scripts) and report missing guardrails |
+| `/pilot:start X.Y.Z` | open or resume the pilot of a version, or take over one already half built; creates its milestone and issues with you if there are none |
 | `/pilot:ask` | ask everyday questions (a tool, a term, basic product logic) on a cheaper model, which calls the strong one when needed |
 | `/pilot:review-issues X.Y.Z` | read every issue of a milestone and produce the scope analysis |
 | `/pilot:workstream X.Y.Z L` | work as workstream L, ticket by ticket |

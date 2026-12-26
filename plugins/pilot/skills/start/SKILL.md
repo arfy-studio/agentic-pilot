@@ -1,6 +1,6 @@
 ---
 name: start
-description: Open or resume the pilot session of a version (mobile app or website). The pilot reviews the milestone, splits it into workstreams, launches them as linked sessions in their own worktrees without waiting, tracks PILOT.md, routes questions, runs pre-merge checks and merges. Use when the owner says "start version X.Y.Z", "pilot X.Y.Z", "launch the workstreams", or to resume a version in progress.
+description: Open or resume the pilot session of a version (mobile app or website). The pilot reviews the milestone, splits it into workstreams, launches them as linked sessions in their own worktrees without waiting, tracks PILOT.md, routes questions, runs pre-merge checks and merges. Also takes over a version already half built without a pilot. Use when the owner says "start version X.Y.Z", "pilot X.Y.Z", "launch the workstreams", asks to build something in a project set up with pilot, or to resume a version in progress.
 argument-hint: "[X.Y.Z]"
 ---
 
@@ -17,13 +17,26 @@ Read first: `docs/pilot/PROJECT.md`, `docs/pilot/RULES.md`, `AGENTS.md`, `CLAUDE
 The owner types one command; fill the gaps yourself instead of sending them to another one.
 
 - **No `docs/pilot/PROJECT.md` on the default branch**: the project is not set up. Follow `../setup/SKILL.md` first (or finish its open PR), then come back here.
+- **"How we work (pilot method)" without the rule "Every version goes through the pilot"** (in `CLAUDE.md` or `AGENTS.md`; the project was set up with an earlier pilot): bring the section up to date from `../setup/templates/CLAUDE-section.md`, keeping the project's own lines, and add the line on repeated questions of `../setup/templates/AGENTS.md`. One small PR, which the owner approves like any change to the agents' instructions. Don't wait for it to go on.
 - **No version given**: resume the one in progress in `docs/versions/`; if there are several, ask which. If there is none, propose the number after the last one released (tag, GitHub Release, store or package version): a patch for fixes, a minor for features, `0.1.0` for a new product.
 - **Version already released**: say so and propose the next number. Never reopen it.
-- **No milestone `vX.Y.Z`, or an empty one**: ask the owner one question, "What should this version contain?", and offer the open issues that have no milestone. A rough list in their own words is enough. An item that is a new direction for the product rather than a ticket goes through Mode 3 of `../product-call/SKILL.md` first; the others don't wait for it. Write one issue per item (labels, acceptance criteria), create the milestone (`gh api repos/{owner}/{repo}/milestones -f title=vX.Y.Z`), put the issues in it, show the list in one message and carry on. If they don't know what to put in it, use `/pilot:product-call next-version`.
+- **No milestone `vX.Y.Z`, or an empty one**: ask the owner one question, "What should this version contain?", and offer the open issues that have no milestone. Work on this version already exists: take it over first (below), and ask only what is still to come. A rough list in their own words is enough. An item that is a new direction for the product rather than a ticket goes through Mode 3 of `../product-call/SKILL.md` first; the others don't wait for it. Write one issue per item (labels, acceptance criteria), create the milestone (`gh api repos/{owner}/{repo}/milestones -f title=vX.Y.Z`), put the issues in it, show the list in one message and carry on. If they don't know what to put in it, use `/pilot:product-call next-version`.
 
 ## Resume
 
-If `docs/versions/vX.Y.Z/PILOT.md` exists: re-read it, the milestone, open PRs and their latest Codex review, each active workstream's file. Where they disagree, GitHub and git win over the files. Update the table, then continue below at "At every exchange".
+If `docs/versions/vX.Y.Z/PILOT.md` exists (it is not committed: look in the main checkout): re-read it, the milestone, open PRs and their latest Codex review, each active workstream's file. Where they disagree, GitHub and git win over the files. Update the table, then continue below at "At every exchange".
+
+## Take over a version already under way
+
+No `PILOT.md`, but the version has commits since the last release, a `release/X.Y.Z` branch, open PRs or unfinished branches. Nothing is restarted, rewritten or thrown away; the method applies from now on.
+
+1. **Take stock** (send the reading to `scout`): what was merged since the last release tag, open PRs and their review, branches ahead of the base without a PR, worktrees with uncommitted changes, issues of the milestone. Ask the owner one question: "Which sessions are still working on this version, and what is missing from this list?"
+2. **Keep the base in use.** The work already targets `main` or `release/X.Y.Z`: stay on it. Setup was merged into another branch: bring that branch into the version's base with a PR, otherwise the worktrees have neither `docs/pilot/` nor the scripts.
+3. **Give each unfinished piece an issue** in the milestone (reuse the one it has) and a workstream, on its existing branch and PR. What is merged goes in `PILOT.md` as `merged`. A session still running keeps its worktree: ask the owner to paste it `/pilot:workstream X.Y.Z L`, or to close it so that you can launch one in its place; never two sessions in one worktree. Uncommitted changes are committed on their own branch by the session that takes them over; never stashed or discarded.
+4. **Catch up on the checks that were skipped.** Open PRs go through the normal review before they merge. Code merged without a review gets one now, sensitive areas first (`docs/pilot/sensitive-paths.txt`): through the release PR when there is one, otherwise a read-only pass of the reviewer on the diff since the last tag. Its P0 and P1 become issues of this version. A screen built without a mockup is shown to the owner on a capture instead of being redrawn.
+5. **Go on from where the version stands**: work left, "Start a version" from step 1, for that work only; everything merged, straight to `R · Acceptance`, which tests the whole version, including what was built before you.
+
+Tell the owner in a few lines: what was found, what continues, what will be checked again, and what is left before the build.
 
 ## Start a version
 

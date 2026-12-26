@@ -14,4 +14,5 @@ If this session is a pilot, use `/pilot:start X.Y.Z`; a workstream, `/pilot:work
 2. Current branch, `git status`, last commits.
 3. Current milestone and open PRs (`gh pr list`, `gh issue list --milestone …`) with their latest Codex verdict.
 4. The version in progress in `docs/versions/`: its `PILOT.md`, active workstream files, logs and questions.
+   No `PILOT.md` for a version that has commits, branches or PRs, or a PR outside any milestone: say so, and propose `/pilot:start X.Y.Z`, which takes the version over where it stands.
 5. Summarise in five lines: where we are, what is left, what blocks, and the next action you propose. Then do it if it is technical; wait only if it is a product decision.

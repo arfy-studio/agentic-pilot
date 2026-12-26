@@ -15,6 +15,7 @@ Don't say it is done while a point fails.
    **Shared code changed** (used by screens outside the ticket): name the one fact that makes the change safe for them, and prove it by running the real code. A list of callers is not proof. Not proven: say so in the PR.
    **Sensitive area touched** (`docs/pilot/sensitive-paths.txt`, `docs/SECURITY.md`): write the refusal test (`../../reference/security.md` §3): no session, another account, a tampered identifier, an expired plan, whichever apply, against the real server or database rules. It fails when the protection is removed; check that once. No proof, no PR.
 3. E2E of the ticket on a **release** build (simulator, emulator or preview deploy), on the current SHA. E2E checks behaviour (navigation, state kept, no crash), not visuals (step 4 does); a bug fix adds the test that reproduces it.
+   **Onboarding, sign-in, payment, a permission or a pop-up touched**: also run the chained journey that goes through it, from a fresh install to the main screen without reset (`../../reference/cadence.md` §7), and update `docs/pilot/JOURNEYS.md` in this PR.
 4. Captures of every touched screen at the tier-1 sizes of `PROJECT.md`, in the source language and the most fragile one (longest text, non-Latin script). Compare with the mockups; fix unjustified gaps, list the others in the workstream file.
 5. Offline, first launch, long text, reduced motion, screen reader on the main elements, large text.
 6. **Gestures, not only screens**: keyboard over fields, camera/photo, mic, back gesture, rotation or resize where relevant.

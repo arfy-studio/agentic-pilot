@@ -93,12 +93,15 @@ Le pilote vous demande ce que la version doit contenir. Répondez avec vos mots 
 
 Après, vous répondez seulement aux questions qu'il vous apporte. Pour reprendre une version plus tard, tapez la même commande.
 
+- **Vous avez oublié de lancer le pilote ?** Une fois le projet installé, demander un changement à votre agent suffit : il ouvre le pilote de la version, ou le reprend, de lui-même. C'est une consigne que votre agent lit à chaque session, pas un verrou ; taper la commande marche toujours.
+- **La version est déjà à moitié faite ?** Tapez la même commande avec son numéro. Le pilote fait l'état des lieux des branches et des pull requests, les garde, fait relire ce qui a été fusionné sans relecture et continue à partir de là. Projet pas encore installé : `/pilot:setup` d'abord, sans attendre la fin de la version.
+
 ### Quelle commande taper ?
 
 | Je veux… | Je tape |
 |---|---|
 | utiliser pilot dans un projet pour la première fois | `/pilot:setup` |
-| commencer une version, ou la reprendre | `/pilot:start X.Y.Z` |
+| commencer une version, la reprendre, ou prendre en main une version déjà commencée | `/pilot:start X.Y.Z` |
 | voir où en est une version | `/pilot:dashboard X.Y.Z` |
 | poser une question simple sans payer le modèle le plus fort | `/pilot:ask`, dans une nouvelle session ([comment](#vos-questions-de-tous-les-jours)) |
 
@@ -145,7 +148,7 @@ La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/m
 
 - **Discipline de build.** Le contenu est gelé la veille du build. Une heure de build n'est annoncée qu'une fois toutes les PR relues favorablement par Codex, plus une heure de marge. Chaque PR est fusionnée dès qu'elle est prête, jamais toutes à la fin. Les sessions font un point toutes les 20 minutes ; une session silencieuse est vérifiée, puis relancée seulement une fois confirmée arrêtée. Un retard est annoncé tout de suite, avec sa cause et la nouvelle heure.
 - **Des boucles courtes.** Pas de règle « branche à jour » : la base n'est fusionnée dans une PR qu'en cas de conflit. Codex ne bloque que sur les P0 et P1, en deux passes au plus ; un P2 resté ouvert devient une issue de suivi liée. Les PR restent sous ~400 lignes de code modifiées, et la CI ne lance que les jobs qu'une PR touche. Le pilote mesure où est passé le temps de chaque version ([`reference/cadence.md`](plugins/pilot/reference/cadence.md)).
-- **Chaque couche de tests a un rôle.** Les E2E prouvent que les parcours marchent, jamais leur apparence, et chaque bug que vous trouvez reçoit un test de non-régression qui reste bloquant. Une **planche QA** avec une capture de chaque écran du build, relue par un second regard, vous arrive avant toute bêta. Les outils qui pilotent le simulateur comme un utilisateur (par exemple Argent) sont **éteints par défaut** et ne tournent que pour un bug impossible à reproduire ou une passe exploratoire prévue.
+- **Chaque couche de tests a un rôle.** Les E2E prouvent que les parcours marchent, jamais leur apparence, et chaque bug que vous trouvez reçoit un test de non-régression qui reste bloquant. Des **parcours enchaînés** vont du premier lancement à l'écran principal sur une même installation, avec des réponses et des façons de payer différentes, pour attraper ce qu'aucun écran ne montre seul : une autorisation demandée deux fois, un paywall après un achat. Une **planche QA** avec une capture de chaque écran du build, relue par un second regard, vous arrive avant toute bêta. Les outils qui pilotent le simulateur comme un utilisateur (par exemple Argent) sont **éteints par défaut** et ne tournent que pour un bug impossible à reproduire ou une passe exploratoire, obligatoire avant le build quand l'onboarding, la connexion, le paiement, une autorisation ou un rappel change.
 - **Outil E2E par défaut : [e2e](https://github.com/e2e-inc/e2e)** (open source), une seule API pour le web (Chromium, Firefox, WebKit) et le mobile (simulateurs iOS, émulateurs Android). D'abord des étapes exactes, sans modèle et sans coût ; des étapes IA seulement là où un sélecteur est fragile, rejouées depuis un cache versionné. Un projet qui utilise déjà Maestro, Detox ou Playwright le garde.
 - **Un disque sous contrôle.** Sur une machine partagée par de nombreuses sessions, `/pilot:disk-cleanup` vérifie l'espace libre à des moments fixes (début de session, après chaque fusion, avant un build natif), ne retire que ce qui est régénérable et inutilisé, et demande avant tout le reste.
 
@@ -224,8 +227,8 @@ Vous tapez `setup`, `start` et `ask`. Le pilote et ses chantiers appellent la pl
 
 | Skill | Pour |
 |---|---|
-| `/pilot:setup` | installer la méthode dans un dépôt, neuf ou existant (PROJECT.md, RULES.md, DEVIATIONS.md si multi-plateforme, SECURITY.md, zones sensibles, contrôles de sécurité, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
-| `/pilot:start X.Y.Z` | ouvrir ou reprendre le pilote d'une version ; crée son jalon et ses issues avec vous s'il n'y en a pas |
+| `/pilot:setup` | installer la méthode dans un dépôt, neuf ou existant (PROJECT.md, RULES.md, DEVIATIONS.md si multi-plateforme, JOURNEYS.md, SECURITY.md, zones sensibles, contrôles de sécurité, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
+| `/pilot:start X.Y.Z` | ouvrir ou reprendre le pilote d'une version, ou prendre en main une version déjà à moitié faite ; crée son jalon et ses issues avec vous s'il n'y en a pas |
 | `/pilot:ask` | poser vos questions de tous les jours (un outil, un mot, la logique produit de base) à un modèle moins cher, qui appelle le fort au besoin |
 | `/pilot:review-issues X.Y.Z` | lire toutes les issues d'un jalon et produire l'analyse de périmètre |
 | `/pilot:workstream X.Y.Z L` | travailler comme chantier L, ticket par ticket |
