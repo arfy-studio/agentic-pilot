@@ -164,6 +164,16 @@ test("sync never guesses the commit of a past version", (t) => {
   assert.deepEqual(r.db.tags, {});
 });
 
+test("sync tags a past version on the commit its entry names, which stays out of the release", (t) => {
+  const log = LOG.replace("(2026-01-02)\n", `(2026-01-02)\n<!-- commit: ${A} -->\n`);
+  const r = run(t, ["sync", C], { log });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.db.tags, { "v1.0.0": A, "v1.1.0": C });
+  assert.doesNotMatch(r.db.releases[0].body, /commit:/);
+  assert.match(run(t, ["publish", "1.0.0", B, "--owner-ok", "ok"], { log }).stderr, /CHANGELOG\.md says/);
+  assert.match(run(t, ["sync", C], { log, db: { tags: { "v1.0.0": B } } }).stderr, /never moves/);
+});
+
 test("a version whose commit is unknown is left alone", (t) => {
   const log = LOG.replace("- Everything.", "_Not tagged: commit unknown._");
   const r = run(t, ["sync", C], { log });

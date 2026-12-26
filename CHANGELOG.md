@@ -29,6 +29,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - A full version of an app released with these steps, and the optional workflow in another repository.
 
 ## v0.17.0 · Chained journeys, and a pilot that opens by itself (2026-12-26)
+<!-- commit: 281acbbee01079e766db9806a7da4d4b1d4cf93b -->
 
 ### Added
 - Chained journeys: one install from first launch to the main screen, with different answers and ways to pay, where nothing already answered is asked again. They catch what no single screen shows, such as a permission asked twice.
@@ -43,6 +44,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - The automatic opening with a real model.
 
 ## v0.16.0 · Everyday questions on a cheaper model (2026-12-25)
+<!-- commit: c625727094e40be5fd79095e53875b0b4e253fc5 -->
 
 ### Added
 - `/pilot:ask`, the questions desk: a small session on the standard model that answers in plain words, checks the official documentation, and calls the strong model only when a mistake would be expensive.
@@ -56,6 +58,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - A real Gemini model, and the desk in agents other than Claude.
 
 ## v0.15.0 · Try a new model before relying on it (2026-12-25)
+<!-- commit: 99802aaf2ebd8b04df6225bcca3e9849797d538c -->
 
 ### Added
 - `/pilot:maintain models`: when a model changes, it replays three to five closed tickets on it without showing the answer, compares, then looks for rules the new model no longer needs. Security limits and your own rules are never candidates.
@@ -69,6 +72,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - A full model trial on a real project.
 
 ## v0.14.0 · Grok Build, Copilot CLI and Antigravity CLI (2026-12-25)
+<!-- commit: 00d56f8d170ae2b62796b693e51cb67eeaf25a15 -->
 
 ### Added
 - pilot runs in Grok Build, GitHub Copilot CLI and Google's Antigravity CLI, with the same plugin and the same `/pilot:<command>` as in Claude Code.
@@ -78,6 +82,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - A real model in these three agents: installation, commands and access to the files were checked with a simulated one. They can build a version, not review pull requests.
 
 ## v0.13.0 · Security held by checks (2026-12-25)
+<!-- commit: 3c2c065b9680592aa3d6fd220d4f6b524a9897a6 -->
 
 ### Added
 - `merge-pr.sh` refuses a pull request that touches sign-in, data, payments, keys, CI or the agents' settings without the owner's OK, and writes that OK on the pull request.
@@ -92,6 +97,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - `pilot-security.yml` running on GitHub, and a full version shipped with these rules.
 
 ## v0.12.0 · Codex, OpenCode, Hermes and OpenClaw (2026-12-24)
+<!-- commit: 59f44ec166918e5bb6177a81441e3bcb0379ef33 -->
 
 ### Added
 - pilot runs in Codex as a plugin, and in OpenCode, Hermes and OpenClaw through one entry skill, `portable/pilot`.
@@ -105,6 +111,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - A full version shipped with any agent other than Claude Code, and a review by OpenCode with a real model.
 
 ## v0.11.0 · Test big ideas, and catch generated-looking design (2026-12-24)
+<!-- commit: 3a2a0115a86b0b7fa3b15188c82c6fa5fa1282e7 -->
 
 ### Added
 - `/pilot:product-call` tests a big idea with four questions at most, then recommends to build it, to test it first or to drop it.
@@ -115,6 +122,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - Product decisions rank what people did above what they said, and each version takes one posture: expand, hold or cut.
 
 ## v0.10.0 · A map of the app, and bugs reproduced first (2026-12-24)
+<!-- commit: b4174975570f37605975138f6add8086368ecf6f -->
 
 ### Added
 - The verify recipe lists each feature, how to reach it and what proves that it works.
@@ -126,6 +134,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - In a review, a blocking finding needs a scenario that fails. Doubts about security, privacy or data loss are always reported.
 
 ## v0.9.0 · A simple start, and an end for every ticket (2026-12-24)
+<!-- commit: 54dfe916dbe283c69705a5f92e487a3967a4acc9 -->
 
 ### Added
 - Setup handles a brand-new project, an empty repository and a repository without CI.
@@ -139,6 +148,7 @@ Nothing said what a version contained, and the method left tags and releases to 
 - This repository scans for secrets with the gitleaks command line.
 
 ## v0.8.0 · First public version (2026-12-24)
+<!-- commit: 2bc5f93e9bdd383d2ccea4d992a1d2c11c491961 -->
 
 A method for AI coding agents that ships a version of a mobile app or a website the way a small product team would, packaged as a Claude Code plugin with 19 skills.
 
