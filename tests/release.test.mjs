@@ -150,6 +150,13 @@ test("sync finishes a version whose tag exists but whose release failed", (t) =>
   assert.equal(r.db.releases.length, 2);
 });
 
+test("sync does not take a draft for a release", (t) => {
+  const db = { tags: { "v1.0.0": A, "v1.1.0": B }, releases: [rel("v1.0.0"), rel("v1.1.0", { draft: true })] };
+  const r = run(t, ["sync", C], { db });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /v1\.1\.0 has a draft/);
+});
+
 test("sync never guesses the commit of a past version", (t) => {
   const r = run(t, ["sync", C]);
   assert.equal(r.status, 1);
