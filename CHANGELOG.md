@@ -17,11 +17,13 @@ Nothing said what a version contained, and the method left tags and releases to 
 - A "Release note" line in the pull request template: one sentence written while the change is fresh, gathered at the end of the version.
 - For websites and packages, an optional GitHub workflow that publishes the release when the version is merged.
 - This changelog, and the releases of the past versions.
+- The README says whose public work pilot is based on, and how to update it in Claude Code and Codex.
 
 ### Changed
 - `/pilot:start` checks that the previous version was tagged and released before it opens the next one.
 - `/pilot:acceptance` prepares the changelog and the README with the version number, so that the commit you build already contains them.
 - `/pilot:setup` installs the changelog, the script and the line in `PROJECT.md`. A project already set up gets them at its next `/pilot:start`.
+- SpaceXSI is now called by its current name in the README and in `reference/security.md`.
 
 ### Not tested yet
 - A full version of an app released with these steps, and the optional workflow in another repository.
