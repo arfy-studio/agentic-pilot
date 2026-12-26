@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [v0.18.1](CHANGELOG.md)
+[English](README.md) · **Français** · [v0.19.0](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -20,7 +20,7 @@ Nous ne sommes pas partis d'une page blanche. pilot met en pratique ce que parta
 
 | Qui | Ce qu'ils partagent | Ce que pilot en fait |
 |---|---|---|
-| **Anthropic**, le créateur de Claude Code | [Donner à l'agent un moyen de vérifier son travail](https://x.com/bcherny/status/2135821789733499201), [dire le résultat voulu, pas chaque étape](https://x.com/bcherny/status/2135821793848156191), [écrire ses modèles de menace](https://x.com/bcherny/status/2135821797371326959) | Une recette de vérification par projet, des consignes qui donnent le résultat et la preuve, un `SECURITY.md` |
+| **Anthropic**, le créateur de Claude Code | [Donner à l'agent un moyen de vérifier son travail](https://x.com/bcherny/status/2135821789733499201), [dire le résultat voulu, pas chaque étape](https://x.com/bcherny/status/2135821793848156191), [dire à quoi ressemble « réglé » et jusqu'où aller](https://code.claude.com/docs/en/best-practices), [écrire ses modèles de menace](https://x.com/bcherny/status/2135821797371326959) | Une recette de vérification par projet, des consignes qui donnent le résultat et la preuve, une demande résumée avant d'être construite, un `SECURITY.md` |
 | **OpenAI**, deux personnes sur la façon de mieux utiliser Codex | [Garder le fichier de consignes court](https://x.com/ericlim/status/2131515954270236760), [apprendre des anciennes pull requests](https://x.com/jxnlco/status/2131467510889447474) | `maintain` allège les consignes, le cadrage commence par les anciens correctifs des mêmes fichiers |
 | **SpaceXSI**, des personnes qui travaillent sur Grok | [Une preuve se relit mieux qu'une pull request](https://x.com/poteto/status/2109436202554372476), [comment Grok pour Android a été construit](https://grok.com/news/how-we-built-grok-android) | Une preuve dans chaque pull request, un module de référence, le contrôle le plus strict qui convient |
 | **Open source** | [gstack](https://github.com/garrytan/gstack), [impeccable](https://github.com/pbakaus/impeccable), [un essai d'Armin Ronacher](https://lucumr.pocoo.org/2026/9/7/astra-why/) | Les questions produit avant le code, la qualité du design, un budget de temps par ticket |
@@ -111,10 +111,11 @@ Il lit le projet, vous pose quelques questions (à quoi sert le produit, ses pla
 
 Mettez le numéro de la version que vous **allez faire** : `0.1.0` pour un nouveau produit, `1.6.1` si la `1.6.0` est déjà dans les stores.
 
-Le pilote vous demande ce que la version doit contenir. Répondez avec vos mots (« corriger le crash à la connexion, ajouter le mode sombre ») : il écrit les issues GitHub et les regroupe dans un jalon nommé `v1.6.1`. Si vous avez déjà préparé ce jalon, il le prend tel quel. Ensuite il lance le travail et vous donne l'adresse du tableau de bord en direct.
+Le pilote vous demande ce que la version doit contenir. Répondez avec vos mots (« corriger le crash à la connexion, ajouter le mode sombre ») : il écrit les issues GitHub et les regroupe dans un jalon nommé `v1.6.1`. Il vous dit d'abord, en une ligne par élément, ce qu'il a compris et jusqu'où il ira, et pose deux questions au plus. Si vous avez déjà préparé ce jalon, il le prend tel quel. Ensuite il lance le travail et vous donne l'adresse du tableau de bord en direct.
 
 Après, vous répondez seulement aux questions qu'il vous apporte. Pour reprendre une version plus tard, tapez la même commande.
 
+- **Pas besoin d'une demande parfaite.** Longue, dictée ou approximative, elle convient : l'agent résume le résultat voulu, jusqu'où aller et ce qui lui manque, puis commence, sauf si une réponse changerait le travail. Deux choses aident le plus : finir par « ce que je veux à la fin, c'est… », et dire « le minimum » ou « la version complète ». Vos mots exacts restent en tête de l'issue.
 - **Vous avez oublié de lancer le pilote ?** Une fois le projet installé, demander un changement à votre agent suffit : il ouvre le pilote de la version, ou le reprend, de lui-même. C'est une consigne que votre agent lit à chaque session, pas un verrou ; taper la commande marche toujours.
 - **La version est déjà à moitié faite ?** Tapez la même commande avec son numéro. Le pilote fait l'état des lieux des branches et des pull requests, les garde, fait relire ce qui a été fusionné sans relecture et continue à partir de là. Projet pas encore installé : `/pilot:setup` d'abord, sans attendre la fin de la version.
 
@@ -317,7 +318,7 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 
 ## Quoi de neuf
 
-**v0.18.1**, 26 décembre 2026 : corrige la façon de taguer les versions déjà sorties. Depuis la v0.18.0, chaque version reçoit un numéro, une entrée au journal des versions, un tag et une release GitHub, dans ce dépôt et dans vos projets (`/pilot:release`).
+**v0.19.0**, 26 décembre 2026 : quand vous demandez un changement, l'agent dit d'abord ce qu'il a compris (le résultat, jusqu'où aller, ce qui manque), pose deux questions au plus, et commence sans attendre quand tout est clair.
 
 Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 

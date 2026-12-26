@@ -77,6 +77,22 @@ Once a project is set up, the owner does not have to remember a command. The sec
 
 It is an instruction, not a lock: an agent can still miss it. Its sign is a pull request with no milestone and no workstream; the pilot or `catch-up` that finds one brings it into the version.
 
+## Reading a request
+
+Owners speak in goals, often long, dictated or half-formed. Filling the gaps is the agents' job, not a form for the owner to complete. The session that receives a request to build, change or fix something answers with its reading, before any ticket or code:
+
+- **Result**: what will be true for the user once it is done, and how we will see it.
+- **Extent**: the **minimum** (the smallest change that gives the result) or the **full version** (edge cases, empty and error states, the natural follow-on). Not said: take the minimum, and name in a few words what it leaves out.
+- **Missing**: what only the owner has (a capture, the device, an example they like, a decision taken elsewhere), or "nothing".
+
+1. **Look first**: the project, its docs, tickets and past decisions. Never ask for what is written there.
+2. **Ask two questions at most, in one message**, each with a recommended answer, and only when the answer would change what gets built. A technical choice is never one of them. For anything else, write the assumption and go on.
+3. **It is not an approval step.** Nothing to ask: send the reading and start in the same turn; the owner corrects it if it is wrong. With a question open, start on what does not depend on it. The approvals of "Who decides what" do not change.
+4. **Keep it in proportion.** A small, clear request gets one sentence. A list gets one line per item, and two questions at most for the whole list.
+5. **The owner's words stay.** The issue opens with their exact words, quoted, then the reading, marked as the agent's; where they differ, the words win. Personal details and secrets are left out, and marked as removed. The result becomes the acceptance criteria. A decision is still recorded word for word, never as a reading.
+
+A new product or a big idea goes further, with Mode 3 of `product-call`.
+
 ## Build discipline
 
 1. **Content freeze the day before the build.** After it, only fixes enter the candidate; anything new goes to the next version.

@@ -6,6 +6,22 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.19.0 · pilot says how it understood you (2026-12-26)
+
+A request is rarely complete, above all when it is long or dictated. Until now, an agent filed it as it was and guessed the rest. Now it says what it understood before it builds, and asks only what would change the work.
+
+### Added
+- When you ask for a change, the agent answers in three short lines: the result you want, how far to go (the minimum or the full version), and what it is missing that only you have. One sentence when the request is small and clear.
+- Two questions at most, each with a recommended answer. If nothing needs asking, it starts right away: it is not one more approval.
+
+### Changed
+- Each issue written from your request opens with your exact words, quoted, without personal details or secrets. They win over the agent's reading.
+- When you don't say how far to go, the agent takes the minimum and names what it leaves out. The issue review, the briefs and the plans keep to that extent.
+- A project already set up gets the new rule at its next `/pilot:start`, in a small pull request that you approve.
+
+### Not tested yet
+- The new rule with a real model, on a real request.
+
 ## v0.18.1 · Tags of past versions, corrected (2026-12-26)
 
 ### Fixed
