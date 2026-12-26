@@ -6,6 +6,28 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.21.0 · Less taken on trust (2026-12-26)
+
+Agents sometimes say that they read what they never opened, tidy up files that are not theirs, or write code that satisfies the test and nothing else. This version checks the first one with a script and gives rules for the other two. It also covers a gap: how to test a product that contains an AI. It started from Stanford's CS 329Z course and the studies it led to.
+
+### Added
+- Each review ends with what the reviewer was really shown, measured from its own session log: every changed line, or the files that are missing. Works with Codex, Claude Code and OpenCode.
+- When files are missing, the script sends the reviewer back once to read them, before anything is posted. This costs a second pass, only in that case.
+- `reference/ai-features.md`: for a feature that calls an AI model, how to write its cases, run them several times, judge the answers, and limit what the model can reach when a text tries to give it orders. Planning, checking, review and acceptance now ask for it.
+
+### Changed
+- An agent deletes only what it created or what its ticket names. Anything else is left in place and reported. Each brief says what may be deleted.
+- Code that recognises the test instead of doing the job, and a deletion that nothing explains, now block a pull request.
+- The trial of a new model replays each ticket three times instead of once.
+- The review script needs `review-coverage.mjs` next to it. A project already set up receives both at its next `/pilot:start`, in a small pull request that you approve.
+
+### Fixed
+- Codex cuts the long output of a command before its model reads it, so part of a large diff could go unread without a word. The reviewer is now told to read in pieces, and the measure shows what was cut.
+
+### Not tested yet
+- A full review with a real model. The three reviewers were run for real, in their December 2026 versions, but against a simulated model: that is how the format of their logs, and the cut in Codex, were checked.
+- The new rules on a real ticket, and the AI features page on a real product.
+
 ## v0.20.0 · A website that gets found (2026-12-26)
 
 pilot shipped websites but said nothing about how people find them. It now has a command for it, built on official documentation and on your own search data rather than on tricks.

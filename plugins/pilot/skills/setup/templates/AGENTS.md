@@ -17,7 +17,7 @@ Start every review with `vX.Y.Z · workstream L · PR #n · SHA <reviewed sha>`.
 ## Review guidelines
 Classify every finding by severity, with evidence (file, line, reproducible scenario):
 - **P0**: security or privacy flaw (secret key, missing or wrong access control, another user's data), data loss, crash, wrong purchase or subscription, production at risk; an agent's permissions widened, or a security check removed or loosened, without a reason written in the PR for the owner to judge.
-- **P1**: behaviour contradicts decisions, spec or mockups; offline broken; non-idempotent sync or rewards; regression; important case untested; a test deleted, skipped or made less strict so that the change passes, without a reason in the PR; an exception that breaks the rule below.
+- **P1**: behaviour contradicts decisions, spec or mockups; offline broken; non-idempotent sync or rewards; regression; important case untested; a test deleted, skipped or made less strict so that the change passes, without a reason in the PR; code that recognises the test instead of doing the job (a tested value written in, a branch for the test environment, a check made always true); a file or data deleted that neither the ticket nor the PR explains; an exception that breaks the rule below.
 - **P2**: hard-coded text, colour or spacing; missing language; accessibility; layout tied to device model or orientation; missing test ID on an E2E journey; avoidable debt.
 - **P3**: readability, naming, simplification. Optional.
 
@@ -37,7 +37,9 @@ Say what you checked and what you could not. Never write that the change is "sec
 Before the verdict, answer one question: **what would someone relying on this change get wrong, or believe is tested when it is not?** Each answer backed by evidence is a finding.
 
 Also check:
-- files changed that the ticket does not explain;
+- files changed or deleted that the ticket does not explain;
+- code that passes its tests only: try in your head an input that no test uses. If the result would be wrong, that is a P1;
+- a feature that calls an AI model: its cases ran on this SHA, several times each, with the figures in the PR; text from outside cannot make it act, and a test shows it. Missing: P1;
 - 1:1 with the mockups (every deviation listed in the PR and accepted by the owner);
 - every visible feature ships with an E2E test, every bug fix with a test that reproduces it; E2E checks behaviour (navigation, state kept, no crash), not visuals;
 - a change that asks the user something (permission, sign-in, plan, consent, rating) or adds a pop-up: look for every other place that asks the same thing, in other words too. Asked again after an answer, against `docs/pilot/JOURNEYS.md`: P1. No test that goes through both places in one run: P1;

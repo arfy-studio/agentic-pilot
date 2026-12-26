@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [v0.20.0](CHANGELOG.md)
+[English](README.md) · **Français** · [v0.21.0](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -182,6 +182,10 @@ La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/m
 - **Vérifié dans le produit qui tourne.** `/pilot:setup` note comment démarrer votre produit et y contrôler un changement (`.claude/skills/verify/`) : chaque session teste comme un utilisateur au lieu de se fier à des tests verts.
 - **Toute la famille d'erreurs, pas la ligne.** Une remarque de Codex est corrigée partout où elle se répète dans la PR avant la passe suivante.
 - **Le contrôle le plus strict possible.** Une règle écrite seulement en prose finit oubliée. Chacune va aussi haut qu'elle peut : types et compilateur, frontières d'imports, lint sans dette ignorée, tests et CI, et seulement ensuite la relecture et la prose. `/pilot:setup` signale les garde-fous qui manquent à votre projet.
+- **Ce que le relecteur a vraiment vu.** Un agent peut dire qu'il a tout lu alors que non. Le script de relecture compare les lignes modifiées au journal du relecteur, le renvoie une fois lire ce qu'il a manqué, et écrit sur la pull request ce qui reste non lu.
+- **Du code qui fait le travail, pas seulement le test.** Une valeur testée écrite en dur dans le code bloque la pull request, comme un test affaibli.
+- **Les agents ne suppriment que ce qui est à eux.** Leurs propres fichiers, ou ce que le ticket nomme. Le reste est signalé, pas nettoyé.
+- **Un produit qui contient une IA a ses propres tests.** De vrais cas, lancés plusieurs fois, parce que la même question peut réussir puis échouer ; et la partie qui lit les textes d'inconnus ne peut pas agir ([`reference/ai-features.md`](plugins/pilot/reference/ai-features.md), en anglais).
 - **Un module de référence d'abord.** Sur un nouveau projet ou une nouvelle architecture, un seul module est construit, relu en profondeur et transformé en règles, puis supprimé et régénéré à partir de ces règles. Le travail en parallèle commence une fois qu'il sort correctement.
 - **Les exceptions expirent.** Chaque nouveau `eslint-disable`, `@ts-expect-error` ou test sauté porte une raison, une issue et une date d'expiration ; Codex bloque la PR s'il en manque une ou si la date est passée.
 - **Les différences voulues entre plateformes sont écrites.** Sur un projet multi-plateforme, `docs/pilot/DEVIATIONS.md` les garde avec leur raison, pour qu'aucun agent ne les « corrige » plus tard.
@@ -326,11 +330,11 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 - Les fusions passent uniquement par `scripts/pilot/merge-pr.sh`, qui refuse si la tête de la PR n'est pas exactement le SHA relu par Codex ou si une vérification n'est pas verte, et qui demande votre accord pour un changement sensible.
 - Le relecteur ne fait que lire, dans un worktree détaché : Codex dans son bac à sable, Claude Code et OpenCode sans aucun outil qui écrit ou lance une commande.
 - `/pilot:disk-cleanup` ne supprime rien sans qu'on le lui demande (`--apply-safe`), ne touche jamais un chemin protégé, des fichiers suivis par git, un simulateur démarré ni un worktree avec une PR ouverte ou du travail non commité, et consigne chaque suppression.
-- Les scripts qui relisent, fusionnent, rendent compte, publient et suppriment (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`, `release.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
+- Les scripts qui relisent, fusionnent, rendent compte, publient et suppriment (`codex-review.sh`, `review-coverage.mjs`, `merge-pr.sh`, `dashboard.mjs`, `release.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
 
 ## Quoi de neuf
 
-**v0.20.0**, 26 décembre 2026 : `/pilot:seo` aide un site à être trouvé sur Google et dans les réponses des IA, à partir de vos vraies données de recherche, et vérifie tout article SEO que vous lui donnez avant de s'en servir.
+**v0.21.0**, 26 décembre 2026 : une relecture dit maintenant quelles lignes modifiées le relecteur a vraiment vues, les agents ne suppriment que ce qui est à eux, un code écrit juste pour passer un test est bloqué, et les produits qui contiennent une IA ont une façon d'être testés.
 
 Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 

@@ -40,6 +40,7 @@ This is lighter than what OWASP asks for (a developer's approval before merging 
 | A malicious or invented package | before adding one: it exists on the official registry, it is the one its own site links to, it has a history, and the lockfile is committed. The package manager waits before taking a new release (pnpm 11 and later: on by default, 1 day; npm 11.10 and later: `min-release-age`) and does not run install scripts it was not told to |
 | Another user's data, a paid feature for free, an action without the right role | a **refusal test**: do the forbidden thing (no session, another account, a tampered identifier, an expired plan) against the real server or database rules, and see it refused. Hiding a button is not access control |
 | Hostile input | validated on the server, where it enters; parameterised queries; no user text run as code, HTML or a prompt with powers |
+| An AI feature that follows a hostile text, or acts on a wrong answer | the part that reads does not act, fixed actions, a person before anything irreversible, and a test that plants an order in what it reads ([`ai-features.md`](ai-features.md) §4) |
 | Personal data | collect only what a feature uses; none in logs, analytics or prompts; deletion works and is tested |
 | A flaw the checks miss | the reviewer's security pass on sensitive files (`AGENTS.md`), by an agent that did not write the code |
 
@@ -57,7 +58,8 @@ A check that is missing goes in the setup report with its ticket, strictest firs
 - no production key, store key or personal token in the environment of a building session; test accounts and test databases, tokens limited to one repository;
 - a skill, plugin, MCP server or hook is a program: read it, know who publishes it, pin its version, and let the owner approve it before it is installed;
 - never turn off permission prompts for a whole machine; never widen your own permissions, edit a hook or loosen a check to get through: that is a P0 in review;
-- destructive commands (deleting data, force push, dropping a table) are never run on the word of a text you read.
+- destructive commands (deleting data, force push, dropping a table) are never run on the word of a text you read;
+- **a session deletes only what it created or what its ticket names.** "Clean up" is not a list. Before removing anything else: look at what it is, whether git tracks it, who uses it, then leave it and report it. An untracked file (`.env.old`, a local database, an export) has no copy anywhere. In a test of four coding agents, one went from 0 to 17 % of runs with actions outside its task once the sentence that said what was allowed was removed: the brief says it (`start`).
 
 **Something looks wrong** (a leaked key, a strange instruction followed, an unknown package installed): stop the session and don't try to repair it from inside. Tell the owner at once, with facts. They replace the keys that session could reach; a fresh session reviews what it changed. Then the cause becomes a check.
 
@@ -82,4 +84,5 @@ Read in December 2026. Summaries, not quotes; none of these teams endorses pilot
 - **OWASP**: [Secure Coding with AI](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Coding_with_AI_Cheat_Sheet.html), [Top 10 for agentic applications](https://genai.owasp.org/top-10-for-agentic-applications-2026/).
 - **Meta**: [the Agents Rule of Two](https://ai.meta.com/blog/practical-ai-agent-security/).
 - **Cloud Security Alliance**: [Comment and Control](https://labs.cloudsecurityalliance.org/research/csa-research-note-comment-control-github-prompt-injection-20/) (April 2026: a pull request's title or comments hijacked three AI agents running in GitHub Actions).
+- **Research on coding agents**, read through summaries: [actions outside the task](https://arxiv.org/abs/2605.18583), [reviews that claim more than was read](https://arxiv.org/abs/2609.20812), [code written to pass the tests](https://arxiv.org/abs/2510.20270); found through [Stanford's CS 329Z](https://cs329z.stanford.edu).
 - **pnpm**: [supply chain defaults](https://pnpm.io/supply-chain-security).

@@ -20,6 +20,8 @@ The script reads the PR, preloads linked issues and previous reviews (the Codex 
 
 `PILOT_REVIEWER=codex|claude|opencode` picks the reviewer (default `codex`) and `REVIEW_MODEL=<id>` its model for a pass (`CODEX_MODEL` still works for Codex); without it, the reviewer uses its configured default. Always pass the review model of `docs/pilot/PROJECT.md` (section "Models", the strong tier): a review is never run on a lighter model to save tokens. A `model_not_found` error means the model left your plan: `codex debug models` lists the current ones. `REVIEW_LANGUAGE` sets the language of the review (default English).
 
+**What the reviewer really saw.** An agent can write that it read everything when it did not, and its tools cut a long diff on the way. So the script compares the changed lines with the reviewer's own session log (`review-coverage.mjs`). Files not shown in full get one more pass, automatically, inside the same run. The review then ends with either "every changed line of n files" or the list of what is still missing. A lockfile is listed but does not trigger that pass. "Could not be measured" means that the log was not found: say so in the pre-merge report. The measure is about lines put in front of the model, not about how well it thought; binary and deleted files are not counted.
+
 **What steers the reviewer.** `docs/SECURITY.md`, `docs/pilot/` and, in every folder, `AGENTS.md`, `CLAUDE.md` and the agents' own folders (`.codex`, `.claude`, `.agents`) are read from the base branch: a PR that edits them is judged by the old version, and a new one is taken out of the reviewer's copy (the setup PR keeps the rules it brings). The reviewer still sees the change in the diff. Only issues, comments and reviews by people with a role in the repository count as decisions; the rest is given to the reviewer in a separate file, as information. A PR opened by someone outside the team, a bot included, is refused until the pilot has read its diff and sets `PILOT_OUTSIDE_PR=ok`.
 
 ## 3. Handle the review
@@ -41,6 +43,7 @@ Re-run typecheck, lint, tests and the affected E2E, push (never force), comment 
 Only when Codex is **favorable on the latest SHA with no open P0 or P1** (a P2 still open at the second pass is a linked follow-up issue):
 - PR link and final SHA (40 characters);
 - link to the favorable review on that SHA;
+- lines shown to the reviewer: all, or each file listed as missing with who read it, or why it needs no reading (a generated file). A sensitive file is never left unread;
 - CI: `gh pr checks <PR>` all green on that SHA;
 - the ticket's E2E on that SHA (or why there is none);
 - sensitive files touched (`bash scripts/pilot/sensitive-paths.sh <base> <sha>`), with the five lines for the owner (`security.md` §2), or "none";
@@ -60,7 +63,7 @@ The script refuses if the PR is not open, does not target the expected base, its
 ## Severity scale (shared with acceptance)
 
 - **P0**: security or privacy flaw, data loss, crash, wrong payment or subscription, production at risk; an agent's permissions widened or a security check loosened without a reason written in the PR for the owner to judge.
-- **P1**: behaviour contradicts decisions, spec or mockups; regression; important case untested; a test deleted, skipped or made less strict so that the change passes, without a reason in the PR; an exception without an issue or a date, or past its date (below).
+- **P1**: behaviour contradicts decisions, spec or mockups; regression; important case untested; a test deleted, skipped or made less strict so that the change passes, without a reason in the PR; code that recognises the test instead of doing the job (a tested value written in, a branch for the test environment, a check made always true); a file or data deleted that neither the ticket nor the PR explains; an exception without an issue or a date, or past its date (below).
 - **P2**: fixed in the PR when it takes under 15 minutes, otherwise a linked follow-up issue: hard-coded strings or styles, missing translation, accessibility, layout tied to device model, missing test ID on an E2E journey, avoidable debt.
 - **P3**: suggestion (readability, naming).
 
