@@ -324,6 +324,15 @@ for (const [what, call, expected] of [
   });
 }
 
+for (const mark of ["\t", "→", ": ", "|"]) {
+  test(`numbered lines are read with ${JSON.stringify(mark)} after the number`, (t) => {
+    const files = { pr: { "r.js": "one();\ntwo();\none();\n" } };
+    const show = (...at) => run(t, { REVIEW_BY: "NONE", PILOT_REVIEWER: "claude", SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], ["r.js", at.map((n) => `     ${n}${mark}${["one();", "two();", "one();"][n - 1]}`).join("\n")]]) }, undefined, files).posted;
+    assert.match(show(1, 2, 3), /every changed line of 2 file/);
+    assert.match(show(3), /- `r\.js`: 1 of 3/);
+  });
+}
+
 test("a repeated line found by a search with its path and number counts at each place", (t) => {
   const files = { pr: { "r.js": "one();\nreturn null;\ntwo();\nreturn null;\n" } };
   const show = (text) => run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], ["rg -n . .", text]]) }, undefined, files).posted;
