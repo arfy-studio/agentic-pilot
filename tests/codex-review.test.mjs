@@ -26,7 +26,7 @@ else if (a === "api") {
   const by = (body, author_association, more) => ({ body, author_association, user: { login: "someone" }, ...more });
   const answers = {
     "pulls/7": by("", env.AUTHOR || "OWNER"),
-    "pulls/7/reviews": [by("header · SHA " + env.PREVIOUS, env.REVIEW_BY || "OWNER", { commit_id: "1".repeat(40), state: "COMMENTED" })],
+    "pulls/7/reviews": [by("header · PR #7 · SHA " + env.PREVIOUS, env.REVIEW_BY || "OWNER", { commit_id: "1".repeat(40), state: "COMMENTED" })],
     "pulls/7/comments": [],
     "issues/7/comments": [by("team comment", "COLLABORATOR"), by("stranger comment", "NONE")],
     "issues/5": by("issue body", env.ISSUE_BY || "OWNER", { number: 5, title: "An issue" }),
@@ -50,8 +50,27 @@ fs.writeFileSync(process.env.CALLED, JSON.stringify({ name, args, prompt, cwd: p
   tree: Object.fromEntries(["AGENTS.md", "AGENTS.override.md", ".codex/config.toml", "docs/SECURITY.md", ...(process.env.LOOK || "").split(",").filter(Boolean)].map((f) => [f, fs.existsSync(f0(f)) ? fs.readFileSync(f0(f), "utf8") : null])),
   files: fs.readdirSync(work), diff: fs.readFileSync(path.join(work, "diff.patch"), "utf8") }));
 if (process.env.FAIL) { console.error("model_not_found"); process.exit(1); }
-const answer = process.env.EMPTY ? "" : "No finding. Verdict: favorable";
-if (name === "codex") fs.writeFileSync(args[args.indexOf("-o") + 1], answer); else process.stdout.write(answer);
+// SHOW: what its tools return, one text per pass (default: the whole diff). The answer is
+// in the format each tool prints, and Codex saves what the model saw in its session file.
+const passes = process.env.CALLED + ".passes";
+fs.appendFileSync(passes, "x");
+const pass = fs.readFileSync(passes, "utf8").length;
+if (pass > 1 && process.env.FAIL_AGAIN) process.exit(1);
+const diff = fs.readFileSync(path.join(work, "diff.patch"), "utf8");
+const shown = process.env.SHOW ? JSON.parse(process.env.SHOW)[pass - 1] : diff;
+const answer = process.env.EMPTY ? "" : "Pass " + pass + ". Verdict: favorable";
+const print = (...all) => process.stdout.write(all.map((e) => JSON.stringify(e)).join("\\n") + "\\n");
+if (name === "codex") {
+  fs.writeFileSync(args[args.indexOf("-o") + 1], answer);
+  const id = "thread-" + pass;
+  print({ type: "thread.started", thread_id: id }, { type: "item.completed", item: { type: "command_execution", aggregated_output: diff } });
+  if (!process.env.NO_SESSION) {
+    const dir = path.join(process.env.CODEX_HOME, "sessions/2026/12/26");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, "rollout-" + id + ".jsonl"), JSON.stringify({ type: "response_item", payload: { type: "custom_tool_call_output", output: [{ type: "input_text", text: shown }] } }) + "\\n");
+  }
+} else if (name === "claude") print({ type: "user", message: { content: [{ type: "tool_result", content: shown }] } }, { type: "result", result: answer });
+else print({ type: "text", part: { text: "let me look" } }, { type: "tool_use", part: { state: { output: shown } } }, { type: "text", part: { text: answer } });
 `;
 
 function run(t, env = {}, installed = ["codex", "claude", "opencode"], files = {}) {
@@ -81,12 +100,13 @@ function run(t, env = {}, installed = ["codex", "claude", "opencode"], files = {
   const clean = { ...base };
   for (const k of ["PILOT_REVIEWER", "REVIEW_MODEL", "CODEX_MODEL"]) delete clean[k];
   const r = spawnSync("bash", [script, "7", "v1.0.0 · workstream A"], {
-    cwd: repo, encoding: "utf8", env: { ...clean, HEAD: head, PREVIOUS: previous, POSTED: posted, CALLED: called, ...env },
+    cwd: repo, encoding: "utf8", env: { ...clean, HEAD: head, PREVIOUS: previous, POSTED: posted, CALLED: called, CODEX_HOME: join(dir, "codex"), ...env },
   });
   return {
     ...r, head, previous,
     call: existsSync(called) ? JSON.parse(readFileSync(called, "utf8")) : null,
     posted: existsSync(posted) ? readFileSync(posted, "utf8") : null,
+    passes: existsSync(called + ".passes") ? readFileSync(called + ".passes", "utf8").length : 0,
     worktrees: git("worktree", "list").split("\n").length,
   };
 }
@@ -208,4 +228,64 @@ test("a link planted by the PR deletes nothing outside the review folder", (t) =
   writeFileSync(join(outside, "SECURITY.md"), "mine");
   run(t, {}, undefined, { base: { "docs/SECURITY.md": "x" }, link: outside });
   assert.equal(readFileSync(join(outside, "SECURITY.md"), "utf8"), "mine");
+});
+
+// What the reviewer was shown, measured from its log.
+for (const PILOT_REVIEWER of ["codex", "claude", "opencode"]) {
+  test(`${PILOT_REVIEWER}: a review that saw every changed line says so, in one pass`, (t) => {
+    const r = run(t, { PILOT_REVIEWER, REVIEW_BY: "NONE" });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.passes, 1);
+    assert.match(r.posted, /^Pass 1\. Verdict/);
+    assert.doesNotMatch(r.posted, /let me look/);
+    assert.match(r.posted, /from its session log: every changed line of 1 file/);
+  });
+
+  test(`${PILOT_REVIEWER}: files it was not shown get one more pass, whatever it claims`, (t) => {
+    const files = { pr: { "src/late.js": "const late = 1;\nconst later = 2;\n" } };
+    const r = run(t, { PILOT_REVIEWER, REVIEW_BY: "NONE", SHOW: JSON.stringify(["-base\n+second", "1\tconst late = 1;\n2\tconst later = 2;"]) }, undefined, files);
+    assert.equal(r.passes, 2);
+    assert.match(r.call.prompt, /This is a follow-up/);
+    assert.match(r.posted, /^Pass 2\./);
+    assert.match(r.posted, /every changed line of 2 file/);
+  });
+}
+
+test("what is still missing after the second pass is written on the PR", (t) => {
+  const files = { pr: { "src/late.js": "const late = 1;\nconst later = 2;\n", "src/`odd.js": "const odd = 1;\n" } };
+  const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify(["-base\n+second", "src/late.js:1:const late = 1;"]) }, undefined, files);
+  assert.equal(r.passes, 2);
+  assert.match(r.posted, /Not shown in full to the reviewer[\s\S]*- `src\/late\.js`: 1 of 2 changed lines shown/);
+  assert.match(r.posted, /- `src\/odd\.js`: 0 of 1/);
+});
+
+test("a follow-up that fails keeps the first review, with what is missing", (t) => {
+  const r = run(t, { REVIEW_BY: "NONE", FAIL_AGAIN: "1", SHOW: JSON.stringify(["nothing"]) });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.posted, /^Pass 1\.[\s\S]*- `a\.txt`: 0 of 2/);
+});
+
+test("a lockfile is listed but does not cost another pass", (t) => {
+  const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify(["-base\n+second"]) }, undefined, { pr: { "web/package-lock.json": '"name": "thing"\n' } });
+  assert.equal(r.passes, 1);
+  assert.match(r.posted, /- `web\/package-lock\.json`: 0 of 1/);
+});
+
+test("without Codex's session file, coverage is unknown: its events show more than the model saw", (t) => {
+  const r = run(t, { NO_SESSION: "1" });
+  assert.equal(r.passes, 1);
+  assert.match(r.posted, /could not be measured/);
+});
+
+test("a second pass is measured on what changed since the reviewed commit", (t) => {
+  const r = run(t, { SHOW: JSON.stringify(["-first\n+second"]) });
+  assert.equal(r.passes, 1);
+  assert.match(r.posted, /every changed line of 1 file/);
+});
+
+test("a JSON answer that was cut, a line that starts with ++", (t) => {
+  const files = { base: { "old.js": "const old = 1;\n" }, pr: { "n.txt": "++ b/other.js\nplain text\n" } };
+  const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify(['{"output":"-base\\n+second\\n+++ b/other.js\\n+plain text\\n+cu']) }, undefined, files);
+  assert.equal(r.passes, 1, r.posted);
+  assert.match(r.posted, /every changed line of 2 file/);
 });

@@ -12,7 +12,7 @@ Follow `../../reference/codex-review.md` exactly. In short:
 
 1. **Comment first** (`gh pr comment`): first pass = delivery and evidence; re-review = finding by finding (number, cause, fix with file, verification) and the new SHA.
 2. **Run** `PILOT_REVIEWER=<reviewer> REVIEW_MODEL=<review model> bash scripts/pilot/codex-review.sh <PR> "vX.Y.Z · workstream L"` (both from `PROJECT.md`) in the background; wait for the notification.
-3. **Read** the review; note the reviewed SHA. Verify any "disappeared" claim on that SHA before acting.
+3. **Read** the review; note the reviewed SHA, and the files it lists as not shown in full (`../../reference/codex-review.md` §2): they go in the pre-merge report. Verify any "disappeared" claim on that SHA before acting.
 4. **Fix by severity** (P0 first): reproduce, fix with a test that covers it, then search the whole diff for the same kind of mistake and fix every occurrence before the next pass; or disagree with evidence and tell the pilot. Log each P0–P2 you fix in the version's `FEEDBACK.md` in the main checkout (absolute path from the pilot, next to `PILOT.md`), with your profile: it becomes a rule for your role at the end of the version.
 5. Re-run typecheck, lint, tests and affected E2E; push (never force); back to step 1.
 6. Two passes at most (`../../reference/cadence.md`): after the second, stop and summarise to the pilot (merge, split the PR or write the state table). A P2 you leave becomes a follow-up issue linked to the PR. Never merge the base into the branch unless GitHub reports a conflict.

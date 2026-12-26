@@ -1,6 +1,6 @@
 {
   "name": "pilot",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "description": "Ship a version of a mobile app or website with AI agents: a pilot session plans and merges, workstream sessions build in parallel as role profiles that learn from every refusal, a second agent (Codex by default) reviews every PR, each task runs on the cheapest model that does it well, the owner makes the product calls and approves sensitive changes.",
   "author": { "name": "agentic-pilot" },
   "license": "MIT",

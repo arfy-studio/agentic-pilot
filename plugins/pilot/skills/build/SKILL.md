@@ -17,6 +17,8 @@ argument-hint: "#issue"
 - **Several platforms**: read `docs/pilot/DEVIATIONS.md` (if it exists) before changing a shared behaviour, and leave the recorded differences alone. Never carry an internal optimisation from one platform to another without measuring it on the target. A new deviation, once decided, is recorded there in the same PR (missing file: create it from `../setup/templates/DEVIATIONS.md`).
 - **No silent bypass**: a lint, type, boundary or test exception carries `pilot-exception(#issue, until YYYY-MM-DD): <reason>` (`../../reference/codex-review.md`, "Expiring exceptions"). Fix the cause first; the exception is for what cannot be fixed in this ticket.
 - **Replace, don't add beside**: a new helper, component or API that replaces an old one moves every caller and deletes the old one in the same PR. Too big for one PR: the last PR of the stack deletes it, with its issue open from the start. The next agent copies whatever it finds, the old way and "temporary" workaround comments included.
+- **Delete only what the ticket names or what you replaced**; list the deleted files in the PR.
+- **Solve the problem, not the test**: no tested value written in the code, no branch for the test environment. A test you cannot satisfy honestly goes to the pilot.
 - Small conventional commits; the project compiles at every commit.
 - Every 30–45 minutes, or before the context gets long, update the workstream file's log and read the ticket's acceptance criteria again: is the work still going there?
 - Missing or contradictory information: question in the file, tell the pilot, keep going on another part.

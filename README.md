@@ -1,6 +1,6 @@
 # agentic-pilot
 
-**English** · [Français](README.fr.md) · [v0.20.0](CHANGELOG.md)
+**English** · [Français](README.fr.md) · [v0.21.0](CHANGELOG.md)
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
@@ -182,6 +182,10 @@ Read the full method in [`reference/method.md`](plugins/pilot/reference/method.m
 - **Checked in the running product.** `/pilot:setup` writes down how to start your product and check a change in it (`.claude/skills/verify/`), so every session tests like a user instead of trusting green tests.
 - **The whole class, not the line.** A Codex finding is fixed everywhere it occurs in the PR before the next pass.
 - **The strictest check that fits.** A rule written only in prose gets forgotten. Each one goes as high as it can: types and compiler, import boundaries, lint with no ignored debt, tests and CI, and only then the review and prose. `/pilot:setup` reports the guardrails your project is missing.
+- **What the reviewer really saw.** An agent can say that it read everything when it did not. The review script compares the changed lines with the reviewer's own log, sends it back once for what it missed, and writes on the pull request what is still unread.
+- **Code that does the job, not just the test.** A tested value written into the code blocks a pull request, like a weakened test.
+- **Agents delete only what is theirs.** Their own files, or what the ticket names. The rest is reported, not cleaned up.
+- **A product with an AI inside gets its own tests.** Real cases, run several times, because the same question can pass once and fail the next time; and the part that reads strangers' text cannot act ([`reference/ai-features.md`](plugins/pilot/reference/ai-features.md)).
 - **A golden module first.** On a new project or a new architecture, one module is built alone, reviewed in depth and turned into rules, then deleted and regenerated from those rules. Parallel work starts once it comes out right.
 - **Exceptions expire.** Every new `eslint-disable`, `@ts-expect-error` or skipped test carries a reason, an issue and an expiry date; Codex blocks the PR when one is missing or past.
 - **Intended platform differences are written down.** On a multi-platform project, `docs/pilot/DEVIATIONS.md` keeps them with their reason, so no agent "fixes" them later.
@@ -326,11 +330,11 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 - Merges go only through `scripts/pilot/merge-pr.sh`, which refuses unless the PR head is exactly the SHA Codex reviewed and every check is green, and asks for your OK on a sensitive change.
 - The reviewer only reads, in a detached worktree: Codex in its sandbox, Claude Code and OpenCode without any tool that writes or runs a command.
 - `/pilot:disk-cleanup` deletes nothing unless asked (`--apply-safe`), never touches a protected path, tracked files, a booted simulator or a worktree with an open PR or uncommitted work, and logs every removal.
-- The scripts that review, merge, report, publish and delete (`codex-review.sh`, `merge-pr.sh`, `dashboard.mjs`, `release.mjs`, `disk-cleanup.mjs`) have tests that run on every PR of this repository (`node --test 'tests/*.test.mjs'`).
+- The scripts that review, merge, report, publish and delete (`codex-review.sh`, `review-coverage.mjs`, `merge-pr.sh`, `dashboard.mjs`, `release.mjs`, `disk-cleanup.mjs`) have tests that run on every PR of this repository (`node --test 'tests/*.test.mjs'`).
 
 ## What's new
 
-**v0.20.0**, 2026-12-26: `/pilot:seo` helps a website get found on Google and in AI answers, from your real search data, and checks any SEO article you give it before using it.
+**v0.21.0**, 2026-12-26: a review now says which changed lines the reviewer was really shown, agents delete only what is theirs, code written just to pass a test is blocked, and products that contain an AI get a way to be tested.
 
 What each version contains: [CHANGELOG.md](CHANGELOG.md), or the [releases](https://github.com/arfy-studio/agentic-pilot/releases). To update, use your agent's line in [Get started](#1-once-on-your-computer); a project already set up receives the new files at its next `/pilot:start`.
 
