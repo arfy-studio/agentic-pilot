@@ -16,7 +16,7 @@ Read `../../reference/method.md` and `docs/pilot/PROJECT.md`.
    gh issue view <n> --json title,body,comments,labels
    ```
    More than ~25 issues: split the reading across subagents, one batch each, and ask them for the table below.
-2. **Per issue**: size (S/M/L/XL), visible or not, mockup (linked / to do / none needed), dependencies, open questions, platforms, acceptance criteria clear or not, and for each one how it will be proven (command, test or capture). A criterion nothing can prove is vague: rewrite it, or ask if it is a product question.
+2. **Per issue**: size (S/M/L/XL), visible or not, mockup (linked / to do / none needed), dependencies, open questions, platforms, extent (minimum or full version; not said: the minimum), acceptance criteria clear or not, and for each one how it will be proven (command, test or capture). A criterion nothing can prove is vague: rewrite it, or ask if it is a product question.
 3. **Gaps and contradictions**: issue referring to another milestone, question "to decide before implementation" without an answer, vague criterion, two issues touching the same files, issue contradicting a decision or `RULES.md`, missing labels or milestone, XL issue to split, a performance or quality goal without a figure ("make it faster": propose the measure, the target and where it is measured).
 4. **Fix what is yours to fix**, without asking: labels, milestone, splitting an XL issue into stacked issues, linking duplicates, writing missing acceptance criteria from the comments. Log each change.
 5. **Product questions** (behaviour, copy, scope, priority) go to the owner through `/pilot:decisions`, each with context and a recommendation. Technical questions: decide them and note the decision in the issue.

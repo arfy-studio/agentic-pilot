@@ -1,6 +1,6 @@
 # agentic-pilot
 
-**English** · [Français](README.fr.md) · [v0.18.1](CHANGELOG.md)
+**English** · [Français](README.fr.md) · [v0.19.0](CHANGELOG.md)
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
@@ -20,7 +20,7 @@ We didn't start from a blank page. pilot puts to work what engineers who build t
 
 | Who | What they share | What pilot does with it |
 |---|---|---|
-| **Anthropic**, the creator of Claude Code | [Give the agent a way to check its own work](https://x.com/bcherny/status/2135821789733499201), [state the outcome, not every step](https://x.com/bcherny/status/2135821793848156191), [write down your threat models](https://x.com/bcherny/status/2135821797371326959) | A verify recipe per project, briefs that state the outcome and the proof, a `SECURITY.md` |
+| **Anthropic**, the creator of Claude Code | [Give the agent a way to check its own work](https://x.com/bcherny/status/2135821789733499201), [state the outcome, not every step](https://x.com/bcherny/status/2135821793848156191), [say what "fixed" looks like and how much you want](https://code.claude.com/docs/en/best-practices), [write down your threat models](https://x.com/bcherny/status/2135821797371326959) | A verify recipe per project, briefs that state the outcome and the proof, a request summed up before it is built, a `SECURITY.md` |
 | **OpenAI**, two people on getting more out of Codex | [Keep the instruction file short](https://x.com/ericlim/status/2131515954270236760), [learn from past pull requests](https://x.com/jxnlco/status/2131467510889447474) | `maintain` prunes the instructions, scoping starts with past fixes on the same files |
 | **SpaceXSI**, people working on Grok | [A proof is easier to review than a pull request](https://x.com/poteto/status/2109436202554372476), [how Grok for Android was built](https://grok.com/news/how-we-built-grok-android) | Evidence in every pull request, one reference module, the strictest check that fits |
 | **Open source** | [gstack](https://github.com/garrytan/gstack), [impeccable](https://github.com/pbakaus/impeccable), [an essay by Armin Ronacher](https://lucumr.pocoo.org/2026/9/7/astra-why/) | Product questions before any code, design quality, a time budget on every ticket |
@@ -111,10 +111,11 @@ It reads the project, asks you a few questions (what the product is for, its pla
 
 Use the number of the version you are **about to make**: `0.1.0` for a new product, `1.6.1` if `1.6.0` is already in the stores.
 
-The pilot asks what the version should contain. Answer in your own words ("fix the login crash, add dark mode"): it writes the GitHub issues and groups them in a milestone named `v1.6.1`. If you already prepared that milestone, it uses it as is. Then it launches the work and gives you the address of the live dashboard.
+The pilot asks what the version should contain. Answer in your own words ("fix the login crash, add dark mode"): it writes the GitHub issues and groups them in a milestone named `v1.6.1`. It first tells you, in a line per item, what it understood and how far it will go, and asks two questions at most. If you already prepared that milestone, it uses it as is. Then it launches the work and gives you the address of the live dashboard.
 
 After that, you only answer the questions it brings you. To pick a version up again later, type the same command.
 
+- **No need for a perfect request.** Long, dictated or rough is fine: the agent sums up the result you want, how far to go and what it is missing, then starts unless an answer would change the work. Two things help most: end with "what I want in the end is…", and say "the minimum" or "the full version". Your exact words stay at the top of the issue.
 - **You forgot to start the pilot?** Once a project is set up, asking your agent for a change is enough: it opens the pilot of the version, or resumes it, by itself. It is an instruction your agent reads at each session, not a lock; typing the command always works.
 - **The version is already half built?** Type the same command with its number. The pilot takes stock of the branches and pull requests, keeps them, reviews what was merged without a review, and carries on from there. Project not set up yet: `/pilot:setup` first, without waiting for the end of the version.
 
@@ -317,7 +318,7 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 
 ## What's new
 
-**v0.18.1**, 2026-12-26: corrects how to tag versions already shipped. Since v0.18.0, every version gets a number, a changelog entry, a tag and a GitHub Release, in this repository and in your projects (`/pilot:release`).
+**v0.19.0**, 2026-12-26: when you ask for a change, the agent first says what it understood (the result, how far to go, what is missing), asks two questions at most, and starts without waiting when nothing is unclear.
 
 What each version contains: [CHANGELOG.md](CHANGELOG.md), or the [releases](https://github.com/arfy-studio/agentic-pilot/releases). To update, use your agent's line in [Get started](#1-once-on-your-computer); a project already set up receives the new files at its next `/pilot:start`.
 
