@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [v0.18.0](CHANGELOG.md)
+[English](README.md) · **Français** · [v0.18.1](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -317,7 +317,7 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 
 ## Quoi de neuf
 
-**v0.18.0**, 26 décembre 2026 : chaque version reçoit maintenant un numéro, une entrée au journal des versions, un tag et une release GitHub, dans ce dépôt et dans vos projets (`/pilot:release`).
+**v0.18.1**, 26 décembre 2026 : corrige la façon de taguer les versions déjà sorties. Depuis la v0.18.0, chaque version reçoit un numéro, une entrée au journal des versions, un tag et une release GitHub, dans ce dépôt et dans vos projets (`/pilot:release`).
 
 Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 
