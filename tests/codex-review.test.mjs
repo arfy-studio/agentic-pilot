@@ -57,7 +57,7 @@ fs.appendFileSync(passes, "x");
 const pass = fs.readFileSync(passes, "utf8").length;
 if (pass > 1 && process.env.FAIL_AGAIN) process.exit(1);
 const diff = fs.readFileSync(path.join(work, "diff.patch"), "utf8");
-let shown = process.env.SHOW ? JSON.parse(process.env.SHOW)[pass - 1] : diff, input = "look";
+let shown = process.env.SHOW ? JSON.parse(process.env.SHOW)[pass - 1] : diff, input = "cat ../diff.patch";
 if (Array.isArray(shown)) [input, shown] = shown; // [what the call asked for, what came back]
 const answer = process.env.EMPTY ? "" : "Pass " + pass + ". Verdict: favorable";
 const print = (...all) => process.stdout.write(all.map((e) => JSON.stringify(e)).join("\\n") + "\\n");
@@ -244,7 +244,7 @@ for (const PILOT_REVIEWER of ["codex", "claude", "opencode"]) {
 
   test(`${PILOT_REVIEWER}: files it was not shown get one more pass, whatever it claims`, (t) => {
     const files = { pr: { "src/late.js": "const late = 1;\nconst later = 2;\n" } };
-    const r = run(t, { PILOT_REVIEWER, REVIEW_BY: "NONE", SHOW: JSON.stringify(["-base\n+second", "1\tconst late = 1;\n2\tconst later = 2;"]) }, undefined, files);
+    const r = run(t, { PILOT_REVIEWER, REVIEW_BY: "NONE", SHOW: JSON.stringify(["-base\n+second", ["cd src && nl late.js", "1\tconst late = 1;\n2\tconst later = 2;"]]) }, undefined, files);
     assert.equal(r.passes, 2);
     assert.match(r.call.prompt, /This is a follow-up/);
     assert.match(r.posted, /^Pass 2\./);
@@ -346,6 +346,14 @@ test("an unchanged line elsewhere in the file does not stand for a changed one",
   const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], ["head -3 u.js", "return null;\nkeep0();\nkeep1();"]]) }, undefined, files);
   assert.match(r.posted, /- `u\.js`: 0 of 1/);
 });
+
+for (const PILOT_REVIEWER of ["codex", "claude", "opencode"]) for (const call of ["cat keep.js", "git show HEAD:keep.js"]) {
+  test(`${PILOT_REVIEWER}: ${call}, a file the PR does not change, proves nothing about a changed one`, (t) => {
+    const files = { base: { "keep.js": "module.exports = true;\n" }, pr: { "k.js": "module.exports = true;\n" } };
+    const r = run(t, { REVIEW_BY: "NONE", PILOT_REVIEWER, SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], [call, "1\tmodule.exports = true;"]]) }, undefined, files);
+    assert.match(r.posted, /- `k\.js`: 0 of 1/);
+  });
+}
 
 test("a very short value counts as a change", (t) => {
   const files = { base: { "c.json": '[\n"US",\n1\n]\n' }, pr: { "c.json": '[\n"GB",\n2\n]\n' } };
