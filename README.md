@@ -1,6 +1,6 @@
 # agentic-pilot
 
-**English** · [Français](README.fr.md) · [v0.19.0](CHANGELOG.md)
+**English** · [Français](README.fr.md) · [v0.20.0](CHANGELOG.md)
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
@@ -126,6 +126,7 @@ After that, you only answer the questions it brings you. To pick a version up ag
 | use pilot in a project for the first time | `/pilot:setup` |
 | start a version, pick it up again, or take over one already under way | `/pilot:start X.Y.Z` |
 | see where a version is | `/pilot:dashboard X.Y.Z` |
+| get a website found on Google and in AI answers | `/pilot:seo` ([how](#found-on-google-and-in-ai-answers)) |
 | ask a simple question without paying for the strongest model | `/pilot:ask`, in a new session ([how](#your-everyday-questions)) |
 
 The agents call the [other skills](#skills) themselves.
@@ -240,6 +241,16 @@ The pilot opens it for you when it starts a version; the command for each agent 
 
 **Don't switch the model of a long conversation for one question.** Each model has its own cache, so the whole conversation is paid again at full price. A separate session avoids that.
 
+## Found on Google and in AI answers
+
+For websites. `/pilot:seo` looks at how your site is doing, from your real search data, and gives five things to do at most, best first. Then it works on one page for one search at a time, and checks once a week what moved.
+
+- **Google's data, for free.** `/pilot:seo connect` links your agent to Search Console, read-only, through Google's own server: which searches show your site, on which page, and in Google's AI answers. Google has not documented that server yet, so an export works too.
+- **Nothing invented, nothing mass-produced.** A page needs something the first ten results don't have, and every figure in it is real. A series of near-identical pages is what Google calls spam.
+- **It gets better with what you read.** Give it an article with `/pilot:seo source <link>`: it checks each claim against official documentation, then keeps, with your OK, only what holds up.
+
+What we are sure of, what is only common practice, and what we did not keep: [`reference/seo.md`](plugins/pilot/reference/seo.md).
+
 ## Versions that can be traced
 
 Which version is out, what is in it, and which commit is it? For each version, pilot keeps four things in agreement:
@@ -253,7 +264,7 @@ The next version starts by checking that the last one has all four. For a produc
 
 ## Skills
 
-You type `setup`, `start` and `ask`. The pilot and its workstreams call most of the others; you can also call any of them yourself.
+You type `setup`, `start`, `ask` and `seo`. The pilot and its workstreams call most of the others; you can also call any of them yourself.
 
 | Skill | Use it to |
 |---|---|
@@ -271,6 +282,7 @@ You type `setup`, `start` and `ask`. The pilot and its workstreams call most of 
 | `/pilot:product-call` | frame a product decision, rank the next version, or test a new idea before building it |
 | `/pilot:mockups X.Y.Z` | mockups, animated previews, design PRs |
 | `/pilot:ux-audit` | audit the key journeys against best-in-class references |
+| `/pilot:seo` | help a website get found on Google and in AI answers: `audit`, `page <search>`, `weekly`, `connect` (Google's data), `source <link>` (examine an article before using it) |
 | `/pilot:acceptance X.Y.Z` | acceptance, build, beta, submission, release |
 | `/pilot:release X.Y.Z` | describe a version in the changelog and the README, then create its tag and its GitHub Release; `history` does it for past versions |
 | `/pilot:learn X.Y.Z` | turn the version's refusals into rules in the agent profiles, or into checks when they repeat (end of version) |
@@ -318,7 +330,7 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 
 ## What's new
 
-**v0.19.0**, 2026-12-26: when you ask for a change, the agent first says what it understood (the result, how far to go, what is missing), asks two questions at most, and starts without waiting when nothing is unclear.
+**v0.20.0**, 2026-12-26: `/pilot:seo` helps a website get found on Google and in AI answers, from your real search data, and checks any SEO article you give it before using it.
 
 What each version contains: [CHANGELOG.md](CHANGELOG.md), or the [releases](https://github.com/arfy-studio/agentic-pilot/releases). To update, use your agent's line in [Get started](#1-once-on-your-computer); a project already set up receives the new files at its next `/pilot:start`.
 
