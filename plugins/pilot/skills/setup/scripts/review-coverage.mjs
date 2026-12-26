@@ -70,38 +70,40 @@ const names = (text, path) => {
   return false;
 };
 
-// The same line comes back bare, with a diff mark or with its number.
+// The same line comes back bare, with a diff mark or with its number: every reading of it,
+// as { mark, text }. mark null: the line carries no diff mark, or it may be its own text.
 function forms(line) {
-  const out = new Set();
-  for (const l of [line, line.replace(/^\s*\d+\s*[\t:|-]\s?/, "")]) {
-    out.add(l.trim());
-    if (/^[+-]/.test(l)) out.add(l.slice(1).trim());
+  const out = [];
+  for (const l of new Set([line, line.replace(/^\s*\d+\s*[\t:|-]\s?/, "")])) {
+    out.push({ mark: null, text: l.trim() });
+    if (/^[+-]/.test(l)) out.push({ mark: l[0], text: l.slice(1).trim() });
   }
   return out;
 }
 
 const hasText = (line) => /[\p{L}\p{N}]/u.test(line);
 
-// Files of a patch, each with its lines in order: { mark: "+" | "-" | " ", text }. Counted
-// by hunk: an added line can itself start with "++ ". Deleted files are left out.
+// Files of a patch, each with its lines in order: { mark: "+" | "-" | " ", text, now, old },
+// the last two being line numbers. Counted by hunk: an added line can itself start with
+// "++ ". Deleted files are left out.
 function changed(patch) {
   const files = new Map();
-  let current = null, removed = 0, added = 0;
+  let current = null, removed = 0, added = 0, old = 0, now = 0;
   for (const line of readFileSync(patch, "utf8").split("\n")) {
     if (removed > 0 || added > 0) {
       const mark = line[0] ?? " ";
       if (mark === "\\") continue;
-      if (mark !== "+") removed--;
-      if (mark !== "-") added--;
-      current?.push({ mark, text: line.slice(1).trim() });
+      current?.push({ mark, text: line.slice(1).trim(), old: mark === "+" ? null : old, now: mark === "-" ? null : now });
+      if (mark !== "+") { removed--; old++; }
+      if (mark !== "-") { added--; now++; }
     } else if (line.startsWith("+++ ")) {
       const path = line.slice(4).replace(/\t$/, "");
       current = path === "/dev/null" ? null : [];
       if (current) files.set(path.replace(/^b\//, ""), current);
     } else {
-      const hunk = line.match(/^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/);
+      const hunk = line.match(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/);
       if (hunk) {
-        [removed, added] = [Number(hunk[1] ?? 1), Number(hunk[2] ?? 1)];
+        [old, removed, now, added] = [Number(hunk[1]), Number(hunk[2] ?? 1), Number(hunk[3]), Number(hunk[4] ?? 1)];
         current?.push({ mark: "@", text: null });
       }
     }
@@ -109,27 +111,99 @@ function changed(patch) {
   return files;
 }
 
-// Gives each passage of the tools' answers to the file it comes from, so that a line read
-// in one file proves nothing about the same line in another. The file is named by a diff
-// header, by the path in front of the line, or by the call. Otherwise (a piece of a diff),
-// it is the only file whose lines make up most of the passage; none: the passage is not used.
-function passages(all, files) {
+// Finds where a passage comes from in these lines, and adds the lines it shows to `seen`.
+// A line of the passage stands for one line of the file only, so a block that is repeated
+// in the file and was read once counts once. The place comes from the line numbers when the
+// passage has them, from the header of a diff hunk, else from the longest run of lines that
+// follow each other; between equal runs, the first.
+function place(passage, lines, seen, numbered) {
+  const entries = passage.map((raw) => ({ raw, forms: forms(raw), n: Number(raw.match(/^\s*(\d+)\s*[\t:|-]/)?.[1]) }));
+  const same = (entry, line) => line && entry.forms.some((f) => f.text === line.text && (f.mark === null || f.mark === line.mark));
+
+  const byNumber = new Map(lines.filter((l) => l.now).map((l) => [l.now, l]));
+  const placed = entries.filter((e) => same(e, byNumber.get(e.n)));
+  if (numbered === true || (numbered === null && placed.filter((e) => hasText(e.raw)).length * 2 > entries.filter((e) => hasText(e.raw)).length)) {
+    placed.forEach((e) => seen.add(byNumber.get(e.n)));
+    return;
+  }
+
+  // Places of each text, removed lines last. after[mark][i]: next line without that mark.
+  const where = new Map(), after = { "-": [], "+": [] };
+  for (const removed of [false, true]) lines.forEach((l, i) => {
+    if (l.text === null || !hasText(l.text) || (l.mark === "-") !== removed) return;
+    if (!where.has(l.text)) where.set(l.text, []);
+    where.get(l.text).push(i);
+  });
+  for (let i = lines.length - 1; i >= 0; i--)
+    for (const mark of ["-", "+"]) after[mark][i] = lines[i + 1]?.mark === mark ? after[mark][i + 1] : i + 1;
+  const used = new Set();
+  // The line that follows, seen from the new file, from the diff or from the old file.
+  const next = (i, entry) => [after["-"][i], i + 1, after["+"][i]].find((j) => !used.has(j) && same(entry, lines[j]));
+  // Past 200 places for one line, the lines around it tell more: they get their own turn.
+  const starts = (entry) => {
+    const out = new Set();
+    for (const { text } of entry.forms) {
+      const list = where.get(text) ?? [];
+      while (used.has(list[0])) list.shift();
+      for (const i of list) {
+        if (out.size === 200) break;
+        if (!used.has(i) && same(entry, lines[i])) out.add(i);
+      }
+    }
+    return out;
+  };
+  const run = (k, start) => {
+    const out = [start];
+    for (let i = start; k + out.length < entries.length; out.push(i)) {
+      i = next(i, entries[k + out.length]);
+      if (i === undefined) break;
+    }
+    return out;
+  };
+  for (let k = 0; k < entries.length;) {
+    const entry = entries[k];
+    const hunk = entry.raw.match(/^(?:\s*\d+\s*[\t:|-]\s?)?@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+    let best = [];
+    if (hunk && entries[k + 1]) {
+      const start = lines.findIndex((l, i) => (l.mark === "-" ? l.old === Number(hunk[1]) : l.now === Number(hunk[2])) && !used.has(i) && same(entries[k + 1], l));
+      if (start >= 0) best = run(++k, start);
+    } else if (hasText(entry.raw)) {
+      for (const start of starts(entry)) {
+        const found = run(k, start);
+        if (found.length > best.length) best = found;
+        if (k + best.length === entries.length) break;
+      }
+    }
+    for (const i of best) { used.add(i); seen.add(lines[i]); }
+    k += best.length || 1;
+  }
+}
+
+// The changed lines that the tools' answers show, as a set. Each passage goes to the file it
+// comes from, so that a line read in one file proves nothing about the same line in another.
+// The file is named by a diff header, by the path in front of the line, or by the call.
+// Otherwise (a piece of a diff), it is the only file whose lines make up most of the passage;
+// none: the passage is not used.
+function shownLines(all, files) {
   const paths = [...files.keys()];
-  const lines = new Map(paths.map((p) => [p, new Set(files.get(p).map((l) => l.text).filter((t) => t && hasText(t)))]));
-  const byFile = new Map(paths.map((p) => [p, []]));
+  const texts = new Map(paths.map((p) => [p, new Set(files.get(p).map((l) => l.text).filter((t) => t && hasText(t)))]));
+  const seen = new Set();
   const close = (owners, passage) => {
     const useful = passage.filter((l) => hasText(l) && !l.startsWith("@@"));
     if (!useful.length) return;
     if (!owners) {
-      const votes = paths.map((p) => [p, useful.filter((l) => [...forms(l)].some((x) => lines.get(p).has(x))).length]);
+      const votes = paths.map((p) => [p, useful.filter((l) => forms(l).some((f) => texts.get(p).has(f.text))).length]);
       const best = Math.max(...votes.map(([, n]) => n));
       owners = best * 2 > useful.length ? votes.filter(([, n]) => n === best).map(([p]) => p) : [];
       if (owners.length > 1) owners = [];
     }
-    for (const p of owners) byFile.get(p)?.push(passage.map(forms));
+    owners = owners.filter((p) => files.has(p));
+    // Several files in one call: each run of lines goes to one of them.
+    if (owners.length) place(passage, owners.flatMap((p) => [{ mark: "@", text: null }, ...files.get(p)]), seen, owners.length > 1 ? false : null);
   };
   const read = (input, text) => {
     const named = paths.filter((p) => names(input, p));
+    const found = new Map();
     let owners = named.length ? named : null, passage = [];
     for (const raw of text.split("\n")) {
       const line = raw.replace(/^\s*\d+[\t:|]\s?(?=(diff --git|---|\+\+\+) )/, "");
@@ -141,46 +215,19 @@ function passages(all, files) {
       }
       const at = raw.match(/^(.+?)([:-])\d+\2/);
       const path = at && paths.find((p) => at[1] === p || at[1] === `./${p}` || at[1].endsWith(`/tree/${p}`));
-      if (path) byFile.get(path).push([forms(raw.slice(at[0].length))]);
-      else passage.push(line);
+      if (!path) passage.push(line);
+      else if (found.has(path)) found.get(path).push(raw.slice(at[1].length + 1));
+      else found.set(path, [raw.slice(at[1].length + 1)]);
     }
     close(owners, passage);
+    for (const [path, lines] of found) place(lines, files.get(path), seen, true);
   };
   for (const { input, text } of all) {
     read(input, text);
     // A JSON answer that was cut no longer parses: its line breaks are still escaped.
     if (text.includes("\\n")) read(input, text.replace(/"\w+":\s*"/g, "$&\\n").replace(/\\(["\\nt])/g, (_, c) => ({ n: "\n", t: "\t" })[c] ?? c));
   }
-  return byFile;
-}
-
-// How many changed lines of a file its passages show. A text that comes back several times
-// in the file also needs one of its neighbours, in the diff or in the file, next to it.
-function count(lines, found) {
-  const where = new Map();
-  found.forEach((passage, p) => passage.forEach((set, i) => set.forEach((text) => {
-    if (!where.has(text)) where.set(text, []);
-    where.get(text).push([p, i]);
-  })));
-  const times = new Map();
-  for (const l of lines) times.set(l.text, (times.get(l.text) ?? 0) + 1);
-  const neighbour = (i, step, mark) => {
-    for (let j = i + step; lines[j] && lines[j].mark !== "@"; j += step)
-      if (!mark || lines[j].mark === mark || lines[j].mark === " ") return lines[j].text;
-    return null;
-  };
-  let shownLines = 0, total = 0;
-  lines.forEach(({ mark, text }, i) => {
-    if (!/^[+-]$/.test(mark) || !hasText(text)) return;
-    total++;
-    const places = where.get(text) ?? [];
-    if (times.get(text) === 1 ? places.length : places.some(([p, k]) => [-1, 1].some((step) =>
-      [null, mark].some((side) => {
-        const next = neighbour(i, step, side);
-        return next !== null && found[p][k + step]?.has(next);
-      })))) shownLines++;
-  });
-  return [shownLines, total];
+  return seen;
 }
 
 const [mode, reviewer, ...rest] = process.argv.slice(2);
@@ -196,10 +243,10 @@ if (mode === "answer") {
   const all = logs.map((log) => shown(reviewer, log)).filter(Boolean).flat();
   if (!all.length) process.exit(3);
   const files = changed(patch);
-  const found = passages(all, files);
+  const seen = shownLines(all, files);
   for (const [path, lines] of files) {
-    const [seen, total] = count(lines, found.get(path));
-    if (total) console.log(`${seen}\t${total}\t${path}`);
+    const counted = lines.filter((l) => /^[+-]$/.test(l.mark) && hasText(l.text));
+    if (counted.length) console.log(`${counted.filter((l) => seen.has(l)).length}\t${counted.length}\t${path}`);
   }
 } else {
   console.error("usage: review-coverage.mjs answer <reviewer> <log> | files <reviewer> <patch> <log>...");

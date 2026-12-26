@@ -310,6 +310,34 @@ test("a line repeated in one file counts where it was shown", (t) => {
   assert.match(r.posted, /- `r\.js`: 3 of 6/);
 });
 
+for (const [what, call, expected] of [
+  ["read once", ["nl r.js", "1\tone();\n2\ttwo();\n3\tthree();"], /- `r\.js`: 3 of 6/],
+  ["read once, without numbers", ["head -3 r.js", "one();\ntwo();\nthree();"], /- `r\.js`: 3 of 6/],
+  ["read twice at the same place", ["nl r.js", "1\tone();\n2\ttwo();\n3\tthree();\n1\tone();\n2\ttwo();\n3\tthree();"], /- `r\.js`: 3 of 6/],
+  ["read in full", ["cat r.js", "one();\ntwo();\nthree();\none();\ntwo();\nthree();"], /every changed line of 2 file/],
+  ["found in full by a search", ["rg -n . .", "r.js:1:one();\nr.js:2:two();\nr.js:3:three();\nr.js:4:one();\nr.js:5:two();\nr.js:6:three();"], /every changed line of 2 file/],
+]) {
+  test(`a repeated block ${what} counts for the lines it shows`, (t) => {
+    const files = { pr: { "r.js": "one();\ntwo();\nthree();\none();\ntwo();\nthree();\n" } };
+    const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], call]) }, undefined, files);
+    assert.match(r.posted, expected);
+  });
+}
+
+test("a repeated line found by a search with its path and number counts at each place", (t) => {
+  const files = { pr: { "r.js": "one();\nreturn null;\ntwo();\nreturn null;\n" } };
+  const show = (text) => run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], ["rg -n . .", text]]) }, undefined, files).posted;
+  assert.match(show("r.js:1:one();\nr.js:2:return null;\nr.js:3:two();\nr.js:4:return null;"), /every changed line of 2 file/);
+  assert.match(show("r.js:2:return null;\nr.js:3:two();"), /- `r\.js`: 2 of 4/);
+});
+
+test("an unchanged line elsewhere in the file does not stand for a changed one", (t) => {
+  const filler = Array.from({ length: 12 }, (_, i) => `keep${i}();\n`).join("");
+  const files = { base: { "u.js": `return null;\n${filler}` }, pr: { "u.js": `return null;\n${filler}return null;\n` } };
+  const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], ["head -3 u.js", "return null;\nkeep0();\nkeep1();"]]) }, undefined, files);
+  assert.match(r.posted, /- `u\.js`: 0 of 1/);
+});
+
 test("a very short value counts as a change", (t) => {
   const files = { base: { "c.json": '[\n"US",\n1\n]\n' }, pr: { "c.json": '[\n"GB",\n2\n]\n' } };
   const r = run(t, { REVIEW_BY: "NONE", SHOW: JSON.stringify([["cat a.txt", "-base\n+second"], "nothing"]) }, undefined, files);
