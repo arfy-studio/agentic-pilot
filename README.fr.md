@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [v0.21.0](CHANGELOG.md)
+[English](README.md) · **Français** · [v0.22.0](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -182,6 +182,7 @@ La méthode complète est dans [`reference/method.md`](plugins/pilot/reference/m
 - **Vérifié dans le produit qui tourne.** `/pilot:setup` note comment démarrer votre produit et y contrôler un changement (`.claude/skills/verify/`) : chaque session teste comme un utilisateur au lieu de se fier à des tests verts.
 - **Toute la famille d'erreurs, pas la ligne.** Une remarque de Codex est corrigée partout où elle se répète dans la PR avant la passe suivante.
 - **Le contrôle le plus strict possible.** Une règle écrite seulement en prose finit oubliée. Chacune va aussi haut qu'elle peut : types et compilateur, frontières d'imports, lint sans dette ignorée, tests et CI, et seulement ensuite la relecture et la prose. `/pilot:setup` signale les garde-fous qui manquent à votre projet.
+- **GitHub tient la dernière porte.** Avec votre accord, setup active une règle sur votre branche principale : pas de push forcé, pas de suppression, rien sans une pull request dont les vérifications obligatoires sont vertes. C'est GitHub qui refuse, quel que soit l'agent. La règle couvre ce qui est sur GitHub, pas les fichiers de votre ordinateur. Pour un dépôt privé, il faut un forfait GitHub payant.
 - **Ce que le relecteur a vraiment vu.** Un agent peut dire qu'il a tout lu alors que non. Le script de relecture compare les lignes modifiées au journal du relecteur, le renvoie une fois lire ce qu'il a manqué, et écrit sur la pull request ce qui reste non lu.
 - **Du code qui fait le travail, pas seulement le test.** Une valeur testée écrite en dur dans le code bloque la pull request, comme un test affaibli.
 - **Les agents ne suppriment que ce qui est à eux.** Leurs propres fichiers, ou ce que le ticket nomme. Le reste est signalé, pas nettoyé.
@@ -219,7 +220,8 @@ Le pilote choisit un profil ─▶ le chantier charge ses skills ─▶ son prem
 
 1. **Profils par rôle.** [`reference/agents/`](plugins/pilot/reference/agents/README.md) contient cinq profils de base : designer UX/UI, vidéo et 3D, CI et infrastructure, développeur d'app, QA. Chacun dit quels skills charger au démarrage (pour le designer UX/UI : un skill de design façon Apple, un skill de qualité design comme Impeccable, la revue d'accessibilité, une bibliothèque de références comme Mobbin), ce que le rôle produit et ce qu'il ne fait jamais. `/pilot:setup` les copie dans `docs/pilot/agents/` de votre dépôt et y met le nom des skills réellement installés. Le pilote choisit un profil pour chaque chantier au lieu de lancer un agent générique.
 2. **Preuve au lancement.** Le premier message d'un chantier liste les skills qu'il a chargés, ceux qui manquent avec la solution de repli, et le nombre de règles apprises qu'il a lues. Le pilote le compare au profil avant toute ligne de code ; la PR le reprend sous « Skills used ».
-3. **Retours → skills.** Chaque refus (une maquette que vous rejetez, un P0 à P2 de Codex corrigé, un bug trouvé en recette) est noté dans le `FEEDBACK.md` de la version. En fin de version, `/pilot:learn` transforme chaque refus réutilisable en règle dans le profil du rôle, **avec l'exemple qui l'a provoquée**, et ouvre une PR qui met à jour les profils. Un refus qui revient une deuxième fois devient un type, une règle de lint ou un test. Codex vérifie ensuite les PR suivantes au regard de ces règles.
+3. **Retours → skills.** Chaque refus (une maquette que vous rejetez, un P0 à P2 de Codex corrigé, un bug trouvé en recette) est noté dans le `FEEDBACK.md` de la version. En fin de version, `/pilot:learn` transforme chaque refus réutilisable en règle dans le profil du rôle, **avec l'exemple qui l'a provoquée**, et ouvre une PR qui met à jour les profils. Les quelques règles qui comptent le plus sont d'abord rejouées sur le cas qui les a provoquées, avec et sans la règle, pour voir si elles changent quelque chose. Un refus qui revient une deuxième fois devient un type, une règle de lint ou un test. Codex vérifie ensuite les PR suivantes au regard de ces règles.
+4. **Vos goûts, avec vos mots.** Pour un type d'écran nouveau dans le produit, vous voyez deux ou trois directions, vous en choisissez une et dites en une phrase pourquoi les autres perdent. Quand vous refusez quelque chose sans dire pourquoi, on vous le demande, une seule fois. Les raisons qui durent vont dans `docs/pilot/TASTE.md`, lu avant de dessiner ou de juger quoi que ce soit. Vous pouvez le modifier.
 
 ## Le bon modèle pour chaque tâche
 
@@ -272,7 +274,7 @@ Vous tapez `setup`, `start`, `ask` et `seo`. Le pilote et ses chantiers appellen
 
 | Skill | Pour |
 |---|---|
-| `/pilot:setup` | installer la méthode dans un dépôt, neuf ou existant (PROJECT.md, RULES.md, DEVIATIONS.md si multi-plateforme, JOURNEYS.md, SECURITY.md, zones sensibles, contrôles de sécurité, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
+| `/pilot:setup` | installer la méthode dans un dépôt, neuf ou existant (PROJECT.md, RULES.md, TASTE.md, DEVIATIONS.md si multi-plateforme, JOURNEYS.md, SECURITY.md, zones sensibles, contrôles de sécurité, une recette de vérification, AGENTS.md, modèle de PR, labels, scripts) et signaler les garde-fous manquants |
 | `/pilot:start X.Y.Z` | ouvrir ou reprendre le pilote d'une version, ou prendre en main une version déjà à moitié faite ; crée son jalon et ses issues avec vous s'il n'y en a pas |
 | `/pilot:ask` | poser vos questions de tous les jours (un outil, un mot, la logique produit de base) à un modèle moins cher, qui appelle le fort au besoin |
 | `/pilot:review-issues X.Y.Z` | lire toutes les issues d'un jalon et produire l'analyse de périmètre |
@@ -322,7 +324,7 @@ Les retours depuis d'autres agents sont les bienvenus.
 
 ## L'adapter
 
-Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mode de fusion, commandes, appareils, services, versions et releases. Vos règles permanentes vont dans `docs/pilot/RULES.md`, avec leur date et vos mots exacts. Les différences voulues entre plateformes vont dans `docs/pilot/DEVIATIONS.md`. Les profils de vos agents, et les règles qu'ils ont apprises, vont dans `docs/pilot/agents/` ; ajoutez vos propres profils (rédacteur, data…) avec les mêmes sections. Les skills restent génériques ; si vous vous surprenez à en modifier un pour votre projet, il manque sans doute un champ à l'adaptateur (ouvrez une issue).
+Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mode de fusion, commandes, appareils, services, versions et releases. Vos règles permanentes vont dans `docs/pilot/RULES.md`, avec leur date et vos mots exacts. Les différences voulues entre plateformes vont dans `docs/pilot/DEVIATIONS.md`. Ce que vous aimez et refusez à l'écran va dans `docs/pilot/TASTE.md`. Les profils de vos agents, et les règles qu'ils ont apprises, vont dans `docs/pilot/agents/` ; ajoutez vos propres profils (rédacteur, data…) avec les mêmes sections. Les skills restent génériques ; si vous vous surprenez à en modifier un pour votre projet, il manque sans doute un champ à l'adaptateur (ouvrez une issue).
 
 ## Sécurité
 
@@ -334,7 +336,7 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 
 ## Quoi de neuf
 
-**v0.21.0**, 26 décembre 2026 : une relecture dit maintenant quelles lignes modifiées le relecteur a vraiment vues, les agents ne suppriment que ce qui est à eux, un code écrit juste pour passer un test est bloqué, et les produits qui contiennent une IA ont une façon d'être testés.
+**v0.22.0**, 27 décembre 2026 : vos goûts sont retenus à partir de ce que vous refusez, une leçon est rejouée avant de devenir une règle, l'agent dit ce qui manque à une demande incomplète, et GitHub protège lui-même votre branche principale.
 
 Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 

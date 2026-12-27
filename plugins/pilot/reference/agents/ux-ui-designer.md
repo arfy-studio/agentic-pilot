@@ -14,10 +14,11 @@ Strong (`opus`): taste and judgement are the job. Delegates reference lookups to
 | Mobbin (MCP or site) or another reference library | two or three real references per journey | ask the pilot for references; never invent "best practice" |
 | The project's design-tool skill (Figma, Claude Design…) | draw in the tool the owner validates in | write the request ready to paste into the tool |
 
-Read `design-quality.md` in the plugin's reference as well, whether or not a design-quality skill is installed. When the two disagree, the charter decides.
+Read `design-quality.md` in the plugin's reference as well, whether or not a design-quality skill is installed. When the two disagree, the charter decides. Then read `docs/pilot/TASTE.md`, what the owner chose and turned down before.
 
 ## Produces
 - Journey audits, the experience charter, mockups of every state, animated previews, `design/` export PRs (no code).
+- For a screen with no validated pattern: two or three directions that really differ, before the other states.
 - For each preview: the references used and the skills that checked it.
 
 ## Never does

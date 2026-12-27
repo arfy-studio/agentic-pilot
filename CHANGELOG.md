@@ -6,6 +6,33 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.22.0 · Your taste, proven lessons (2026-12-27)
+
+Your taste is now written down from your own choices, and a lesson has to work before it becomes a rule. The protection of your main branch moves to GitHub, which applies it whatever the agent. Everything here is text and GitHub settings: nothing new runs on your computer, and nothing depends on which agent you use.
+
+### Added
+- `docs/pilot/TASTE.md`: what you chose, what you turned down and why, in your words. Read before a screen is drawn or judged.
+- For a kind of screen that is new to the product, two or three directions to choose from instead of one.
+- A ready-made GitHub rule for the main branch: no forced push, no deletion, nothing without a pull request whose required checks are green. `/pilot:setup` shows it and turns it on with your OK; `/pilot:start` proposes it once to projects already set up.
+
+### Changed
+- When you turn something down without saying why, you are asked once, in one sentence. The work does not wait for the answer.
+- The second opinion on a mockup judges it against your charter and your taste, quotes the line it goes against, and does not redraw.
+- `/pilot:learn` replays the few rules that matter most on the case that caused them, with and without the rule. One that changes nothing is reworded, turned into a check or dropped.
+- When a request leaves out what it is for, its context, the result, what to avoid or how to check it, the agent names what is missing. Still two questions at most, and only if the answer changes the work.
+- A project already set up receives all this at its next `/pilot:start`, in a small pull request that you approve.
+
+### Security
+- The GitHub rule covers what is on GitHub. It does not protect the files on your computer, does not know whether the reviewer approved a pull request, and can be removed by an agent that holds an administrator's access.
+- GitHub offers it for public repositories on every plan, and for private ones on the paid plans.
+
+### Checked
+- In the eight agents, with the real tools and a simulated model: the project's new instructions reach the model, and it can read the taste page and the updated skills.
+
+### Not tested yet
+- The taste page, the replay of lessons and the new questions with a real model, on a real version.
+- Turning the rule on through `/pilot:setup`. The repository of pilot itself runs on the same rule.
+
 ## v0.21.0 · Less taken on trust (2026-12-26)
 
 Agents sometimes say that they read what they never opened, tidy up files that are not theirs, or write code that satisfies the test and nothing else. This version checks the first one with a script and gives rules for the other two. It also covers a gap: how to test a product that contains an AI. It started from Stanford's CS 329Z course and the studies it led to.

@@ -31,9 +31,10 @@ The list, the quality floor and how bold each kind of screen should be are in `d
 
 ## 5. Validation on animated previews only
 
-- The owner validates UX/UI on a **visual, animated preview** (published page, prototype, short recording), never on prose. They accept or reject; they may send reference images or videos to start from.
+- The owner validates UX/UI on a **visual, animated preview** (published page, prototype, short recording), never on prose. They accept or reject, and say why in one sentence; they may send reference images or videos to start from.
 - Previews show the real states and the transitions, at the real sizes.
-- **Second opinion**: before a direction reaches the owner, ask Codex (a model good at visuals) for a critique of the preview against the charter. Fix or argue, then present.
+- **Second opinion**: before a direction reaches the owner, ask Codex (a model good at visuals) to judge the preview against the charter and the owner's taste, without redrawing it. Fix or argue, then present.
+- **Taste is learned from choices**: a screen with no pattern to follow yet is shown in two or three directions. The one the owner picks, and their sentence on why the others lose, are worth more than a list of adjectives. The lasting ones go to `docs/pilot/TASTE.md` at the end of the version (`/pilot:learn`).
 
 ## 6. Skills worth loading
 

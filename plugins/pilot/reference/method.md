@@ -35,6 +35,7 @@ Workstreams **start without waiting for the owner**: the pilot launches them as 
 - **Project adapter**: `docs/pilot/PROJECT.md` in the repo (template in the `setup` skill). Repo, base branch, merge mode, commands, devices, services, product compass. Read it before anything.
 - **Version folder**: `docs/versions/vX.Y.Z/` in the main checkout: `PILOT.md` (dashboard), `DECISIONS.md` (owner queue), `workstreams/<L>-<name>.md` (each workstream's memory). Kept as an uncommitted working copy during the version and synced by a `docs` PR at milestones only (otherwise the reviewer keeps re-reading a dashboard that is always stale).
 - **Owner rules**: `docs/pilot/RULES.md`, standing rules the owner gave, each with its date and exact words.
+- **Owner's taste**: `docs/pilot/TASTE.md`, what they chose and turned down among mockups, and why, in their words. Whoever draws or judges a screen reads it first.
 - **Agent profiles**: `docs/pilot/agents/<profile>.md`, one per role (UX/UI designer, video and 3D, CI and infrastructure, app developer, QA): the skills to load at start, what the role produces and never does, and the rules it learned. Base profiles in `../reference/agents/`.
 - **Platform deviations** (more than one platform): `docs/pilot/DEVIATIONS.md`, the differences between platforms that are intended, each with its reason. Read it before changing a behaviour that exists on several platforms.
 - **Threat model**: `docs/SECURITY.md`, what the project protects, from whom, the risk level and the risks the owner accepted. It keeps reviews from being either careless or overcautious.
@@ -83,7 +84,7 @@ Owners speak in goals, often long, dictated or half-formed. Filling the gaps is 
 
 - **Result**: what will be true for the user once it is done, and how we will see it.
 - **Extent**: the **minimum** (the smallest change that gives the result) or the **full version** (edge cases, empty and error states, the natural follow-on). Not said: take the minimum, and name in a few words what it leaves out.
-- **Missing**: what only the owner has (a capture, the device, an example they like, a decision taken elsewhere), or "nothing".
+- **Missing**: what only the owner has, or "nothing". Go through five points: what it is **for**, the **context** (a capture, the device, a decision taken elsewhere), what the **result** looks like (an example they like), what to **avoid** or was already tried, how to **check** it. Name only the ones that are absent and would change the work.
 
 1. **Look first**: the project, its docs, tickets and past decisions. Never ask for what is written there.
 2. **Ask two questions at most, in one message**, each with a recommended answer, and only when the answer would change what gets built. A technical choice is never one of them. For anything else, write the assumption and go on.
@@ -120,9 +121,11 @@ Each workstream works as a specialist, and each version makes the specialists be
 1. **Profile**: the pilot gives every workstream a role profile. The profile lists the skills to load at start (for a UX/UI designer: an Apple-style design skill, a design-quality skill, accessibility, a reference library such as Mobbin).
 2. **Proof at launch**: the workstream's first message lists the skills it actually loaded, the ones missing and its fallback, and how many learned rules it read. The pilot checks it against the profile before anything else.
 3. **Every refusal is logged**: when the owner rejects something, or Codex raises a P0, P1 or P2 that gets fixed, or acceptance finds a bug, the session that received it adds a line to `FEEDBACK.md`: date, profile, source, what was refused (link), why (the owner's words or the finding), the fix.
-4. **Feedback → skills** (`/pilot:learn X.Y.Z`, end of version): each reusable refusal becomes a rule in the role's profile, with the example that caused it, in one PR reviewed by Codex and merged by the pilot. The next version's workstreams start with it. The same kind of refusal seen twice becomes a mechanical check instead of another line of prose.
+4. **Feedback → skills** (`/pilot:learn X.Y.Z`, end of version): each reusable refusal becomes a rule in the role's profile, with the example that caused it, after replaying the few that matter most to see that the rule really prevents the mistake, in one PR reviewed by Codex and merged by the pilot. The next version's workstreams start with it. The same kind of refusal seen twice becomes a mechanical check instead of another line of prose.
 
 `FEEDBACK.md` line format: `- YYYY-MM-DD · <profile> · <source: owner | Codex P1.2 PR #n | acceptance> · refused: <what, link> · why: <words> · fix: <what changed>`.
+
+**A refusal without a reason teaches nothing.** When the owner rejects something and does not say why, ask once, in one sentence, with your guess to confirm or correct ("Is it the colours, or too much on the screen?"). Log their answer in their words. No answer: write `why: not said` and go on; never hold the work for it, never log your guess as their reason.
 
 ## Enforcement: the strictest check that fits
 

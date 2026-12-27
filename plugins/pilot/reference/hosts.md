@@ -47,7 +47,7 @@ A question about the current session itself does not need it: `/btw <question>` 
 
 - **The brief is a file**, `docs/versions/vX.Y.Z/briefs/<L>.md` in the main checkout, given by its absolute path: a long prompt breaks on shell quotes. It holds the mission, the profile and the paths that `start` lists. In Codex, `$` must reach it unexpanded.
 - **The worktree must see pilot.** Installed for the user, as in the README, it does. A link made inside the repository and not committed is missing from a new worktree: make it again there.
-- **Check that it started**: read the window after a few seconds (`tmux capture-pane -p -t pilot-<L>`). A question about trusting the folder or signing in is for the owner.
+- **Check that it started**: read the window after a few seconds (`tmux capture-pane -p -t pilot-<L>`). A question about trusting the folder or signing in is for the owner. Until the folder is trusted, Grok Build does not read `AGENTS.md`, so it follows none of the project's rules.
 - **Tell the owner once** how to watch: `tmux attach -t pilot-<L>`, and `Ctrl-b d` to leave without stopping it.
 - **No `tmux`** (or Windows without WSL): give the owner one command per session to paste in a new terminal. Everything else is the same.
 - **One agent can launch another**: a Codex pilot can run a Claude Code workstream. Write the agent in the Model column of `PILOT.md`.

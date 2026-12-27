@@ -21,12 +21,13 @@ Start from `docs/versions/vX.Y.Z/FEEDBACK.md`, then sweep what was not logged:
 
 ## 2. Keep what is reusable
 
-For each refusal, ask: would a rule have prevented it, on another ticket? Keep it if yes. Drop one-off taste about a single screen unless it happened twice. Then route it:
+For each refusal, ask: would a rule have prevented it, on another ticket? Keep it if yes. A taste about a single screen is dropped, unless it happened twice or the owner gave a reason that holds elsewhere. Then route it:
 
 | The lesson is… | It goes to |
 |---|---|
 | how one role should work | that role's profile, `docs/pilot/agents/<profile>.md` (several roles: each one) |
 | something Codex should check on every PR | also `AGENTS.md`, review guidelines |
+| what the owner likes or turns down in what they see | `docs/pilot/TASTE.md`, one line: chosen, turned down, why in their words. No reason said: leave it out, don't guess one |
 | a standing instruction in the owner's words | `docs/pilot/RULES.md`, with the date and exact words |
 | a pitfall of the method itself, not of this project | a draft for `lessons.md` upstream (step 5) |
 | **the same kind of refusal, or of Codex P0–P2, for the second time** | a mechanical check (below), not another line of prose |
@@ -42,11 +43,20 @@ In the profile's "Learned rules" section, newest first, in the format of `../../
 
 **Model tiers**: read the `escalated:` lines of the workstream files. A role whose tasks moved up a tier several times for the same kind of task gets its tier changed in its profile's "Model" section (or a delegation rule narrowed), with the escalations as the example. A role that never needed its tier can be proposed one tier lower, as a question for the pilot, never for code, merges or reviews.
 
-Mark each `FEEDBACK.md` entry with what it became (`→ ux-ui-designer R4`, `→ check: no-restricted-imports`, `→ check: #123`, `→ dropped: one-off`).
+**Replay the ones that matter**, about three per version: a refusal by the owner, a P0 or a P1 whose rule stays prose. A rule can read well and change nothing.
+1. Prepare the blind copy of `../../reference/model-routing.md`, "When a model changes", step 2: the commit before the mistake, the text of the ticket, the project's rules, nothing pushed, no mention of the refusal.
+2. Run a fresh session on the role's model: once **without** the new rule, twice **with** it. Only the part of the ticket that went wrong, with a short time budget.
+3. Read the result:
+   - the mistake stays away both times with the rule, and came without it: keep it;
+   - it comes back with the rule: reword it and replay once, else make it a check, or drop it;
+   - it does not come even without the rule: the rule may be useless. Keep it only for a P0, a P1 or an owner's refusal seen twice, and say so.
+4. Write the "Replayed" line of the rule. Three runs are a sign, not a proof. A taste, a tone or a case that needs a device cannot be replayed: write why.
+
+Mark each `FEEDBACK.md` entry with what it became (`→ ux-ui-designer R4`, `→ check: no-restricted-imports`, `→ check: #123`, `→ TASTE.md`, `→ dropped: one-off`).
 
 ## 4. One PR
 
-Branch `docs/learn-vX.Y.Z`, PR `docs: feedback → skills vX.Y.Z` with a table: refusal (link) → rule (profile, number), check (or its issue) or dropped (why). If a reference duration moved (`../../reference/cadence.md` §6), update "Baseline timings" in `PROJECT.md` in the same PR. Run the Codex review loop (`/pilot:fix-review`), then ask the owner for their OK in one short message, since these rules steer every agent (`../../reference/security.md`), and the pilot merges it with `--owner-ok`. The message says: how many rules per profile, which ones became checks, and the three that matter most.
+Branch `docs/learn-vX.Y.Z`, PR `docs: feedback → skills vX.Y.Z` with a table: refusal (link) → rule (profile, number), check (or its issue) or dropped (why). If a reference duration moved (`../../reference/cadence.md` §6), update "Baseline timings" in `PROJECT.md` in the same PR. Run the Codex review loop (`/pilot:fix-review`), then ask the owner for their OK in one short message, since these rules steer every agent (`../../reference/security.md`), and the pilot merges it with `--owner-ok`. The message says: how many rules per profile, which ones became checks, which ones were replayed and what it showed, what was added to their taste page (they correct it if it is wrong), and the three that matter most.
 
 ## 5. Upstream (optional)
 
