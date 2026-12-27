@@ -56,6 +56,7 @@ A profile is copied into projects, so it stays self-contained: no relative links
 - Example: <what was refused, with a link> → <what was accepted instead>
 - Applies when: <the situation that triggers it>
 - Model: <the model that made the mistake>
+- Replayed: <"without 1/1 wrong, with 0/2 wrong", or "no: why">
 ```
 
 Write the result you want, not a recipe around one model's weakness: the next model follows the recipe to the letter. The "Model" line says which rules to try without when the model changes (`model-routing.md`).

@@ -12,7 +12,7 @@ Thanks for helping. Contributions in English or French are welcome; the skills a
 
 ## Rules for changes
 
-- **Every agent, not one.** A skill uses Claude Code's words; what another agent calls the same thing goes in [`hosts.md`](plugins/pilot/reference/hosts.md), not in each skill. A new skill keeps the line that points there and gets a row in [`portable/pilot/SKILL.md`](plugins/pilot/portable/pilot/SKILL.md) (`scripts/check.mjs` verifies both).
+- **Every agent, not one.** What cannot work in all the agents pilot supports is not added, even if it is useful in some. A skill uses Claude Code's words; what another agent calls the same thing goes in [`hosts.md`](plugins/pilot/reference/hosts.md), not in each skill. A new skill keeps the line that points there and gets a row in [`portable/pilot/SKILL.md`](plugins/pilot/portable/pilot/SKILL.md) (`scripts/check.mjs` verifies both).
 - **Keep skills generic.** No product, company, account, path or person names. Examples use neutral placeholders (`acme/app`, `vX.Y.Z`, `workstream A`).
 - **No secrets, ever.** Not in examples, not in captures. Every PR is scanned with [gitleaks](https://github.com/gitleaks/gitleaks); run `gitleaks dir .` before you push.
 - **Short and imperative.** A skill is read by a model at every use: every line costs context. Prefer one precise rule to three vague ones.

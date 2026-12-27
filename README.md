@@ -1,6 +1,6 @@
 # agentic-pilot
 
-**English** · [Français](README.fr.md) · [v0.21.0](CHANGELOG.md)
+**English** · [Français](README.fr.md) · [v0.22.0](CHANGELOG.md)
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
@@ -182,6 +182,7 @@ Read the full method in [`reference/method.md`](plugins/pilot/reference/method.m
 - **Checked in the running product.** `/pilot:setup` writes down how to start your product and check a change in it (`.claude/skills/verify/`), so every session tests like a user instead of trusting green tests.
 - **The whole class, not the line.** A Codex finding is fixed everywhere it occurs in the PR before the next pass.
 - **The strictest check that fits.** A rule written only in prose gets forgotten. Each one goes as high as it can: types and compiler, import boundaries, lint with no ignored debt, tests and CI, and only then the review and prose. `/pilot:setup` reports the guardrails your project is missing.
+- **GitHub holds the last door.** With your OK, setup turns on a rule on your main branch: no forced push, no deletion, nothing without a pull request whose required checks are green. GitHub refuses it itself, whatever the agent. It covers what is on GitHub, not the files on your computer. For a private repository, it needs a paid GitHub plan.
 - **What the reviewer really saw.** An agent can say that it read everything when it did not. The review script compares the changed lines with the reviewer's own log, sends it back once for what it missed, and writes on the pull request what is still unread.
 - **Code that does the job, not just the test.** A tested value written into the code blocks a pull request, like a weakened test.
 - **Agents delete only what is theirs.** Their own files, or what the ticket names. The rest is reported, not cleaned up.
@@ -219,7 +220,8 @@ Pilot picks a profile ─▶ workstream loads its skills ─▶ first message li
 
 1. **Profiles by role.** [`reference/agents/`](plugins/pilot/reference/agents/README.md) holds five base profiles: UX/UI designer, video and 3D, CI and infrastructure, app developer, QA. Each says which skills to load at start (for the UX/UI designer: an Apple-style design skill, a design-quality skill such as Impeccable, accessibility review, a reference library such as Mobbin), what the role produces and what it never does. `/pilot:setup` copies them to `docs/pilot/agents/` in your repository and names the skills you actually have installed. The pilot picks a profile for each workstream instead of launching a generic agent.
 2. **Proof at launch.** A workstream's first message lists the skills it loaded, the ones missing with their fallback, and how many learned rules it read. The pilot checks it against the profile before any code; the PR repeats it under "Skills used".
-3. **Feedback → skills.** Every refusal (a mockup you reject, a Codex P0–P2 that gets fixed, a bug found in acceptance) is logged in the version's `FEEDBACK.md`. At the end of the version, `/pilot:learn` turns each reusable one into a rule in the role's profile, **with the example that caused it**, and opens one PR that updates the profiles. A refusal that comes back a second time becomes a type, a lint rule or a test. Codex then checks the next PRs against those rules.
+3. **Feedback → skills.** Every refusal (a mockup you reject, a Codex P0–P2 that gets fixed, a bug found in acceptance) is logged in the version's `FEEDBACK.md`. At the end of the version, `/pilot:learn` turns each reusable one into a rule in the role's profile, **with the example that caused it**, and opens one PR that updates the profiles. The few rules that matter most are replayed first on the case that caused them, with and without the rule, to see whether they change anything. A refusal that comes back a second time becomes a type, a lint rule or a test. Codex then checks the next PRs against those rules.
+4. **Your taste, in your words.** For a kind of screen that is new to the product, you see two or three directions, pick one, and say in a sentence why the others lose. When you turn something down without a reason, you are asked for one, once. The reasons that last go to `docs/pilot/TASTE.md`, which is read before anything is drawn or judged. You can edit it.
 
 ## Models by task
 
@@ -272,7 +274,7 @@ You type `setup`, `start`, `ask` and `seo`. The pilot and its workstreams call m
 
 | Skill | Use it to |
 |---|---|
-| `/pilot:setup` | install the method in a repository, new or existing (PROJECT.md, RULES.md, DEVIATIONS.md if multi-platform, JOURNEYS.md, SECURITY.md, sensitive areas, security checks, a verify recipe, AGENTS.md, PR template, labels, scripts) and report missing guardrails |
+| `/pilot:setup` | install the method in a repository, new or existing (PROJECT.md, RULES.md, TASTE.md, DEVIATIONS.md if multi-platform, JOURNEYS.md, SECURITY.md, sensitive areas, security checks, a verify recipe, AGENTS.md, PR template, labels, scripts) and report missing guardrails |
 | `/pilot:start X.Y.Z` | open or resume the pilot of a version, or take over one already half built; creates its milestone and issues with you if there are none |
 | `/pilot:ask` | ask everyday questions (a tool, a term, basic product logic) on a cheaper model, which calls the strong one when needed |
 | `/pilot:review-issues X.Y.Z` | read every issue of a milestone and produce the scope analysis |
@@ -322,7 +324,7 @@ Reports from other agents are very welcome.
 
 ## Adapting it
 
-Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mode, commands, devices, services, versions and releases. Your standing rules go in `docs/pilot/RULES.md`, with their date and your exact words. Intended differences between platforms go in `docs/pilot/DEVIATIONS.md`. Your agents' profiles, and the rules they learned, go in `docs/pilot/agents/`; add your own profile (copywriter, data…) with the same sections. The skills themselves stay generic; if you find yourself editing one for your project, the adapter is probably missing a field (open an issue).
+Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mode, commands, devices, services, versions and releases. Your standing rules go in `docs/pilot/RULES.md`, with their date and your exact words. Intended differences between platforms go in `docs/pilot/DEVIATIONS.md`. What you like and turn down on screen goes in `docs/pilot/TASTE.md`. Your agents' profiles, and the rules they learned, go in `docs/pilot/agents/`; add your own profile (copywriter, data…) with the same sections. The skills themselves stay generic; if you find yourself editing one for your project, the adapter is probably missing a field (open an issue).
 
 ## Safety
 
@@ -334,7 +336,7 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 
 ## What's new
 
-**v0.21.0**, 2026-12-26: a review now says which changed lines the reviewer was really shown, agents delete only what is theirs, code written just to pass a test is blocked, and products that contain an AI get a way to be tested.
+**v0.22.0**, 2026-12-27: your taste is remembered from what you turn down, a lesson is replayed before it becomes a rule, an incomplete request gets told what is missing, and GitHub itself protects your main branch.
 
 What each version contains: [CHANGELOG.md](CHANGELOG.md), or the [releases](https://github.com/arfy-studio/agentic-pilot/releases). To update, use your agent's line in [Get started](#1-once-on-your-computer); a project already set up receives the new files at its next `/pilot:start`.
 

@@ -29,7 +29,7 @@ This is lighter than what OWASP asks for (a developer's approval before merging 
 
 **Asking for the OK.** The owner may not read code. Send five short lines: what changes for users, what could go wrong, what proves it does not (the refusal test, with its result), how to undo it, and the PR's link. Group the sensitive PRs that are ready in one message, with one answer each. Pass their exact words to `--owner-ok`; never your own summary, never an OK given for another PR or an earlier SHA.
 
-**What this gate is worth.** It stops an agent that forgets or is in a hurry, and leaves a trace. It does not stop one that has been hijacked and holds a token that can merge. Only GitHub can: a protected default branch, required checks and, with a second person on the project, `CODEOWNERS` on the sensitive paths.
+**What this gate is worth.** It stops an agent that forgets or is in a hurry, and leaves a trace. It does not stop one that has been hijacked and holds a token that can merge. Only GitHub can, whatever the agent: a protected default branch and required checks (`setup`, step 3), as long as that token is not an administrator's, and, with a second person on the project, `CODEOWNERS` on the sensitive paths.
 
 ## 3. The product
 

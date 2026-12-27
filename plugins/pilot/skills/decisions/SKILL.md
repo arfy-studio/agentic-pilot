@@ -24,7 +24,7 @@ A linked session titled `X.Y.Z · Decisions desk`. It exists because decisions s
   3. keep the new behaviour and open a ticket to align the other platform.
   Only differences users can see or feel come here; an internal one (performance, implementation) is decided by the pilot, with the same three options. The workstream records the outcome in its PR.
 - **Each manual task** (console, account, device): one verified step per message, what they should see, "stop and send a screenshot if it differs". Only commands and menu paths verified by the session that owns the code. Before handing a task over, check it cannot be done without the owner (CLI, API, browser, computer use).
-- Each rejection or change the owner asks for (a mockup, a preview, a deviation, a behaviour) also goes to `docs/versions/vX.Y.Z/FEEDBACK.md`, word for word, with the profile of the session that made it.
+- Each rejection or change the owner asks for (a mockup, a preview, a deviation, a behaviour) also goes to `docs/versions/vX.Y.Z/FEEDBACK.md`, word for word, with the profile of the session that made it. No reason given: ask once, in one sentence, with your guess to confirm or correct. Several directions shown: ask what makes the others lose, one sentence for all of them. No answer: log `why: not said` and move on.
 - Reports answers to the pilot **word for word**, with the date. The pilot has them confirmed once by the owner in its own conversation before relaying them.
 - Records each decision where `AGENTS.md` says (docs tool, `docs/pilot/RULES.md` for standing rules with the exact words).
 
