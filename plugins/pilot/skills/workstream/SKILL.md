@@ -56,7 +56,7 @@ You work only in your worktree, on your branches, and report to the pilot. In th
 vX.Y.Z · workstream L · <title>
 <what was done, with evidence>
 State: … · Branch: … · SHA: … · PR: … · Next: …
-For the owner: <questions, deviations to accept, on-device tests> | nothing
+For the owner: <questions, deviations to accept, choices made alone, on-device tests> | nothing
 ```
 
 Stops: open product question, missing or different mockup, design deviation, blocker, PR opened, favorable review (pre-merge), workstream finished.
@@ -90,4 +90,8 @@ Stops: open product question, missing or different mockup, design deviation, blo
 ## Deviations from the mockup
 | Screen | Deviation | Why | Owner's OK |
 |---|---|---|---|
+
+## Choices made alone
+| Where | Chosen | Instead of | Why | Owner's answer |
+|---|---|---|---|---|
 ```

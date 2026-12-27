@@ -35,6 +35,7 @@ The list, the quality floor and how bold each kind of screen should be are in `d
 - Previews show the real states and the transitions, at the real sizes.
 - **Second opinion**: before a direction reaches the owner, ask Codex (a model good at visuals) to judge the preview against the charter and the owner's taste, without redrawing it. Fix or argue, then present.
 - **Taste is learned from choices**: a screen with no pattern to follow yet is shown in two or three directions. The one the owner picks, and their sentence on why the others lose, are worth more than a list of adjectives. The lasting ones go to `docs/pilot/TASTE.md` at the end of the version (`/pilot:learn`).
+- **What the designer decided alone is said**: the preview comes with the choices the owner did not make, five at most, each with the options set aside (`method.md`, "Choices made without the owner"). Validating the preview settles them; they are not listed again in the PR.
 
 ## 6. Skills worth loading
 

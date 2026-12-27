@@ -6,6 +6,25 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.23.0 · The choices you didn't make (2026-12-27)
+
+A request never says everything. When an agent settles a visible detail by itself, you now hear about it with the result, instead of finding it later. Everything here is text: nothing depends on which agent you use.
+
+### Added
+- With each preview and each merged change, a short list of the choices of taste the agent made alone: what it chose, the options it set aside, and why. Five at most, the most visible first, never technical ones.
+- "Choices made alone" in the pull request template and in each workstream's file. They are noted when they are made, not rebuilt at the end.
+
+### Changed
+- A choice you change counts as something you turned down: it is fixed, and a reason that holds elsewhere goes to your taste page. Saying nothing blocks nothing, and is never recorded as your taste.
+- A choice that changes what the product does, or that is hard to undo, is still asked before, not listed after.
+- A project already set up receives this at its next `/pilot:start`, in a small pull request that you approve.
+
+### Checked
+- In the eight agents, with the real tools and a simulated model: the new instruction reaches the model, and it can read the updated method and skills.
+
+### Not tested yet
+- The list with a real model, on a real version: whether agents notice their own choices, and pick the five that matter.
+
 ## v0.22.0 · Your taste, proven lessons (2026-12-27)
 
 Your taste is now written down from your own choices, and a lesson has to work before it becomes a rule. The protection of your main branch moves to GitHub, which applies it whatever the agent. Everything here is text and GitHub settings: nothing new runs on your computer, and nothing depends on which agent you use.

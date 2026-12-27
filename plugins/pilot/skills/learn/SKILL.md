@@ -17,6 +17,7 @@ Start from `docs/versions/vX.Y.Z/FEEDBACK.md`, then sweep what was not logged:
 - `DECISIONS.md` (Done): mockups, previews, deviations or behaviours the owner rejected or asked to change, and their words.
 - Codex reviews of the version's PRs: every P0, P1 and P2 that was fixed (`gh pr list --search "milestone:vX.Y.Z" --state all`, then the reviews of each).
 - Acceptance: every `bug` issue of the milestone, and what the owner found in beta.
+- "Choices made alone" of the PRs and the previews: the ones the owner changed. One they said nothing about is neither a refusal nor a taste.
 - The owner's corrections in the pilot's conversation ("no", "not like that", "I said…").
 
 ## 2. Keep what is reusable

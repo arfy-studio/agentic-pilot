@@ -94,6 +94,17 @@ Owners speak in goals, often long, dictated or half-formed. Filling the gaps is 
 
 A new product or a big idea goes further, with Mode 3 of `product-call`.
 
+## Choices made without the owner
+
+A request never settles everything that will be seen. The agent fills the gaps, and the owner should not have to find out by looking. Whoever draws or builds something visible keeps a list of the choices of taste it made alone, and the owner receives it with the result.
+
+- **What goes on it**: what people see, read, hear or feel (layout, wording, colour, motion, tone, what is shown first) and that neither the request, the mockup they validated, the charter nor `TASTE.md` settles. Never a technical choice. A choice that changes what the product does, its price or its promises, or that is hard to undo, is a product decision: it is asked **before**, not listed after. A difference from a validated mockup is a deviation, with its own rule.
+- **Noted when it is made**, in the workstream file, or beside the frames for a mockup: what was chosen, the other options really considered, why. A list rebuilt at the end invents its reasons. Nothing else was considered: write "none", never an option made up for the list.
+- **Five at most each time the owner is shown something**, the most visible first; several PRs announced in one message share the five. The others stay in the file, and the message says how many. None: say nothing.
+- **Numbered, one line each**, with the capture or the preview: `1. <where>: <chosen>. Instead of: <options>. Why: <reason>.` The owner answers with a number and a few words, or not at all.
+- **It is not an approval step.** Nothing waits for an answer. Silence is not a yes either: it is never recorded as their taste.
+- **A choice they change is a refusal** ("Agents that learn"): fixed, logged in `FEEDBACK.md` with their words, the reason asked once if it is missing. A reason that holds elsewhere reaches `TASTE.md` through `/pilot:learn`, and the same choice is not made again.
+
 ## Build discipline
 
 1. **Content freeze the day before the build.** After it, only fixes enter the candidate; anything new goes to the next version.
@@ -172,5 +183,6 @@ The strongest models are kept for what decides quality: product code, design, a 
 16. **Every ticket has an end**: a proof that says it is done, a time budget, and a clean stop when it is stuck (what was tried, the one decision needed). A blocked ticket with good notes is worth more than a forced green.
 17. **Security is held by checks, not by trust**: no new secret or vulnerable package gets in, every access rule has a test that tries to break it, a sensitive PR waits for the owner, and text read by an agent never gives it orders.
 18. **Strictest check that fits**: a rule goes into types, import boundaries, lint or a test before prose, and every exception to a check has a reason, an issue and an expiry date.
-19. **Delete only what is yours**: a session removes what it created itself or what its ticket names. Anything else, even if it looks old or unused, is left in place and reported.
-20. **Every version leaves a trace**: a number that fits its content, an entry in the changelog, a README that is true, a tag on the built commit and a GitHub Release. The next version starts once the last one has them.
+19. **No silent choice of taste**: what an agent decided alone and the owner will see is listed with the result, with the options it set aside, five at most.
+20. **Delete only what is yours**: a session removes what it created itself or what its ticket names. Anything else, even if it looks old or unused, is left in place and reported.
+21. **Every version leaves a trace**: a number that fits its content, an entry in the changelog, a README that is true, a tag on the built commit and a GitHub Release. The next version starts once the last one has them.

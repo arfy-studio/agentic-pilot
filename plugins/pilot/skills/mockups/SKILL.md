@@ -32,9 +32,10 @@ A linked session titled `X.Y.Z · Mockups and UX`, with the `ux-ui-designer` pro
 3. Respect the design system; a new component is flagged as such.
 4. Self-review against the charter and `../../reference/design-quality.md` (§2 to §4), on the rendered frames; touch targets ≥ 44 pt, contrast, consistency with neighbouring screens.
 5. **Animated preview**: publish the frames with their transitions (prototype or recorded preview).
-6. **Second opinion**: ask Codex to judge the preview against the charter and `TASTE.md` (`codex exec -m <strong Codex model from PROJECT.md>`, a model good at visuals; no Codex: a fresh session that did not draw it). It **judges and does not redraw**: each miss, where it is, and the line of the charter or the taste page it goes against. A remark that rests on neither is an opinion: mark it as one. Fix or argue.
-7. Send the preview to the decisions desk for the owner's validation (via the pilot). A rejection or a change asked by the owner: one line in `FEEDBACK.md` with their words, then redraw. The reason is missing: it is asked once, in one sentence; for several directions, why the others lose.
-8. After validation: link the mockup at the top of the issue (`> **Mockup:** [canvas](link), frames "…"`), export to `design/` in a `design/<issue>-<slug>` PR (no code), tell the pilot.
+6. **Your own choices**: while drawing, note beside the frames each choice of taste that nothing settles, with the options you set aside (`../../reference/method.md`, "Choices made without the owner"). Five at most go with the preview.
+7. **Second opinion**: ask Codex to judge the preview against the charter and `TASTE.md` (`codex exec -m <strong Codex model from PROJECT.md>`, a model good at visuals; no Codex: a fresh session that did not draw it). It **judges and does not redraw**: each miss, where it is, and the line of the charter or the taste page it goes against. A remark that rests on neither is an opinion: mark it as one. Fix or argue.
+8. Send the preview and that list to the decisions desk for the owner's validation (via the pilot). A rejection or a change asked by the owner: one line in `FEEDBACK.md` with their words, then redraw. The reason is missing: it is asked once, in one sentence; for several directions, why the others lose.
+9. After validation: link the mockup at the top of the issue (`> **Mockup:** [canvas](link), frames "…"`), export to `design/` in a `design/<issue>-<slug>` PR (no code), tell the pilot.
 
 ## If the owner prefers to draw it
 

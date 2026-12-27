@@ -39,5 +39,10 @@ Profile: … · Skills: …
 | Screen | Deviation | Why | Owner's OK | design-sync issue |
 |---|---|---|---|---|
 
+## Choices made alone
+<!-- What people will see or feel and that neither the request, the mockup, the charter nor TASTE.md settles. Five at most, the most visible first. Not technical ones. None: write "none". -->
+| # | Where | Chosen | Instead of | Why |
+|---|---|---|---|---|
+
 ## For the owner
 <questions, deviations to accept, on-device tests> | nothing
