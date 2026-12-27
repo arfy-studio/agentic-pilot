@@ -1,6 +1,6 @@
 # agentic-pilot
 
-**English** · [Français](README.fr.md) · [v0.22.0](CHANGELOG.md)
+**English** · [Français](README.fr.md) · [v0.23.0](CHANGELOG.md)
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
@@ -222,6 +222,7 @@ Pilot picks a profile ─▶ workstream loads its skills ─▶ first message li
 2. **Proof at launch.** A workstream's first message lists the skills it loaded, the ones missing with their fallback, and how many learned rules it read. The pilot checks it against the profile before any code; the PR repeats it under "Skills used".
 3. **Feedback → skills.** Every refusal (a mockup you reject, a Codex P0–P2 that gets fixed, a bug found in acceptance) is logged in the version's `FEEDBACK.md`. At the end of the version, `/pilot:learn` turns each reusable one into a rule in the role's profile, **with the example that caused it**, and opens one PR that updates the profiles. The few rules that matter most are replayed first on the case that caused them, with and without the rule, to see whether they change anything. A refusal that comes back a second time becomes a type, a lint rule or a test. Codex then checks the next PRs against those rules.
 4. **Your taste, in your words.** For a kind of screen that is new to the product, you see two or three directions, pick one, and say in a sentence why the others lose. When you turn something down without a reason, you are asked for one, once. The reasons that last go to `docs/pilot/TASTE.md`, which is read before anything is drawn or judged. You can edit it.
+5. **The choices you didn't make.** A request never says everything. With each preview and each merged change, you get the choices of taste the agent made alone: what it chose, the other options, and why. Five at most, never technical ones. Change one with its number and a few words; say nothing and the work goes on.
 
 ## Models by task
 
@@ -336,7 +337,7 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 
 ## What's new
 
-**v0.22.0**, 2026-12-27: your taste is remembered from what you turn down, a lesson is replayed before it becomes a rule, an incomplete request gets told what is missing, and GitHub itself protects your main branch.
+**v0.23.0**, 2026-12-27: with each result, the agent lists the choices of taste it made without you, with the options it set aside. You change the ones you don't like, and it remembers why.
 
 What each version contains: [CHANGELOG.md](CHANGELOG.md), or the [releases](https://github.com/arfy-studio/agentic-pilot/releases). To update, use your agent's line in [Get started](#1-once-on-your-computer); a project already set up receives the new files at its next `/pilot:start`.
 

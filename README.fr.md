@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [v0.22.0](CHANGELOG.md)
+[English](README.md) · **Français** · [v0.23.0](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -222,6 +222,7 @@ Le pilote choisit un profil ─▶ le chantier charge ses skills ─▶ son prem
 2. **Preuve au lancement.** Le premier message d'un chantier liste les skills qu'il a chargés, ceux qui manquent avec la solution de repli, et le nombre de règles apprises qu'il a lues. Le pilote le compare au profil avant toute ligne de code ; la PR le reprend sous « Skills used ».
 3. **Retours → skills.** Chaque refus (une maquette que vous rejetez, un P0 à P2 de Codex corrigé, un bug trouvé en recette) est noté dans le `FEEDBACK.md` de la version. En fin de version, `/pilot:learn` transforme chaque refus réutilisable en règle dans le profil du rôle, **avec l'exemple qui l'a provoquée**, et ouvre une PR qui met à jour les profils. Les quelques règles qui comptent le plus sont d'abord rejouées sur le cas qui les a provoquées, avec et sans la règle, pour voir si elles changent quelque chose. Un refus qui revient une deuxième fois devient un type, une règle de lint ou un test. Codex vérifie ensuite les PR suivantes au regard de ces règles.
 4. **Vos goûts, avec vos mots.** Pour un type d'écran nouveau dans le produit, vous voyez deux ou trois directions, vous en choisissez une et dites en une phrase pourquoi les autres perdent. Quand vous refusez quelque chose sans dire pourquoi, on vous le demande, une seule fois. Les raisons qui durent vont dans `docs/pilot/TASTE.md`, lu avant de dessiner ou de juger quoi que ce soit. Vous pouvez le modifier.
+5. **Les choix que vous n'avez pas faits.** Une demande ne dit jamais tout. Avec chaque aperçu et chaque changement fusionné, vous recevez les choix de goût que l'agent a faits seul : ce qu'il a choisi, les autres options, et pourquoi. Cinq au plus, jamais de technique. Pour en changer un, son numéro et quelques mots suffisent ; sans réponse, le travail continue.
 
 ## Le bon modèle pour chaque tâche
 
@@ -336,7 +337,7 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 
 ## Quoi de neuf
 
-**v0.22.0**, 27 décembre 2026 : vos goûts sont retenus à partir de ce que vous refusez, une leçon est rejouée avant de devenir une règle, l'agent dit ce qui manque à une demande incomplète, et GitHub protège lui-même votre branche principale.
+**v0.23.0**, 27 décembre 2026 : avec chaque résultat, l'agent liste les choix de goût qu'il a faits sans vous, avec les options écartées. Vous changez ceux qui ne vous plaisent pas, et il retient pourquoi.
 
 Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 
