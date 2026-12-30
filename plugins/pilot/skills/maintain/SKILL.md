@@ -1,7 +1,7 @@
 ---
 name: maintain
 description: Run one upkeep pass on a repository between or during versions — root causes of flaky tests, dead code, stale docs, expired exceptions, slow checks, oversized bundles — as a few small PRs that go through the normal Codex loop. Made to run on a schedule. Use with "/pilot:maintain", "/pilot:maintain <topic>", or to set up the weekly run.
-argument-hint: "[topic: security | models | flaky | dead-code | docs | exceptions | speed | size]"
+argument-hint: "[topic: security | models | flaky | dead-code | docs | exceptions | speed | size | hosting]"
 ---
 
 # Maintenance pass
@@ -35,6 +35,7 @@ Take the topic given, or go down this list and keep the one or two with the clea
 | `docs`, versions | `node scripts/pilot/release.mjs status` lists something, or the README describes an older version | the README is true for the current version; a missing tag or release goes to the owner (`../release/SKILL.md`), never published by this pass |
 | `docs`, instruction files | in `CLAUDE.md`, `AGENTS.md` or a profile: a rule said twice, contradicted elsewhere, already enforced by a check, or a step-by-step recipe where the expected result is enough | the file is shorter and the PR gives one reason per line removed |
 | `size` | bundle or app size against the goal | the goal is met, with the figures |
+| `hosting` | among the last twenty deployments of a site, some come from commits that touched none of its paths ("Web hosting" in `PROJECT.md`) | the setting of `../../reference/web-hosting.md` is in place and proved both ways; the PR and any change to the hosting account wait for the owner |
 
 Nothing with evidence: say so and end. An empty pass is a good result; never invent work to fill it.
 

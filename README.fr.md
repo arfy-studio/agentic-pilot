@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [v0.23.0](CHANGELOG.md)
+[English](README.md) · **Français** · [v0.24.0](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -258,6 +258,16 @@ Pour les sites web. `/pilot:seo` regarde où en est votre site, à partir de vos
 
 Ce dont on est sûr, ce qui n'est qu'un usage courant, et ce qu'on n'a pas gardé : [`reference/seo.md`](plugins/pilot/reference/seo.md) (en anglais).
 
+## Une facture d'hébergement sans builds inutiles
+
+Votre site et votre app partagent un dépôt ? Beaucoup d'hébergeurs reconstruisent le site à chaque envoi de code, même quand seule l'app a changé, et facturent chaque build. Dans un projet qui met un site en ligne, pilot :
+
+- **regarde les vrais déploiements**, car une option activée peut ne rien éviter du tout ;
+- **liste ce dont le site dépend**, et propose le réglage qui ne le reconstruit que si l'un de ces fichiers change. Pour Vercel, la commande est prête ; Netlify, Cloudflare et Coolify ont leur propre réglage ;
+- **vérifie dans les deux sens** : un changement de l'app ne construit rien, un changement du site est bien en ligne.
+
+Il ne touche jamais à votre compte d'hébergement sans votre accord. Détails : [`reference/web-hosting.md`](plugins/pilot/reference/web-hosting.md) (en anglais).
+
 ## Des versions qu'on peut retracer
 
 Quelle version est en ligne, que contient-elle, et quel commit est-ce ? Pour chaque version, pilot garde quatre choses d'accord entre elles :
@@ -293,7 +303,7 @@ Vous tapez `setup`, `start`, `ask` et `seo`. Le pilote et ses chantiers appellen
 | `/pilot:acceptance X.Y.Z` | recette, build, bêta, soumission, publication |
 | `/pilot:release X.Y.Z` | décrire une version dans le journal des versions et le README, puis créer son tag et sa release GitHub ; `history` le fait pour les versions passées |
 | `/pilot:learn X.Y.Z` | transformer les refus de la version en règles dans les profils d'agents, ou en contrôles quand ils se répètent (fin de version) |
-| `/pilot:maintain` | faire un passage d'entretien, une fois ou chaque semaine : tests instables, code mort, docs périmées, exceptions expirées, vérifications lentes |
+| `/pilot:maintain` | faire un passage d'entretien, une fois ou chaque semaine : tests instables, code mort, docs périmées, exceptions expirées, vérifications lentes, builds de site inutiles |
 | `/pilot:dashboard X.Y.Z` | suivre la version comme un pipeline en direct : étapes, chantiers, tests, bugs, reste à faire ; le partager, l'exporter ou le publier sur GitHub Pages |
 | `/pilot:disk-cleanup` | vérifier l'espace disque et retirer ce qui est régénérable et inutilisé, par le modèle le moins cher |
 | `/pilot:catch-up` | se remettre à jour dans un dépôt |
@@ -337,7 +347,7 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 
 ## Quoi de neuf
 
-**v0.23.0**, 27 décembre 2026 : avec chaque résultat, l'agent liste les choix de goût qu'il a faits sans vous, avec les options écartées. Vous changez ceux qui ne vous plaisent pas, et il retient pourquoi.
+**v0.24.0**, 30 décembre 2026 : si votre site partage un dépôt avec une app, pilot vérifie que votre hébergeur ne reconstruit pas, et ne facture pas, le site chaque fois que l'app change. Le réglage pour Vercel est prêt.
 
 Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 

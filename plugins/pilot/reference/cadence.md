@@ -58,6 +58,7 @@ What the first measurement showed (one mobile app, six days, 126 merged PRs): 39
 - Private repositories pay per minute past the included quota, and each job is rounded up to the minute: tiny jobs (classifiers, verdicts) cost a full minute each run.
 - Cut the number of runs first (§2), then the jobs per run (targeted CI).
 - To reach zero: a self-hosted runner on the team's always-on machine (free on private repositories).
+- A website host bills its builds apart from CI, often at every push to the repository: `web-hosting.md`.
 
 ### Self-hosted runner on the team's Mac
 
