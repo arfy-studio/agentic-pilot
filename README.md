@@ -1,6 +1,6 @@
 # agentic-pilot
 
-**English** · [Français](README.fr.md) · [v0.23.0](CHANGELOG.md)
+**English** · [Français](README.fr.md) · [v0.24.0](CHANGELOG.md)
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
@@ -258,6 +258,16 @@ For websites. `/pilot:seo` looks at how your site is doing, from your real searc
 
 What we are sure of, what is only common practice, and what we did not keep: [`reference/seo.md`](plugins/pilot/reference/seo.md).
 
+## A hosting bill without useless builds
+
+Your site and your app share a repository? Many hosts rebuild the site at every push, even when only the app changed, and bill each build. In a project that deploys a site, pilot:
+
+- **looks at the real deployments**, because an option that is on may skip nothing;
+- **lists what the site depends on**, and proposes the setting that rebuilds it only when one of those files changes. For Vercel the command is ready; Netlify, Cloudflare and Coolify have their own setting;
+- **proves both directions**: a change to the app builds nothing, a change to the site is online.
+
+It never touches your hosting account without your OK. Details: [`reference/web-hosting.md`](plugins/pilot/reference/web-hosting.md).
+
 ## Versions that can be traced
 
 Which version is out, what is in it, and which commit is it? For each version, pilot keeps four things in agreement:
@@ -293,7 +303,7 @@ You type `setup`, `start`, `ask` and `seo`. The pilot and its workstreams call m
 | `/pilot:acceptance X.Y.Z` | acceptance, build, beta, submission, release |
 | `/pilot:release X.Y.Z` | describe a version in the changelog and the README, then create its tag and its GitHub Release; `history` does it for past versions |
 | `/pilot:learn X.Y.Z` | turn the version's refusals into rules in the agent profiles, or into checks when they repeat (end of version) |
-| `/pilot:maintain` | run an upkeep pass, once or every week: flaky tests, dead code, stale docs, expired exceptions, known flaws, slow checks |
+| `/pilot:maintain` | run an upkeep pass, once or every week: flaky tests, dead code, stale docs, expired exceptions, known flaws, slow checks, useless site builds |
 | `/pilot:dashboard X.Y.Z` | follow the version as a live pipeline: stages, workstreams, tests, bugs, what is left; share or export it, or publish it on GitHub Pages |
 | `/pilot:disk-cleanup` | check free disk space and remove what is regenerable and unused, through the cheapest model |
 | `/pilot:catch-up` | get back up to speed in a repository |
@@ -337,7 +347,7 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 
 ## What's new
 
-**v0.23.0**, 2026-12-27: with each result, the agent lists the choices of taste it made without you, with the options it set aside. You change the ones you don't like, and it remembers why.
+**v0.24.0**, 2026-12-30: if your site shares a repository with an app, pilot checks that your host does not rebuild, and bill, the site each time the app changes. The setting for Vercel is ready.
 
 What each version contains: [CHANGELOG.md](CHANGELOG.md), or the [releases](https://github.com/arfy-studio/agentic-pilot/releases). To update, use your agent's line in [Get started](#1-once-on-your-computer); a project already set up receives the new files at its next `/pilot:start`.
 

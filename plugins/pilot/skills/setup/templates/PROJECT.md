@@ -81,6 +81,12 @@ Machine: … · cache: cold | warm
 ## Services
 - Analytics: … · Payments: … · Database: … (production forbidden without the owner's OK) · Feature flags: …
 
+## Web hosting
+<!-- Only if a website is deployed from this repository. web-hosting.md in the plugin. One line per site. -->
+| Site | Host | Root directory | Rebuilt only when these change | Checked |
+|---|---|---|---|---|
+| … | Vercel, Netlify, Cloudflare, Coolify… | … | … (its folder, the packages it imports, the lockfile) | YYYY-MM-DD |
+
 ## Design
 - Live mockups: <design tool links>
 - Frozen export in the repo: `design/` (updated only by `design` PRs)

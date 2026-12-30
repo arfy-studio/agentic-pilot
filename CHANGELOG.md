@@ -6,6 +6,25 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.24.0 · A site is rebuilt only when it changes (2026-12-30)
+
+Many hosts rebuild a website at every push, even when only the app next to it changed, and bill each build. pilot now checks this in every project that deploys a site, and has the setting ready. It is text and one line of configuration: it works with every agent.
+
+### Added
+- [`web-hosting.md`](plugins/pilot/reference/web-hosting.md): how to find out what the bill comes from, and how to build only when the site changes, on Vercel first, then Netlify, Cloudflare and Coolify.
+- For Vercel, a ready-made command that does not lose a change to the site when several commits are pushed together, and builds when it is not sure.
+- "Web hosting" in `PROJECT.md`: for each site, the paths that rebuild it.
+- `/pilot:maintain hosting`: looks for deployments that had no reason to happen.
+
+### Changed
+- `/pilot:setup` checks this for a website, and `/pilot:start` does it once for a project already set up. Nothing changes on your hosting account without your OK.
+
+### Checked
+- The Vercel command, on real Git repositories downloaded the way Vercel does it (last ten commits): eight cases, run at every pull request.
+
+### Not tested yet
+- The command on Vercel itself, and the settings of the other hosts, which come from their documentation.
+
 ## v0.23.0 · The choices you didn't make (2026-12-27)
 
 A request never says everything. When an agent settles a visible detail by itself, you now hear about it with the result, instead of finding it later. Everything here is text: nothing depends on which agent you use.

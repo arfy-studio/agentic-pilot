@@ -36,6 +36,7 @@ Every rule here comes from a real incident while shipping production mobile apps
 - **Manual task for the owner**: one verified step per message, with what they should see on screen, and "stop and send a screenshot if it differs". A command or menu path is only given if the session that owns the code verified it. An unverified command once disabled a capability on two app identifiers.
 - **Production** (database, flags, remote config, payments, stores): never without the owner's explicit approval in the conversation.
 - **Expiring secrets** (e.g. Sign in with Apple client secrets): record the expiry date and set a reminder two weeks before.
+- **The app rebuilt the website**: an app and its site shared a repository, and every push to the app rebuilt the site. Builds were over 90 % of the hosting bill, serving the pages about 1 %. The host's "skip unaffected projects" option was on and skipped nothing. The rule: a site names the paths that rebuild it, and the list of deployments proves it, not the option (`web-hosting.md`).
 
 ## Review and evidence
 
