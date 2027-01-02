@@ -44,7 +44,9 @@ export function mask(text) {
   return String(text ?? "")
     .replace(/-----BEGIN[\s\S]*?(-----END[^-]*-----|$)/g, "[masked]")
     .replace(/(:\/\/[^\s:/@]+:)[^\s@]+@/g, "$1[masked]@")
-    .replace(/\b(sk[-_]|pk_|rk_|gh[opsu]_|github_pat_|glpat-|xox[a-z]-|whsec_|sbp_|sb_secret_|re_|npm_|shpat_|AKIA|ASIA|AIza|ya29\.)(?=[\w.-]*\d)[\w.-]{12,}/g, "$1[masked]")
+    .replace(/\b(sk[-_](?:live|test|proj|ant|svcacct|admin)[-_]|rk_(?:live|test)_|gh[oprsu]_|github_pat_|glpat-|xox[a-z]-|whsec_|sbp_|sb_secret_|shpat_|AKIA|ASIA|AIza|ya29\.)[\w.-]{12,}/g, "$1[masked]")
+    // These prefixes also start ordinary names (npm_config_registry): a digit or a long run of letters gives the key away.
+    .replace(/\b(sk[-_]|pk_|rk_|re_|npm_|hf_)(?=[\w.-]*\d|[A-Za-z]{20})[\w.-]{12,}/g, "$1[masked]")
     .replace(/\beyJ[\w-]{10,}(\.[\w-]+)*/g, "[masked]")
     .replace(/\b([\w-]*(?:secret|token|passw(?:or)?d|api[_-]?key|private[_-]?key)[\w-]*["']?\s*[:=]\s*["']?)(?!\[masked\])(?=[^\s"',;]*\d|[^\s"',;]{20})[^\s"',;]{8,}/gi, "$1[masked]")
     .replace(/\b(?=(?:\w*\d){2})(?=\w*[a-z])(?=\w*[A-Z])\w{24,}\b/g, "[masked]")
@@ -732,7 +734,7 @@ function status(opts) {
   const local = readdirSync(work).filter((f) => /^SECURITY-GATE-.*\.json$/.test(f)).map((f) => join(work, f));
   const code = codeId(opts.sha);
   const markers = [...names, ...local].map((f) => parse(typeof f === "string" ? (existsSync(f) ? readFileSync(f, "utf8") : "") : f.text))
-    .filter((m) => m?.kind === "pilot-security-gate" && m.schema === 1 && stages.includes(m.stage) && m.verdict in EXIT && SHA.test(m.sha ?? "") && (m.sha === opts.sha || codeId(m.sha) === code))
+    .filter((m) => m?.kind === "pilot-security-gate" && m.schema === 1 && stages.includes(m.stage) && Object.hasOwn(EXIT, m.verdict) && SHA.test(m.sha ?? "") && (m.sha === opts.sha || codeId(m.sha) === code))
     .sort((a, b) => String(b.checked_at).localeCompare(String(a.checked_at)));
   const m = markers[0];
   if (!m) { console.log(`✗ ${opts.sha.slice(0, 7)}: no security gate on this code (${stages.join(", ")})`); return 1; }

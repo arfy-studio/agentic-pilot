@@ -203,6 +203,8 @@ test("SQL that deserves a look first", () => {
 });
 
 test("evidence typed by hand is masked, and ordinary text is not", () => {
+  const letters = "abcdefghijKLMNOPQRSTuvwxyzABCDEFGHIJ"; // a valid key may hold no digit
+  for (const prefix of ["ghp", "ghr", "github_pat", "npm", "sk_live", "re"]) assert.ok(!mask(`x ${prefix}_${letters} y`).includes(letters), prefix);
   for (const s of [FAKE, "sk-proj-abcdefgh12345678", "postgres://u:p4ssw0rd@host/db", "password: hunter2hunter2", "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc"]) assert.match(mask(`x ${s} y`), /\[masked\]/, s);
-  for (const s of ["read src/auth/session.ts:12, no secret: nothing sent", `commit ${"a1".repeat(20)}`, "release 2026-12-30, GHSA-35jh-r3h4-6jhm", "git grep -n SECRET: 0 lines"]) assert.equal(mask(s), s);
+  for (const s of ["read src/auth/session.ts:12, no secret: nothing sent", `commit ${"a1".repeat(20)}`, "release 2026-12-30, GHSA-35jh-r3h4-6jhm", "git grep -n SECRET: 0 lines", "npm_config_registry is not set"]) assert.equal(mask(s), s);
 });
