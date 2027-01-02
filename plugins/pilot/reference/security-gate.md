@@ -124,7 +124,7 @@ Only the owner accepts a risk, in writing. **An agent never creates one, extends
 | `GHSA-xxxx-xxxx-xxxx-1a2b3c` | the flawed function is never called | until the update in vX.Y.Z | vX.Y.Z, or a full commit SHA | YYYY-MM-DD | "yes, for this version" (YYYY-MM-DD) |
 
 - A row that is expired, incomplete, or written for another version or commit does not count, and the report says so.
-- **The candidate stays the same commit.** The exception is merged on the base afterwards: `--risks-at <sha of that merge>` reads it there.
+- **The candidate stays the same commit.** The exception is merged on the base afterwards: `--risks-at <sha of that merge>` reads it there. Not on a PR: there, exceptions are read at `--base` only, so pass the new commit of the base.
 - `node scripts/pilot/security-gate.mjs risks` lists those that are expired or incomplete.
 
 ## 7. What it leaves

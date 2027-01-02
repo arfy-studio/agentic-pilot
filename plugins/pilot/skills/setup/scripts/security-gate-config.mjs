@@ -161,7 +161,7 @@ export function coversTag(conditions, tag) {
   const matches = (p) => {
     if (p === "~ALL") return true;
     if (/[[\]{}\\]/.test(p) || p.startsWith("~")) return null;
-    const source = p.split(/(\*\*\/?|\*|\?)/).map((x) => ({ "**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]" })[x] ?? x.replace(/[.+^$()|]/g, "\\$&")).join("");
+    const source = p.split(/(\*\*\/?|\*|\?)/).map((x) => ({ "**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]" })[x] ?? x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("");
     return new RegExp(`^${source}$`).test(`refs/tags/${tag}`);
   };
   const any = (patterns) => { const all = patterns.map(matches); return all.includes(true) ? true : all.includes(null) ? null : false; };

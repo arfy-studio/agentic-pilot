@@ -64,7 +64,7 @@ test("exceptions: valid, expired, another commit, incomplete, brought by the pul
   const p = project(t, site);
   const head = p.commit({ ...files, "docs/SECURITY.md": table(row()) });
   assert.equal(p.run(head, ["--stage", "pr", "--base", p.sha], env).marker.verdict, "blocked");
-  assert.match(p.gate(["run", "--sha", head, "--stage", "pr", "--base", p.sha, "--risks-at", head], env).err, /without the change under review/);
+  assert.match(p.gate(["run", "--sha", head, "--stage", "pr", "--base", p.sha, "--risks-at", head], env).err, /read at --base only/);
 
   // Accepted after the candidate was built: the candidate keeps its commit.
   const q = project(t, files);
