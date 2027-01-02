@@ -30,9 +30,10 @@ What this project protects, from whom, and what it accepts. Builders read it bef
 - Production credentials within reach of an agent: none | …
 
 ## Accepted risks
-<!-- Known and accepted by the owner: not a finding, unless the reason no longer holds. -->
-| Risk | Why it is acceptable | Limit | Owner's OK (date) |
-|---|---|---|---|
+<!-- Known and accepted by the owner, never by an agent. Read by scripts/pilot/security-gate.mjs: a row that is expired, incomplete, or for another version or commit does not count.
+Finding: the identifier in the report of the gate. Applies to: vX.Y.Z or a full commit SHA. Expires: YYYY-MM-DD. -->
+| Finding | Why it is acceptable | Limit | Applies to | Expires | Owner's words (date) |
+|---|---|---|---|---|---|
 
 ## Out of scope
 - … (an attacker who already controls the user's unlocked device)

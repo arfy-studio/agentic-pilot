@@ -6,6 +6,39 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.25.0 · A security gate, a playbook and checklists (2027-01-02)
+
+A version can leave straight from `main`, without a release branch, and a check tied to a branch name misses it. pilot now has a security gate that takes a commit, not a branch: before a sensitive pull request is merged, on each release candidate, and before each submission or production deploy. It only reads: no attack, no scan of a live service. With it come the reasons and the sources, and a short list for each moment. It is two scripts and text, the same for every agent.
+
+### Added
+- `security-gate.mjs`, installed in your project: it runs the secret and dependency scanners, finds what kind of project it is (mobile, web, backend, AI, or several), and lists what a reader must still check, with where to look. A static site gets a light version.
+- It also reads what can turn a repository against its owner: workflows (actions that can change, outside code or text with the repository's rights, missing permissions, tools without a version), package managers whose protections are off, packages that start to run a script when installed, MCP servers without a version, characters nobody sees, and Supabase's older keys.
+- From the candidate on, it reads GitHub's settings with `gh`: protected branch, bypass list, secret scanning, Dependabot, tags and releases. It never changes one, and a setting it cannot read is "not verified".
+- A clear verdict: pass, pass with accepted risks, needs review, or blocked. A tool that is missing, or a check nobody did, is written "not verified", never "pass".
+- A report for people and a small JSON file for tools, for each release. By default they hold only the verdict and the figures, because a public repository must not describe an open flaw.
+- [`security-playbook.md`](plugins/pilot/reference/security-playbook.md): what to protect and why, for the repository, the packages, the agents, mobile, web, AI features, accounts, and the day something goes wrong. 56 numbered sources, read again for this version.
+- [`security-checklists.md`](plugins/pilot/reference/security-checklists.md): a new repository, every pull request, every release, every month. What only you can do is marked.
+- [`security-gate.md`](plugins/pilot/reference/security-gate.md): what is checked, what blocks, what counts as evidence.
+
+### Changed
+- `/pilot:acceptance` runs it on the candidate and again just before asking for your OK. `/pilot:fix-review` runs it on a sensitive pull request before you are asked. Your OK is still needed, whatever the verdict.
+- Git hooks, editor tasks and development containers can start a program by themselves: changing one now needs your OK before the merge.
+- A risk you accept now says what it applies to and when it expires. Once expired, or for another version, it no longer counts, and `/pilot:maintain` tells you.
+
+### What to do
+- A project already set up receives the scripts at its next `/pilot:start`, in a small pull request that you approve. Risks you accepted earlier have no expiry date: you will be asked for one, and they do not count for this check until then.
+
+### Security
+- Two alerts of GitHub's code scanning in the dashboard and the release script. Reading the code, we found no way to use them; the lines are now stricter.
+
+### Checked
+- 41 tests on temporary projects, run at every pull request. The secret scan was also tried with the real gitleaks: it finds a key typed while resolving a merge conflict, which gitleaks alone misses by default.
+
+### Not tested yet
+- The dependency scan with the real OSV service: its answers are simulated in the tests, in the format of its source code.
+- The reading of GitHub's settings was tried on this repository only.
+- A full version shipped with the gate, and its reading steps with each agent.
+
 ## v0.24.1 · Workflows with fixed versions and fewer rights (2027-01-02)
 
 A workflow runs programs written by others, with access to your repository. This version fixes what each one runs and what it may do, here and in the projects that use pilot. It is configuration and text: it works with every agent.

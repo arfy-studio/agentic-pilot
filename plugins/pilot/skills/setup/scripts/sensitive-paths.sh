@@ -23,6 +23,7 @@ patterns=(
   '.mcp.json' '*/.mcp.json' '.codex/' '*/.codex/*' '.opencode/' '*/.opencode/*' '*opencode.json' '*opencode.jsonc'
   '.grok/' '*/.grok/*' '.cursor/' '*/.cursor/*' '.cursorrules' '.gemini/' '*/.gemini/*' 'GEMINI.md' '*/GEMINI.md' '.agent/' '*/.agent/*'
   '.github/copilot/' '.github/copilot-instructions.md' '.github/instructions/' '.github/agents/' '.github/skills/' '.github/hooks/'
+  '.vscode/tasks.json' '.vscode/mcp.json' '.vscode/settings.json' '.husky/' '.githooks/' '.devcontainer/' 'lefthook.y*ml'
   '.gitleaks.toml' '.gitleaksignore' '*osv-scanner.toml'
 )
 

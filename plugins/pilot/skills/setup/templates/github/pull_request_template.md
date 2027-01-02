@@ -27,6 +27,7 @@ Closes #
 <!-- Files listed by `bash scripts/pilot/sensitive-paths.sh <base> <sha>`. None: write "nothing sensitive". -->
 - Sensitive areas touched: …
 - Refusal tests (the forbidden thing, tried and refused): …
+- Security gate, if a sensitive area is touched: `pr` · SHA … · verdict · figures · what was not verified (public repository: no detail of a flaw)
 - Files or data deleted: none | … (why)
 - AI feature: none | … (cases, runs, share that passes every time, model and version)
 - New packages, skills, MCP servers or hooks: none | … (why, publisher, version)
