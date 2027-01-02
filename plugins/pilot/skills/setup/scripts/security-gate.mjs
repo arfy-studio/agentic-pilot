@@ -689,7 +689,7 @@ function record(opts, [id, status]) {
   const ctx = context(opts);
   // Only what the script leaves open can be filled by hand: a scanner's result cannot be rewritten.
   const scans = ["secrets", "dependencies"];
-  const known = [...scans, "new-packages", "guardrails", ...(ctx.delta ? ["change"] : ["github-settings"]), ...(ctx.info.types.length ? [] : ["project-type"]), ...asked(ctx.info).map((c) => c.id)];
+  const known = [...scans, "new-packages", "guardrails", ...(ctx.delta ? ["change"] : ["github-settings"]), ...(ctx.info.types.length ? [] : ["project-type"]), ...(ctx.info.light ? ["web-headers"] : []), ...asked(ctx.info).map((c) => c.id)];
   const data = load(ctx.results), old = data.checks[id];
   // What was recorded can always be withdrawn, even if this run no longer asks for that reading.
   if (!known.includes(id) && !(status === "clear" && old)) refuse(`no open check "${id}" at this stage: ${known.join(", ")}`);
