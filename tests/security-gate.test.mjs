@@ -43,6 +43,12 @@ test("a static site gets the light check", (t) => {
   assert.doesNotMatch(r.report, /server-access|web-forms/);
   p.readAll(p.sha);
   assert.equal(p.run(p.sha).marker.verdict, "pass");
+  // A name outside the host's configuration, or in a comment, proves nothing.
+  const names = "Content-Security-Policy Strict-Transport-Security X-Frame-Options X-Content-Type-Options Referrer-Policy";
+  const none = project(t, { "index.html": "x", "tests/a.js": `// ${names}` });
+  assert.match(none.run(none.sha).report, /web-headers · not verified · no hosting configuration/);
+  const comment = project(t, { "index.html": "x", "netlify.toml": `# ${names}\n` });
+  assert.match(comment.run(comment.sha).report, /web-headers-missing/);
   const form = project(t, { ...site, "contact.html": "<form method=post>" });
   assert.match(form.run(form.sha).report, /web-forms · not verified/);
 });

@@ -428,11 +428,18 @@ function checkEnvFiles(ctx) {
 }
 
 const HEADERS = { CSP: "[Cc]ontent-[Ss]ecurity-[Pp]olicy|contentSecurityPolicy", HSTS: "[Ss]trict-[Tt]ransport-[Ss]ecurity", framing: "[Xx]-[Ff]rame-[Oo]ptions|frame-ancestors", "X-Content-Type-Options": "[Xx]-[Cc]ontent-[Tt]ype-[Oo]ptions", "Referrer-Policy": "[Rr]eferrer-[Pp]olicy" };
+// Where a host or a server reads its headers. A name in a test or a page of text proves nothing.
+const HOSTING = /(^|\/)(_headers|_worker\.[jt]s|vercel\.(json|ts)|netlify\.toml|firebase\.json|staticwebapp\.config\.json|wrangler\.(toml|jsonc?)|Caddyfile|\.htaccess|(next|nuxt|astro|svelte|vite)\.config\.\w+|(middleware|proxy)\.[jt]s|[\w.-]*nginx[\w.-]*|[\w.-]+\.conf)$/;
 function headers(ctx) {
-  const missing = Object.keys(HEADERS).filter((h) => !grep(ctx.sha, HEADERS[h]).length);
-  if (!ctx.info.light) return { note: missing.length ? `not found anywhere: ${missing.join(", ")}` : "all five names appear in the code; read their values" };
-  return { check: done("web-headers", missing.length ? `not found in the configuration: ${missing.join(", ")}` : "the five headers are in the configuration"),
-    findings: missing.length ? [{ id: "web-headers-missing", check: "web-headers", severity: "medium", at: "hosting configuration", evidence: `git grep: no ${missing.join(", ")}`, fix: "Set them in the host's configuration, unless the host already does." }] : [] };
+  const files = ctx.info.files.filter((f) => HOSTING.test(f) && !isNoise(f) && !/(^|\/)(tests?|__tests__)\//.test(f));
+  const text = files.map((f) => show(ctx.sha, f) ?? "").join("\n").split("\n").filter((l) => !/^\s*(#|\/\/|\/?\*(?!\s*$|\/?$))/.test(l)).join("\n");
+  const missing = Object.keys(HEADERS).filter((h) => !new RegExp(HEADERS[h]).test(text));
+  const where = files.length ? `in ${list(files, 4)}` : "no hosting configuration in the repository";
+  if (!ctx.info.light) return { note: !files.length ? where : missing.length ? `${where}: no ${missing.join(", ")}` : `${where}: all five names appear; read their values` };
+  // The host may set them in its own dashboard: nobody knows from here.
+  if (!files.length) return { check: open("web-headers", where, { ask: REVIEWS.find((c) => c.id === "web-headers").ask, sensitive: false }) };
+  return { check: done("web-headers", missing.length ? `not found ${where}: ${missing.join(", ")}` : `the five headers are named ${where}`),
+    findings: missing.length ? [{ id: "web-headers-missing", check: "web-headers", severity: "medium", at: files[0], evidence: `git show: no ${missing.join(", ")} ${where}`, fix: "Set them there, unless the host already does." }] : [] };
 }
 
 // Tables, functions, views and policies that deserve a look first. Hints, not findings:
@@ -577,10 +584,10 @@ function context(opts) {
 const load = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { checks: {}, withdrawn: [] });
 
 function acceptedRisks(ctx) {
+  // The change under review cannot carry its own exception, not even in an earlier commit.
+  if (ctx.delta && ctx.opts["risks-at"]) refuse("on a pull request, exceptions are read at --base only: once one is merged there, pass the new commit of the base");
   const at = ctx.opts["risks-at"] ?? (ctx.delta ? ctx.base : ctx.sha);
   if (ctx.opts["risks-at"]) commit(at, "--risks-at");
-  // The change under review cannot carry its own exception.
-  if (ctx.delta && git(["merge-base", "--is-ancestor", ctx.sha, at], { ok: true }) !== null) refuse("--risks-at must be a commit of the base, without the change under review");
   const applies = (r) => r.state === "valid" && (r.scope === ctx.sha || (ctx.version !== null && r.scope === ctx.version));
   return { at, rows: parseRisks(show(at, ctx.opts["risks-file"] ?? "docs/SECURITY.md")), applies };
 }
