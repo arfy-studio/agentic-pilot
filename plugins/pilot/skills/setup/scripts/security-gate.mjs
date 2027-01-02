@@ -307,9 +307,11 @@ function checkLockfiles(ctx) {
   const { info } = ctx;
   const need = { "package.json": ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb"], Gemfile: ["Gemfile.lock"], "composer.json": ["composer.lock"], Pipfile: ["Pipfile.lock"] };
   const all = new Set(info.files);
-  const covered = (file, locks) => { for (let d = posix.dirname(file); ; d = posix.dirname(d)) { if (locks.some((l) => all.has(posix.join(d, l)))) return true; if (d === ".") return false; } };
+  // A manifest that the change does not touch counts too when the change takes its lockfile away.
+  const old = new Set(ctx.delta ? zsplit(git(["ls-tree", "-r", "-z", "--full-tree", "--name-only", git(["merge-base", ctx.base, ctx.sha]).trim()])) : []);
+  const covered = (file, locks, all) => { for (let d = posix.dirname(file); ; d = posix.dirname(d)) { if (locks.some((l) => all.has(posix.join(d, l)))) return true; if (d === ".") return false; } };
   const empty = new Set(info.manifests.filter((m) => !m.names.length && !m.unreadable).map((m) => m.file));
-  const bare = info.used.filter((f) => inScope(ctx, f) && need[basename(f)] && !empty.has(f) && !covered(f, need[basename(f)]));
+  const bare = info.used.filter((f) => need[basename(f)] && !empty.has(f) && !covered(f, need[basename(f)], all) && (inScope(ctx, f) || covered(f, need[basename(f)], old)));
   return { check: done("lockfiles", bare.length ? "missing" : "every manifest has its lockfile, or no manifest"),
     findings: bare.map((f) => ({ id: `lockfile-${hash(f).slice(0, 6)}`, check: "lockfiles", severity: "medium", at: f, evidence: "git ls-tree: no lockfile next to it or above", fix: "Commit the lockfile, so that every machine installs the same packages." })) };
 }

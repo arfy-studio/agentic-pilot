@@ -36,6 +36,17 @@ test("a pull request that removes the lockfile of the actions, or a package, ans
   assert.match(pr(p.commit({ [lockfile]: "x", "package.json": {}, "package-lock.json": lock({}) })), /tool-without-version/);
 });
 
+test("a pull request that removes a lockfile answers for the manifests it covered", (t) => {
+  const manifest = { dependencies: { left: "1" } };
+  const p = project(t, { ...site, "package.json": manifest, "package-lock.json": lock({ left: "1.0.0" }), "old/package.json": manifest, "old/package-lock.json": lock({ left: "1.0.0" }) });
+  const report = (base, at) => p.run(at, ["--stage", "pr", "--base", base]).report;
+  const covered = p.commit({ "old/package-lock.json": null });
+  assert.doesNotMatch(report(p.sha, covered), /lockfile-[0-9a-f]{6}/, "the one above still covers it");
+  const bare = p.commit({ "package-lock.json": null });
+  for (const f of ["package\\.json", "old\\/package\\.json"]) assert.match(report(covered, bare), new RegExp(`lockfile-[0-9a-f]{6} · medium · ${f}`));
+  assert.doesNotMatch(report(bare, p.commit({ "about.html": "<h1>About</h1>" })), /lockfile-[0-9a-f]{6}/, "an old problem is not this change's doing");
+});
+
 test("the Git token left by checkout, step by step", () => {
   const two = workflow(`      - uses: actions/checkout@${SHA40}\n      - uses: actions/checkout@${SHA40}\n        with:\n          persist-credentials: false\n`);
   assert.deepEqual(rules(two), ["git-token-kept:low"]);
