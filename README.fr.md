@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [v0.24.0](CHANGELOG.md)
+[English](README.md) · **Français** · [Site web](https://pilot.arfy.ca) · [v0.24.0](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
