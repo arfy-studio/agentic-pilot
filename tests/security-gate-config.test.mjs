@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
-import { hiddenCharacters, installScripts, looseServers, looseTools, policyFlaws, repoOf, workflowFlaws } from "../plugins/pilot/skills/setup/scripts/security-gate-config.mjs";
+import { coversTag, hiddenCharacters, installScripts, looseServers, looseTools, policyFlaws, repoOf, workflowFlaws } from "../plugins/pilot/skills/setup/scripts/security-gate-config.mjs";
 import { project, lock, site } from "./gate-helpers.mjs";
 
 const SHA40 = "a".repeat(40);
@@ -102,6 +102,15 @@ test("the name of the GitHub repository", () => {
   assert.equal(repoOf(""), null);
 });
 
+test("which tags a ruleset covers", () => {
+  const of = (include, exclude = []) => coversTag({ ref_name: { include, exclude } }, "v1.2.3");
+  for (const p of ["~ALL", "refs/tags/v*", "refs/tags/**", "refs/tags/**/*", "refs/tags/v1.2.3", "refs/tags/v?.2.3"]) assert.equal(of([p]), true, p);
+  for (const p of ["refs/tags/x*", "refs/tags/v", "refs/tags/v1x2x3", "refs/tags/v/*"]) assert.equal(of([p]), false, p);
+  assert.equal(of(["~ALL"], ["refs/tags/v1*"]), false);
+  assert.equal(of(["refs/tags/v[0-9]*"]), null);
+  assert.equal(coversTag(undefined, "v1"), null);
+});
+
 test("install scripts in a lockfile", () => {
   assert.deepEqual(installScripts(JSON.stringify(lock({ a: "1", b: { version: "1", hasInstallScript: true } }))), ["b"]);
   assert.deepEqual(installScripts("not json"), []);
@@ -176,12 +185,13 @@ console.log(JSON.stringify(table[k]));`);
 const on = { status: "enabled" };
 const GOOD = {
   "": { private: false, default_branch: "main", security_and_analysis: { secret_scanning: on, secret_scanning_push_protection: on, dependabot_security_updates: on } },
-  "/rules/branches/main": ["pull_request", "required_status_checks", "non_fast_forward", "deletion"].map((type) => ({ type })),
+  "/rules/branches/main": ["pull_request", "required_status_checks", "non_fast_forward", "deletion"].map((type) => ({ type, ruleset_id: 1 })),
   "/rulesets": [{ id: 1, enforcement: "active" }, { id: 2, enforcement: "active" }],
   "/rulesets/1": { target: "branch", bypass_actors: [] },
-  "/rulesets/2": { target: "tag", rules: [{ type: "deletion" }, { type: "update" }] },
+  "/rulesets/2": { target: "tag", bypass_actors: [], conditions: { ref_name: { include: ["refs/tags/v*"], exclude: [] } }, rules: [{ type: "deletion" }, { type: "update" }] },
   "/private-vulnerability-reporting": { enabled: true },
-  "/releases/latest": { immutable: true },
+  "/releases/latest": { immutable: true, tag_name: "v1.2.3" },
+  "/branches/main": { protected: true, protection: { enabled: false } },
 };
 const withRepo = (t, table, files = {}) => { const p = project(t, { ...site, ".github/SECURITY.md": "x", ...files }); github(p, table); return p.run(p.sha, ["--repo", "acme/app"]); };
 
@@ -189,7 +199,7 @@ test("GitHub's settings: right, wrong, unreadable", (t) => {
   const good = withRepo(t, GOOD);
   assert.match(good.report, /github-settings · done · 9 right, 0 to fix/);
 
-  const bad = withRepo(t, { ...GOOD, "/rules/branches/main": [{ type: "deletion" }], "/rulesets/1": { target: "branch", bypass_actors: [{}] }, "/releases/latest": { immutable: false } });
+  const bad = withRepo(t, { ...GOOD, "/rules/branches/main": [{ type: "deletion", ruleset_id: 1 }], "/rulesets/1": { target: "branch", bypass_actors: [{}] }, "/releases/latest": { immutable: false, tag_name: "v1.2.3" } });
   assert.match(bad.report, /github-default-branch-protected/);
   assert.match(bad.report, /github-no-one-bypasses-the-branch-rules/);
   assert.match(bad.report, /github-releases-that-cannot-change/);
@@ -203,11 +213,19 @@ test("GitHub's settings: right, wrong, unreadable", (t) => {
 
   // One ruleset that cannot be opened: nobody knows who bypasses it.
   for (const target of [{}, { target: "branch" }]) {
-    const closed = withRepo(t, { ...GOOD, "/rulesets": [...GOOD["/rulesets"], { id: 3, enforcement: "active", ...target }] });
+    const closed = withRepo(t, { ...GOOD, "/rulesets": [...GOOD["/rulesets"], { id: 3, enforcement: "active", ...target }], "/rules/branches/main": [...GOOD["/rules/branches/main"], { type: "deletion", ruleset_id: 3 }] });
     assert.match(closed.report, /github-settings · not verified · .*no one bypasses/);
   }
-  const older = withRepo(t, { ...GOOD, "/rules/branches/main": [], "/branches/main": { protected: true } });
+  const older = withRepo(t, { ...GOOD, "/rules/branches/main": [{ type: "deletion", ruleset_id: 1 }], "/branches/main": { protected: true, protection: { enabled: true } } });
   assert.match(older.report, /github-settings · not verified · .*default branch protected/);
+
+  const other = withRepo(t, { ...GOOD, "/rulesets": [...GOOD["/rulesets"], { id: 3, enforcement: "active", target: "branch" }], "/rulesets/3": { target: "branch", bypass_actors: [{}] } });
+  assert.match(other.report, /github-settings · done/, "a ruleset of other branches");
+  const tag = (change) => withRepo(t, { ...GOOD, "/rulesets/2": { ...GOOD["/rulesets/2"], ...change } }).report;
+  assert.match(tag({ conditions: { ref_name: { include: ["refs/tags/scratch-*"], exclude: [] } } }), /github-version-tags-protected/);
+  assert.match(tag({ rules: [{ type: "deletion" }] }), /github-version-tags-protected/);
+  assert.match(tag({ bypass_actors: [{}] }), /github-version-tags-protected/);
+  assert.match(tag({ conditions: undefined }), /not verified · .*version tags protected/);
 
   assert.match(withRepo(t, {}).report, /github-settings · not verified/);
 });

@@ -153,6 +153,22 @@ export function hiddenCharacters(file, text) {
 
 export const repoOf = (url) => url?.trim().match(/(?:github\.com[:/]|\/git\/)([\w.-]+\/[\w.-]+?)(?:\.git)?\/?$/)?.[1] ?? null;
 
+// Does a ruleset apply to this tag? null when its conditions are missing or use a pattern
+// that this does not read.
+export function coversTag(conditions, tag) {
+  const names = conditions?.ref_name;
+  if (!Array.isArray(names?.include) || !Array.isArray(names.exclude)) return null;
+  const matches = (p) => {
+    if (p === "~ALL") return true;
+    if (/[[\]{}\\]/.test(p) || p.startsWith("~")) return null;
+    const source = p.split(/(\*\*\/?|\*|\?)/).map((x) => ({ "**/": "(?:.*/)?", "**": ".*", "*": "[^/]*", "?": "[^/]" })[x] ?? x.replace(/[.+^$()|]/g, "\\$&")).join("");
+    return new RegExp(`^${source}$`).test(`refs/tags/${tag}`);
+  };
+  const any = (patterns) => { const all = patterns.map(matches); return all.includes(true) ? true : all.includes(null) ? null : false; };
+  const out = any(names.exclude), into = any(names.include);
+  return out === true || into === false ? false : out === null || into === null ? null : true;
+}
+
 // Three answers for each setting: right, wrong (a finding), or not readable with this access.
 export function githubSettings(repo, { hasPolicy }) {
   const api = (path) => {
@@ -169,18 +185,20 @@ export function githubSettings(repo, { hasPolicy }) {
   const open = info.body.private === false, branch = info.body.default_branch;
 
   const rules = api(`/rules/branches/${encodeURIComponent(branch)}?per_page=100`);
-  const types = rules.ok ? rules.body.map((r) => r.type) : null;
+  const types = rules.ok ? rules.body.filter((r) => r.type !== "required_status_checks" || r.parameters?.required_status_checks?.length !== 0).map((r) => r.type) : null;
   const wanted = { pull_request: "a pull request", required_status_checks: "green checks", non_fast_forward: "no force push", deletion: "no deletion" };
   const lacks = types && Object.keys(wanted).filter((t) => !types.includes(t));
   // The older kind of protection is not in these rules, and only an administrator reads its detail.
-  const branchInfo = lacks?.length ? api(`/branches/${encodeURIComponent(branch)}`) : null;
-  const older = branchInfo && (!branchInfo.ok || branchInfo.body.protected !== false);
-  judge("default branch protected", !types ? null : !lacks.length ? true : older && !types.length ? null : false, "medium",
+  // It can complete a ruleset: what is missing here may be there.
+  const older = lacks?.length ? api(`/branches/${encodeURIComponent(branch)}`).body?.protection?.enabled !== false : false;
+  judge("default branch protected", !types ? null : !lacks.length ? true : older ? null : false, "medium",
     `${branch}: GitHub does not require ${(lacks ?? []).map((t) => wanted[t]).join(", ")}`, "Settings → Rules → Rulesets (setup, step 3), with the owner's OK. Refused on a private repository of a free plan: accept it in writing.");
 
   const sets = api("/rulesets?per_page=100");
-  const detail = sets.ok ? sets.body.filter((s) => s.enforcement === "active").map((s) => { const d = api(`/rulesets/${s.id}`); return { ok: d.ok, target: d.body?.target ?? s.target, ...(d.ok ? d.body : {}) }; }) : [];
-  const main = detail.filter((d) => !d.target || d.target === "branch");
+  const detail = sets.ok ? sets.body.filter((s) => s.enforcement === "active").map((s) => { const d = api(`/rulesets/${s.id}`); return { ok: d.ok, id: s.id, target: d.body?.target ?? s.target, ...(d.ok ? d.body : {}) }; }) : [];
+  // Only those that hold the default branch, when GitHub says which.
+  const holding = new Set(rules.ok ? rules.body.map((r) => r.ruleset_id) : []);
+  const main = detail.filter((d) => (!d.target || d.target === "branch") && (!rules.ok || holding.has(undefined) || holding.has(d.id)));
   const hidden = !sets.ok || main.some((d) => !Array.isArray(d.bypass_actors));
   if (!sets.ok || main.length) judge("no one bypasses the branch rules", main.some((d) => d.bypass_actors?.length) ? false : hidden ? null : true, "medium", "a ruleset has a bypass list that is not empty", "Empty it: an exception cancels the protection.");
 
@@ -198,8 +216,18 @@ export function githubSettings(repo, { hasPolicy }) {
   if (last.ok) {
     judge("releases that cannot change", typeof last.body.immutable === "boolean" ? last.body.immutable : null, "low", "the latest release can still be changed", "Settings → General → Releases → Enable release immutability: it applies to the next ones.");
     const tags = detail.filter((d) => !d.target || d.target === "tag");
-    const held = tags.some((d) => ["deletion", "update"].every((t) => d.rules?.some((r) => r.type === t)));
-    judge("version tags protected", held ? true : !sets.ok || tags.some((d) => !d.ok) ? null : false, "low", "a version tag can be moved or deleted", "Settings → Rules → New tag ruleset on v*: restrict updates and deletions.");
+    // Each of the two rules, by a ruleset that covers this tag and that nobody bypasses.
+    const holds = (type) => {
+      const all = tags.map((d) => {
+        if (!d.ok) return null;
+        if (!d.rules?.some((r) => r.type === type)) return false;
+        const covers = coversTag(d.conditions, last.body.tag_name ?? "");
+        return covers !== true ? covers : Array.isArray(d.bypass_actors) ? !d.bypass_actors.length : null;
+      });
+      return all.includes(true) ? true : !sets.ok || all.includes(null) ? null : false;
+    };
+    const held = [holds("deletion"), holds("update")];
+    judge("version tags protected", held.includes(false) ? false : held.includes(null) ? null : true, "low", `${last.body.tag_name}: this tag can be moved or deleted`, "Settings → Rules → New tag ruleset on v*: restrict updates and deletions.");
   }
   if (!last.ok && last.code !== 404) unread.push("releases"); // 404: none yet
   return { right, unread, findings };
