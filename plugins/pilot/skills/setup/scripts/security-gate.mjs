@@ -365,10 +365,10 @@ function checkConfig(ctx) {
   const groups = new Map();
   for (const f of info.files.filter((x) => inScope(ctx, x) && !/(^|\/)node_modules\//.test(x))) {
     const now = flaws(sha, f, (x) => suspects.has(x));
-    // What the same file already had on the base is not this change's doing.
-    const known = now.length && delta ? flaws(base, f).map((x) => `${x.rule}:${x.detail}`) : [];
+    // What the same file already had on the base is not this change's doing, unless it became worse.
+    const known = now.length && delta ? flaws(base, f) : [];
     for (const x of now) {
-      const k = known.indexOf(`${x.rule}:${x.detail}`);
+      const k = known.findIndex((b) => b.rule === x.rule && b.detail === x.detail && SEVERITIES.indexOf(b.severity) <= SEVERITIES.indexOf(x.severity));
       if (k >= 0) { known.splice(k, 1); continue; }
       const key = `${f}:${x.rule}:${x.severity}`;
       if (!groups.has(key)) groups.set(key, { ...x, file: f, details: [] });
@@ -492,7 +492,9 @@ function reviews(ctx) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 export function parseRisks(text) {
-  const section = (text ?? "").replace(/<!--[\s\S]*?-->/g, "").split(/^#{1,6}\s+/m).find((s) => /^accepted risks\s*$/im.test(s.split("\n")[0]));
+  // What a comment hides does not count, even when the comment is never closed.
+  const shown = (text ?? "").split("<!--").map((part, i) => (i === 0 ? part : part.includes("-->") ? part.slice(part.indexOf("-->") + 3) : "")).join(" ");
+  const section = shown.split(/^#{1,6}\s+/m).find((s) => /^accepted risks\s*$/im.test(s.split("\n")[0]));
   const rows = (section ?? "").split("\n").filter((l) => /^\s*\|/.test(l)).map((l) => l.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|").replace(/^`(.*)`$/, "$1")));
   if (rows.length < 3) return [];
   const col = (re) => rows[0].findIndex((h) => re.test(h));

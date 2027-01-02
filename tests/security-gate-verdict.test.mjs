@@ -83,6 +83,10 @@ test("risks lists what expired, and the older table without an expiry", (t) => {
   const old = parseRisks("## Accepted risks\n| Risk | Why it is acceptable | Limit | Owner's OK (date) |\n|---|---|---|---|\n| No rate limit | small | 100 users | ok (2026-01-01) |\n");
   assert.equal(old[0].state, "incomplete");
   assert.deepEqual(parseRisks("## Accepted risks\n| a | b |\n|---|---|\n"), []);
+  const row = (id) => `| ${id} | w | l | v1.0.0 | ${day(3)} | ok |\n`;
+  const rows = (between) => parseRisks(`## Accepted risks\n<!-- how -->\n| Finding | Why | Limit | Applies to | Expires | Owner |\n|---|---|---|---|---|---|\n${row("a-1")}${between}${row("a-2")}`).map((r) => r.id);
+  assert.deepEqual(rows("<!-- note -->\n").length, 2);
+  assert.deepEqual(rows("<!-- never closed\n"), ["a-1"], "a hidden row does not count");
 });
 
 test("the marker has the documented fields, and the report sits next to it", (t) => {

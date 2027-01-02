@@ -119,6 +119,17 @@ test("on a pull request, only what it adds", (t) => {
   assert.match(p.run(sha).report, /old\.yml/, "the candidate reads them all");
 });
 
+test("a flaw that the change makes worse is the change's", (t) => {
+  const on = (event) => workflow(`      - run: echo "\${{ github.event.pull_request.title }}"\n`, { on: event });
+  const p = project(t, { ...site, ".github/workflows/a.yml": on("pull_request") });
+  const sha = p.commit({ ".github/workflows/a.yml": on("pull_request_target") });
+  const r = p.run(sha, ["--stage", "pr", "--base", p.sha]);
+  assert.equal(r.marker.counts.high, 1);
+  assert.equal(r.code, 1);
+  const back = p.commit({ ".github/workflows/a.yml": on("pull_request") });
+  assert.equal(p.run(back, ["--stage", "pr", "--base", sha]).marker.counts.medium, 0, "made better: nothing new");
+});
+
 test("a hidden character blocks, wherever it is", (t) => {
   const p = project(t, { ...site, "AGENTS.md": `Be kind.${String.fromCodePoint(0xE0041)}\n` });
   const r = p.run(p.sha);
@@ -189,6 +200,14 @@ test("GitHub's settings: right, wrong, unreadable", (t) => {
   assert.match(blind.report, /github-settings · not verified/);
   assert.match(blind.report, /push protection/);
   assert.match(blind.report, /no one bypasses/);
+
+  // One ruleset that cannot be opened: nobody knows who bypasses it.
+  for (const target of [{}, { target: "branch" }]) {
+    const closed = withRepo(t, { ...GOOD, "/rulesets": [...GOOD["/rulesets"], { id: 3, enforcement: "active", ...target }] });
+    assert.match(closed.report, /github-settings · not verified · .*no one bypasses/);
+  }
+  const older = withRepo(t, { ...GOOD, "/rules/branches/main": [], "/branches/main": { protected: true } });
+  assert.match(older.report, /github-settings · not verified · .*default branch protected/);
 
   assert.match(withRepo(t, {}).report, /github-settings · not verified/);
 });
