@@ -26,6 +26,16 @@ test("actions: a full SHA, a digest, a local path or the lockfile", () => {
   assert.deepEqual(rules(workflow("      # - uses: acme/build@v2\n")), []);
 });
 
+test("a pull request that removes the lockfile of the actions, or a package, answers for what it covered", (t) => {
+  const lockfile = ".github/workflows/actions.lock", ci = workflow("      - uses: acme/build@v2\n      - run: npx -y eslint .\n");
+  const p = project(t, { ...site, "package.json": { devDependencies: { eslint: "1" } }, "package-lock.json": lock({ eslint: "1.0.0" }), [lockfile]: "x", ".github/workflows/ci.yml": ci });
+  const pr = (at) => p.run(at, ["--stage", "pr", "--base", p.sha]).report;
+  assert.doesNotMatch(pr(p.commit({ ".github/workflows/ci.yml": `${ci}      - run: npm test\n` })), /action-not-pinned|tool-without-version/);
+  // The workflow itself is not touched by these two.
+  assert.match(pr(p.commit({ ".github/workflows/ci.yml": ci, [lockfile]: null })), /action-not-pinned-[0-9a-f]{6} · medium · \.github\/workflows\/ci\.yml/);
+  assert.match(pr(p.commit({ [lockfile]: "x", "package.json": {}, "package-lock.json": lock({}) })), /tool-without-version/);
+});
+
 test("the Git token left by checkout, step by step", () => {
   const two = workflow(`      - uses: actions/checkout@${SHA40}\n      - uses: actions/checkout@${SHA40}\n        with:\n          persist-credentials: false\n`);
   assert.deepEqual(rules(two), ["git-token-kept:low"]);

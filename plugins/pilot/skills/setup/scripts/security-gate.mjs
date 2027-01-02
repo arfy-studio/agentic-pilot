@@ -354,19 +354,21 @@ const CONFIG = {
 
 function checkConfig(ctx) {
   const { sha, base, delta, info } = ctx;
-  const deps = new Set(info.manifests.flatMap((m) => m.names));
-  const locked = info.files.includes(".github/workflows/actions.lock");
+  // Each side with its own packages and its own lockfile of actions: removing one can open what it covered.
+  const around = (i) => ({ deps: new Set(i.manifests.flatMap((m) => m.names)), locked: i.files.includes(".github/workflows/actions.lock") });
+  const from = delta ? git(["merge-base", base, sha]).trim() : null;
+  const head = around(info), before = from && around(describe(from));
   const suspects = new Set(zsplit(git(["grep", "-l", "-z", "-I", "-F", ...HIDDEN_BYTES.flatMap((c) => ["-e", c]), sha, "--", ":(top)"], { ok: true })).map((f) => f.slice(sha.length + 1)));
-  const flaws = (ref, f, has = () => true) => {
+  const flaws = (ref, f, side, has = () => true) => {
     const isConfig = isWorkflow(f) || isAction(f), text = isConfig || GUARDS.test(f) || isPolicy(f) || has(f) ? show(ref, f) : null;
     if (!text) return [];
-    return [...(isConfig ? workflowFlaws(text, { deps, locked, action: isAction(f) }) : GUARDS.test(f) ? looseServers(text) : []), ...(isPolicy(f) ? policyFlaws(text) : []), ...hiddenCharacters(f, text)];
+    return [...(isConfig ? workflowFlaws(text, { ...side, action: isAction(f) }) : GUARDS.test(f) ? looseServers(text) : []), ...(isPolicy(f) ? policyFlaws(text) : []), ...hiddenCharacters(f, text)];
   };
   const groups = new Map();
-  for (const f of info.files.filter((x) => inScope(ctx, x) && !/(^|\/)node_modules\//.test(x))) {
-    const now = flaws(sha, f, (x) => suspects.has(x));
+  for (const f of info.files.filter((x) => (inScope(ctx, x) || isWorkflow(x) || isAction(x)) && !/(^|\/)node_modules\//.test(x))) {
+    const now = flaws(sha, f, head, (x) => suspects.has(x));
     // What the same file already had on the base is not this change's doing, unless it became worse.
-    const known = now.length && delta ? flaws(base, f) : [];
+    const known = now.length && delta ? flaws(from, f, before) : [];
     for (const x of now) {
       const k = known.findIndex((b) => b.rule === x.rule && b.detail === x.detail && SEVERITIES.indexOf(b.severity) <= SEVERITIES.indexOf(x.severity));
       if (k >= 0) { known.splice(k, 1); continue; }
@@ -592,6 +594,8 @@ function acceptedRisks(ctx) {
   return { at, rows: parseRisks(show(at, ctx.opts["risks-file"] ?? "docs/SECURITY.md")), applies };
 }
 
+const SCANS = ["secrets", "dependencies"];
+
 function evaluate(ctx) {
   const auto = [checkSecrets, checkDependencies, checkLockfiles, checkNewPackages, checkGuards, checkEnvFiles, checkConfig, checkLegacyKeys, ...(ctx.delta ? [] : [checkGitHub])].map((f) => f(ctx));
   if (ctx.info.light) auto.push(headers(ctx));
@@ -606,8 +610,10 @@ function evaluate(ctx) {
     const c = checks.find((x) => x.id === id);
     // These two are read against a base: a reading against another base did not show the same list.
     const otherBase = ["new-packages", "guardrails"].includes(id) && r.base && r.base !== ctx.base;
+    // Something seen by hand does not replace a scan that did not run.
+    const noScan = SCANS.includes(id) && r.findings.length > 0;
     if (c?.status === "not_verified" && otherBase && !r.findings.length) c.result = `read against ${r.base.slice(0, 7)}, not this base`;
-    else if (c?.status === "not_verified") Object.assign(c, { status: "done", result: r.findings.length ? `${r.findings.length} found${by}` : `${r.status === "pass" ? "passed" : "not applicable"}: ${r.evidence}${by}` });
+    else if (c?.status === "not_verified" && !noScan) Object.assign(c, { status: "done", result: r.findings.length ? `${r.findings.length} found${by}` : `${r.status === "pass" ? "passed" : "not applicable"}: ${r.evidence}${by}` });
     else if (c && r.findings.length) c.result += `; ${r.findings.length} found by reading${by}`;
   }
   const risks = acceptedRisks(ctx);
@@ -688,12 +694,12 @@ function record(opts, [id, status]) {
   if (!evidence) refuse("--evidence is needed: the command or the file read, and what it showed");
   const ctx = context(opts);
   // Only what the script leaves open can be filled by hand: a scanner's result cannot be rewritten.
-  const scans = ["secrets", "dependencies"];
-  const known = [...scans, "new-packages", "guardrails", ...(ctx.delta ? ["change"] : ["github-settings"]), ...(ctx.info.types.length ? [] : ["project-type"]), ...(ctx.info.light ? ["web-headers"] : []), ...asked(ctx.info).map((c) => c.id)];
+  const known = [...SCANS, "new-packages", "guardrails", ...(ctx.delta ? ["change"] : ["github-settings"]), ...(ctx.info.types.length ? [] : ["project-type"]), ...(ctx.info.light ? ["web-headers"] : []), ...asked(ctx.info).map((c) => c.id)];
+  if (SCANS.includes(id) && status === "not-applicable") refuse(`${id} is a scan: it always applies. Install the scanner, or record "pass" with the link to its run in CI`);
   const data = load(ctx.results), old = data.checks[id];
   // What was recorded can always be withdrawn, even if this run no longer asks for that reading.
   if (!known.includes(id) && !(status === "clear" && old)) refuse(`no open check "${id}" at this stage: ${known.join(", ")}`);
-  if (scans.includes(id) && status === "pass" && !/https:\/\/\S+/.test(evidence)) refuse(`${id} is a scan: --evidence needs the link to its run on this commit, in CI for example`);
+  if (SCANS.includes(id) && status === "pass" && !/https:\/\/\S+/.test(evidence)) refuse(`${id} is a scan: --evidence needs the link to its run on this commit, in CI for example`);
   if (status === "clear") {
     if (!old) refuse(`nothing recorded for ${id}`);
     data.withdrawn.push(...old.findings.map((f) => ({ id: f.id, severity: f.severity, at: f.at, why: evidence })));

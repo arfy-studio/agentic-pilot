@@ -34,6 +34,10 @@ test("a scanner that ran cannot be overruled by hand", (t) => {
   assert.equal(p.gate(["record", "secrets", "pass", "--evidence", "https://example.com/run/1", "--sha", p.sha, "--stage", "candidate"]).code, 0);
   assert.equal(p.run(p.sha).code, 1);
   assert.match(p.gate(["record", "secrets", "pass", "--evidence", "looked at it", "--sha", p.sha, "--stage", "candidate"]).err, /needs the link/);
+  for (const scan of ["secrets", "dependencies"]) assert.match(p.gate(["record", scan, "not-applicable", "--evidence", "not installed here, https://example.com", "--sha", p.sha, "--stage", "candidate"]).err, /always applies/);
+  const blind = project(t, site, { tools: ["osv-scanner"] });
+  blind.gate(["record", "secrets", "finding", "--severity", "low", "--at", "a", "--evidence", "x", "--fix", "y", "--sha", blind.sha, "--stage", "candidate"]);
+  assert.match(blind.run(blind.sha).report, /secrets · not verified/);
 });
 
 test("a recorded finding stays when another run no longer asks for the reading", (t) => {
