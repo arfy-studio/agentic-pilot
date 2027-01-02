@@ -47,6 +47,8 @@ test("a static site gets the light check", (t) => {
   const names = "Content-Security-Policy Strict-Transport-Security X-Frame-Options X-Content-Type-Options Referrer-Policy";
   const none = project(t, { "index.html": "x", "tests/a.js": `// ${names}` });
   assert.match(none.run(none.sha).report, /web-headers · not verified · no hosting configuration/);
+  none.readAll(none.sha); // what the run leaves open can be recorded, here from the host's dashboard
+  assert.match(none.run(none.sha).report, /web-headers · done · passed/);
   const comment = project(t, { "index.html": "x", "netlify.toml": `# ${names}\n` });
   assert.match(comment.run(comment.sha).report, /web-headers-missing/);
   const form = project(t, { ...site, "contact.html": "<form method=post>" });
