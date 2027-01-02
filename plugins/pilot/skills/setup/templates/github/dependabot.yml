@@ -1,0 +1,11 @@
+# Keeps the GitHub Actions of this repository up to date: with each action pinned to a commit,
+# nothing else says that a new version, or a security fix, is out. One grouped PR a month.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

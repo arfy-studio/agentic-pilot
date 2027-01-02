@@ -1,6 +1,6 @@
 # agentic-pilot
 
-**English** · [Français](README.fr.md) · [Website](https://pilot.arfy.ca) · [v0.24.0](CHANGELOG.md)
+**English** · [Français](README.fr.md) · [Website](https://pilot.arfy.ca) · [v0.24.1](CHANGELOG.md)
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
@@ -347,7 +347,7 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 
 ## What's new
 
-**v0.24.0**, 2026-12-30: if your site shares a repository with an app, pilot checks that your host does not rebuild, and bill, the site each time the app changes. The setting for Vercel is ready.
+**v0.24.1**, 2027-01-02: the GitHub workflows, in this repository and in the projects pilot sets up, run fixed versions with only the rights they need, and the search for secrets also sees a key typed while resolving a merge conflict.
 
 What each version contains: [CHANGELOG.md](CHANGELOG.md), or the [releases](https://github.com/arfy-studio/agentic-pilot/releases). To update, use your agent's line in [Get started](#1-once-on-your-computer); a project already set up receives the new files at its next `/pilot:start`.
 

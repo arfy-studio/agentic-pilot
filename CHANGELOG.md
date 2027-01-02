@@ -6,6 +6,29 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.24.1 · Workflows with fixed versions and fewer rights (2027-01-02)
+
+A workflow runs programs written by others, with access to your repository. This version fixes what each one runs and what it may do, here and in the projects that use pilot. It is configuration and text: it works with every agent.
+
+### Added
+- `SECURITY.md`: how to report a flaw in pilot in private. `/pilot:setup` offers the same page to a public repository.
+- `.github/dependabot.yml`, here and as a template: one pull request a month when the actions have new versions.
+- `CODEOWNERS` on what protects this repository.
+- `scripts/check.mjs` refuses a workflow with an action on a tag, without written permissions, with a Git token left behind by checkout, or with a tool that has no fixed version.
+
+### Changed
+- The release and dashboard workflows pin their actions to an exact commit, and each job receives only the rights it needs.
+- A project already set up receives the updated workflows at its next `/pilot:start`, in a small pull request that you approve. Its required checks keep their names.
+- A change to `.github/dependabot.yml` now needs the owner's OK before the merge, like a change to a workflow.
+
+### Security
+- The search for secrets sees a key typed while resolving a merge conflict. gitleaks skips those commits by default.
+- The security workflow installed in projects stops when Git cannot read the commits to scan, instead of finding nothing.
+- In this repository, a pull request can no longer add its own exception to the search for secrets.
+
+### Not tested yet
+- The dashboard workflow with its reduced rights, on a real repository.
+
 ## v0.24.0 · A site is rebuilt only when it changes (2026-12-30)
 
 Many hosts rebuild a website at every push, even when only the app next to it changed, and bill each build. pilot now checks this in every project that deploys a site, and has the setting ready. It is text and one line of configuration: it works with every agent.

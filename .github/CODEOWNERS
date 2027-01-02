@@ -1,0 +1,8 @@
+# Who looks at a change to what protects this repository.
+# A team, so that no person is named here. GitHub only asks for its review; the ruleset of
+# the default branch decides whether that review is required.
+/.github/ @arfy-studio/maintainers
+/SECURITY.md @arfy-studio/maintainers
+/scripts/ @arfy-studio/maintainers
+/plugins/pilot/skills/*/scripts/ @arfy-studio/maintainers
+/plugins/pilot/skills/setup/templates/github/ @arfy-studio/maintainers

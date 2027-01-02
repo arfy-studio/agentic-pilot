@@ -29,8 +29,11 @@ jobs:
           for f in .gitleaks.toml .gitleaksignore; do
             if git cat-file -e "$BASE_SHA:$f" 2>/dev/null; then git show "$BASE_SHA:$f" > "$f"; fi
           done
+          # gitleaks says "no leaks" when git fails: make sure git can read these commits.
+          git log --format=%h --diff-merges=remerge "$BASE_SHA..$HEAD_SHA" > /dev/null
+          # remerge: without it, a key typed while resolving a merge conflict is not seen.
           go run github.com/zricethezav/gitleaks/v8@v8.30.1 git . \
-            --log-opts="$BASE_SHA..$HEAD_SHA" --ignore-gitleaks-allow --redact --no-banner
+            --log-opts="--diff-merges=remerge $BASE_SHA..$HEAD_SHA" --ignore-gitleaks-allow --redact --no-banner
 
   dependencies:
     name: No new vulnerable dependency (OSV)
