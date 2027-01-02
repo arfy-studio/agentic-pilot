@@ -36,7 +36,7 @@ It refuses (exit code 2) a modified copy or another commit. It writes nothing bu
    node scripts/pilot/security-gate.mjs record server-access pass --evidence "read app/api/*/route.ts: each calls requireUser(); npm test access: 14 refused" --sha <sha> --stage candidate
    node scripts/pilot/security-gate.mjs record server-access finding --severity high --at app/api/export/route.ts:12 --evidence "no session check before the query" --fix "call requireUser() first" --sha <sha> --stage candidate
    ```
-   `not-applicable` needs its reason too. `clear` withdraws a mistaken finding and leaves a trace in the report.
+   `not-applicable` needs its reason too, and is refused for the two scans. `clear` withdraws a mistaken finding and leaves a trace in the report.
 3. **Run it again**: the verdict now counts what was recorded.
 
 | Exit code | Verdict | What happens next |
