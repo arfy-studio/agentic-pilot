@@ -19,14 +19,7 @@ on:
     types: [created, closed, opened, edited, deleted]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  issues: read
-  pull-requests: read
-  checks: read
-  statuses: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pilot-dashboard
@@ -35,31 +28,43 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      checks: read
+      statuses: read
+      pages: read
     steps:
       - name: Refuse to publish a private repository by mistake
         if: github.event.repository.private && vars.PILOT_DASHBOARD_PUBLIC != 'true'
         run: |
           echo "::error::This repository is private and GitHub Pages may make the dashboard public. Set the repository variable PILOT_DASHBOARD_PUBLIC=true to publish anyway."
           exit 1
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Build the dashboard
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/pilot/dashboard/dashboard.mjs --site _site
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

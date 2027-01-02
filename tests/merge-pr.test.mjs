@@ -141,6 +141,7 @@ const sensitive = [
   ...["CLAUDE.local.md", "app/CLAUDE.local.md", ".claude/skills/review/SKILL.md", "app/.claude/commands/x.md", ".agents/skills/review/SKILL.md", "docs/pilot/RULES.md", "docs/pilot/agents/qa.md",
     ".grok/config.toml", "app/.cursor/rules/r.mdc", "app/GEMINI.md", ".github/copilot-instructions.md", ".github/agents/x.agent.md"]
     .map((f) => [`agent instructions (${f})`, { [f]: "x" }, {}, new RegExp(f.replaceAll(".", "\\."))]),
+  ["the updates of the actions", { ".github/dependabot.yml": "x" }, {}, /\.github\/dependabot\.yml/],
   ["a CI workflow", { ".github/workflows/checks.yml": "x" }, {}, /\.github\/workflows\/checks\.yml/],
   ["the agents' permissions", { "app/.claude/settings.json": "{}" }, {}, /settings\.json/],
   ["the merge script itself", { "scripts/pilot/merge-pr.sh": "x" }, {}, /merge-pr\.sh/],

@@ -98,7 +98,31 @@ for (const file of files.filter((f) => f.endsWith(".md"))) {
   }
 }
 
-// 6. The version: the changelog's newest entry is the plugin's, and both READMEs name it.
+// 6. Workflows, ours and the ones pilot installs: actions pinned to a commit, permissions
+// written down, no Git token left behind by checkout, tools run with a fixed version.
+for (const file of files.filter((f) => /\/workflows\/[^/]+\.ya?ml$/.test(f))) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  if (!lines.some((l) => /^permissions:/.test(l))) fail(file, "no top-level permissions");
+  lines.forEach((line, i) => {
+    const at = `line ${i + 1}`;
+    const uses = line.match(/^\s*(?:-\s+)?uses:\s*(\S+)(.*)$/);
+    if (uses && !uses[1].startsWith("./") && !(/@[0-9a-f]{40}$/.test(uses[1]) && /#\s*v\d/.test(uses[2])))
+      fail(file, `${at}: pin "${uses[1]}" to a full commit SHA, with its version in a comment`);
+    if (uses?.[1].startsWith("actions/checkout@")) {
+      const indent = line.search(/\S/);
+      const step = [];
+      for (const l of lines.slice(i + 1)) {
+        if (l.trim() && (l.search(/\S/) < indent || /^\s*-\s/.test(l) && l.search(/\S/) === indent)) break;
+        step.push(l);
+      }
+      if (!step.some((l) => /^\s*persist-credentials:\s*false\s*$/.test(l))) fail(file, `${at}: checkout without persist-credentials: false`);
+    }
+    const npx = line.match(/\bnpx\s+(?:-\S+\s+)*(@?[^\s@]+)(@\d+\.\d+\.\d+)?/);
+    if (npx && !/^\s*#/.test(line) && !npx[2]) fail(file, `${at}: give "${npx[1]}" a fixed version`);
+  });
+}
+
+// 7. The version: the changelog's newest entry is the plugin's, and both READMEs name it.
 const pluginFile = "plugins/pilot/.claude-plugin/plugin.json";
 const version = readJson(join(root, pluginFile))?.version;
 try {

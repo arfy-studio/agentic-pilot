@@ -18,6 +18,7 @@ Thanks for helping. Contributions in English or French are welcome; the skills a
 - **Short and imperative.** A skill is read by a model at every use: every line costs context. Prefer one precise rule to three vague ones.
 - **One topic per PR**, with a description that says why.
 - **A change to the plugin is a new version.** Installed copies update when the number changes. In the same PR: the number in `plugin.json`, an entry in [`CHANGELOG.md`](CHANGELOG.md), and both READMEs brought up to date (current version, "What's new", and anything the change made false). How to choose the number and write the entry: [`releases.md`](plugins/pilot/reference/releases.md). Several PRs in one version: only the last one does it. When it is merged, [a workflow](.github/workflows/release.yml) creates the tag and the release from the changelog; nobody does it by hand.
+- **Workflows**, ours and the templates: actions pinned to a full commit SHA with the version in a comment, permissions written down, `persist-credentials: false`, tools at a fixed version. Dependabot proposes updates for `.github/workflows/` only: carry them over to the templates in `setup` with the next version.
 - **Scripts** stay dependency-free (bash, `gh`, `node` built-ins). Check them with `bash -n` and `node --check`, and describe how you tested them.
 - Run the checks before opening the PR (the same ones run on every PR):
   ```bash
@@ -25,7 +26,7 @@ Thanks for helping. Contributions in English or French are welcome; the skills a
   claude plugin validate .
   node --test 'tests/*.test.mjs'
   ```
-  `scripts/check.mjs` checks the manifests, each skill's frontmatter, script syntax, relative links and the version (`--base origin/main` adds the check for a new number). CI also runs gitleaks and shellcheck.
+  `scripts/check.mjs` checks the manifests, each skill's frontmatter, script syntax, relative links, the workflows and the version (`--base origin/main` adds the check for a new number). CI also runs gitleaks and shellcheck.
 
 ## How a change is reviewed
 
@@ -33,7 +34,7 @@ The repository uses its own method: each PR gets a Codex review, findings are fi
 
 ## Reporting a security issue
 
-Do not open a public issue for a vulnerability in the scripts (for example a way to make `merge-pr.sh` merge an unreviewed commit). Use GitHub's private vulnerability reporting on this repository.
+Do not open a public issue for a vulnerability in the scripts (for example a way to make `merge-pr.sh` merge an unreviewed commit). [Report it privately](SECURITY.md).
 
 ## License
 

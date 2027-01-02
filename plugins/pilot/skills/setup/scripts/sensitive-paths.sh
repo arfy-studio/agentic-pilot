@@ -15,7 +15,7 @@ HEAD_SHA="${2:-}"
 
 # What keeps the agents and the merges in check. `*` also matches `/`.
 patterns=(
-  '.github/workflows/' '.github/actions/' '*CODEOWNERS' 'scripts/pilot/'
+  '.github/workflows/' '.github/actions/' '.github/dependabot.yml' '.github/dependabot.yaml' '*CODEOWNERS' 'scripts/pilot/'
   'docs/SECURITY.md' 'docs/pilot/sensitive-paths.txt'
   'CLAUDE.md' '*/CLAUDE.md' 'AGENTS.md' '*/AGENTS.md' 'AGENTS.override.md' '*/AGENTS.override.md'
   'CLAUDE.local.md' '*/CLAUDE.local.md' 'docs/pilot/PROJECT.md' 'docs/pilot/RULES.md' 'docs/pilot/TASTE.md' 'docs/pilot/agents/'
