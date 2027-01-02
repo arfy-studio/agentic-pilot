@@ -599,12 +599,16 @@ function evaluate(ctx) {
   const checks = [...auto.map((a) => a.check), ...out];
   const findings = auto.flatMap((a) => a.findings ?? []);
   const { checks: recorded, withdrawn } = load(ctx.results);
-  for (const c of checks) {
-    const r = recorded[c.id];
-    if (!r || c.status !== "not_verified") continue;
+  for (const [id, r] of Object.entries(recorded)) {
     const by = r.sha === ctx.sha ? "" : ` (same code, read at ${r.sha.slice(0, 7)})`;
-    Object.assign(c, { status: "done", result: r.findings.length ? `${r.findings.length} found${by}` : `${r.status === "pass" ? "passed" : "not applicable"}: ${r.evidence}${by}` });
-    findings.push(...r.findings.map((f) => ({ ...f, check: c.id })));
+    // A recorded finding counts until it is fixed, withdrawn or accepted, even when this run no longer asks for the reading.
+    findings.push(...r.findings.map((f) => ({ ...f, check: id })));
+    const c = checks.find((x) => x.id === id);
+    // These two are read against a base: a reading against another base did not show the same list.
+    const otherBase = ["new-packages", "guardrails"].includes(id) && r.base && r.base !== ctx.base;
+    if (c?.status === "not_verified" && otherBase && !r.findings.length) c.result = `read against ${r.base.slice(0, 7)}, not this base`;
+    else if (c?.status === "not_verified") Object.assign(c, { status: "done", result: r.findings.length ? `${r.findings.length} found${by}` : `${r.status === "pass" ? "passed" : "not applicable"}: ${r.evidence}${by}` });
+    else if (c && r.findings.length) c.result += `; ${r.findings.length} found by reading${by}`;
   }
   const risks = acceptedRisks(ctx);
   const accepted = [], left = [];
@@ -686,9 +690,10 @@ function record(opts, [id, status]) {
   // Only what the script leaves open can be filled by hand: a scanner's result cannot be rewritten.
   const scans = ["secrets", "dependencies"];
   const known = [...scans, "new-packages", "guardrails", ...(ctx.delta ? ["change"] : ["github-settings"]), ...(ctx.info.types.length ? [] : ["project-type"]), ...asked(ctx.info).map((c) => c.id)];
-  if (!known.includes(id)) refuse(`no open check "${id}" at this stage: ${known.join(", ")}`);
-  if (scans.includes(id) && status === "pass" && !/https:\/\/\S+/.test(evidence)) refuse(`${id} is a scan: --evidence needs the link to its run on this commit, in CI for example`);
   const data = load(ctx.results), old = data.checks[id];
+  // What was recorded can always be withdrawn, even if this run no longer asks for that reading.
+  if (!known.includes(id) && !(status === "clear" && old)) refuse(`no open check "${id}" at this stage: ${known.join(", ")}`);
+  if (scans.includes(id) && status === "pass" && !/https:\/\/\S+/.test(evidence)) refuse(`${id} is a scan: --evidence needs the link to its run on this commit, in CI for example`);
   if (status === "clear") {
     if (!old) refuse(`nothing recorded for ${id}`);
     data.withdrawn.push(...old.findings.map((f) => ({ id: f.id, severity: f.severity, at: f.at, why: evidence })));
@@ -697,11 +702,11 @@ function record(opts, [id, status]) {
     if (!SEVERITIES.includes(opts.severity)) refuse(`--severity must be one of ${SEVERITIES.join(", ")}`);
     if (!opts.at || !opts.fix) refuse("a finding needs --at <file:line or setting> and --fix \"<recommendation>\"");
     const f = { id: `${id}-${hash(`${opts.severity}:${opts.at}:${evidence}`).slice(0, 8)}`, severity: opts.severity, at: mask(opts.at), evidence, fix: mask(opts.fix) };
-    data.checks[id] = { status, evidence, sha: ctx.sha, findings: [...(old?.findings ?? []).filter((x) => x.id !== f.id), f] };
+    data.checks[id] = { status, evidence, sha: ctx.sha, base: ctx.base, findings: [...(old?.findings ?? []).filter((x) => x.id !== f.id), f] };
     console.log(`recorded ${f.id}`);
   } else {
     if (old?.findings.length) refuse(`${id} has findings: fix them in a new commit, or withdraw them with "clear" and the reason`);
-    data.checks[id] = { status, evidence, sha: ctx.sha, findings: [] };
+    data.checks[id] = { status, evidence, sha: ctx.sha, base: ctx.base, findings: [] };
   }
   writeFileSync(ctx.results, `${JSON.stringify(data, null, 2)}\n`);
   if (status !== "finding") console.log(`${id}: ${status}`);

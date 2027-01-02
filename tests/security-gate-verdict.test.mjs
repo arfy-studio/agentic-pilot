@@ -36,6 +36,36 @@ test("a scanner that ran cannot be overruled by hand", (t) => {
   assert.match(p.gate(["record", "secrets", "pass", "--evidence", "looked at it", "--sha", p.sha, "--stage", "candidate"]).err, /needs the link/);
 });
 
+test("a recorded finding stays when another run no longer asks for the reading", (t) => {
+  const p = project(t, site);
+  const withPackage = p.commit({ "package.json": { dependencies: { left: "1" } }, "package-lock.json": lock({ left: "1.0.0" }) });
+  const later = p.commit({ "about.html": "<h1>About</h1>" });
+  const at = ["--sha", later, "--stage", "candidate"];
+  const old = ["--base", p.sha], recent = ["--base", withPackage];
+  p.readAll(later);
+  assert.equal(p.run(later).code, 0);
+  assert.equal(p.gate(["record", "new-packages", "finding", "--severity", "high", "--at", "package.json", "--evidence", "not the official package", "--fix", "remove it", ...at]).code, 0);
+  assert.equal(p.run(later).code, 1);
+  const r = p.run(later, recent);
+  assert.equal(r.code, 1, "no package is new since this base, and the finding is still there");
+  assert.match(r.report, /none added since the base; 1 found by reading/);
+  assert.equal(p.gate(["record", "new-packages", "clear", "--evidence", "it is the official one", ...at, ...recent]).code, 0);
+  assert.equal(p.run(later, recent).code, 0);
+  // A reading against a recent base does not stand for an older one, where more is new.
+  assert.equal(p.gate(["record", "new-packages", "pass", "--evidence", "nothing new", ...at, ...recent]).code, 0);
+  const wider = p.run(later, old);
+  assert.match(wider.report, /new-packages · not verified · read against [0-9a-f]{7}, not this base/);
+});
+
+test("a finding recorded under a project type given by hand stays, and can be withdrawn, without it", (t) => {
+  const p = project(t, site);
+  const at = ["--sha", p.sha, "--stage", "candidate"];
+  assert.equal(p.gate(["record", "mobile-storage", "finding", "--severity", "high", "--at", "a", "--evidence", "token in clear", "--fix", "b", ...at, "--types", "mobile"]).code, 0);
+  assert.equal(p.run(p.sha).code, 1);
+  assert.equal(p.gate(["record", "mobile-storage", "clear", "--evidence", "no such token", ...at]).code, 0);
+  assert.notEqual(p.run(p.sha).code, 1);
+});
+
 const table = (...rows) => `# Threat model\n\n## Accepted risks\n<!-- note -->\n| Finding | Why it is acceptable | Limit | Applies to | Expires | Owner's words (date) |\n|---|---|---|---|---|---|\n${rows.map((r) => `| ${r.join(" | ")} |`).join("\n")}\n\n## Out of scope\n`;
 
 test("exceptions: valid, expired, another commit, incomplete, brought by the pull request", (t) => {
