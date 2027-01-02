@@ -173,15 +173,16 @@ export function githubSettings(repo, { hasPolicy }) {
   const wanted = { pull_request: "a pull request", required_status_checks: "green checks", non_fast_forward: "no force push", deletion: "no deletion" };
   const lacks = types && Object.keys(wanted).filter((t) => !types.includes(t));
   // The older kind of protection is not in these rules, and only an administrator reads its detail.
-  const older = lacks?.length ? api(`/branches/${encodeURIComponent(branch)}`).body?.protected : false;
+  const branchInfo = lacks?.length ? api(`/branches/${encodeURIComponent(branch)}`) : null;
+  const older = branchInfo && (!branchInfo.ok || branchInfo.body.protected !== false);
   judge("default branch protected", !types ? null : !lacks.length ? true : older && !types.length ? null : false, "medium",
     `${branch}: GitHub does not require ${(lacks ?? []).map((t) => wanted[t]).join(", ")}`, "Settings → Rules → Rulesets (setup, step 3), with the owner's OK. Refused on a private repository of a free plan: accept it in writing.");
 
   const sets = api("/rulesets?per_page=100");
-  const detail = sets.ok ? sets.body.filter((s) => s.enforcement === "active").map((s) => api(`/rulesets/${s.id}`)) : [];
-  const main = detail.filter((d) => d.body?.target === "branch");
-  const hidden = !sets.ok || main.some((d) => !Array.isArray(d.body?.bypass_actors));
-  if (!sets.ok || main.length) judge("no one bypasses the branch rules", main.some((d) => d.body?.bypass_actors?.length) ? false : hidden ? null : true, "medium", "a ruleset has a bypass list that is not empty", "Empty it: an exception cancels the protection.");
+  const detail = sets.ok ? sets.body.filter((s) => s.enforcement === "active").map((s) => { const d = api(`/rulesets/${s.id}`); return { ok: d.ok, target: d.body?.target ?? s.target, ...(d.ok ? d.body : {}) }; }) : [];
+  const main = detail.filter((d) => !d.target || d.target === "branch");
+  const hidden = !sets.ok || main.some((d) => !Array.isArray(d.bypass_actors));
+  if (!sets.ok || main.length) judge("no one bypasses the branch rules", main.some((d) => d.bypass_actors?.length) ? false : hidden ? null : true, "medium", "a ruleset has a bypass list that is not empty", "Empty it: an exception cancels the protection.");
 
   const scan = info.body.security_and_analysis, on = (k) => (scan?.[k]?.status ? scan[k].status === "enabled" : null);
   if (open) {
@@ -196,8 +197,10 @@ export function githubSettings(repo, { hasPolicy }) {
   const last = api("/releases/latest");
   if (last.ok) {
     judge("releases that cannot change", typeof last.body.immutable === "boolean" ? last.body.immutable : null, "low", "the latest release can still be changed", "Settings → General → Releases → Enable release immutability: it applies to the next ones.");
-    const tags = detail.filter((d) => d.body?.target === "tag");
-    judge("version tags protected", !sets.ok ? null : tags.some((d) => ["deletion", "update"].every((t) => d.body.rules?.some((r) => r.type === t))), "low", "a version tag can be moved or deleted", "Settings → Rules → New tag ruleset on v*: restrict updates and deletions.");
+    const tags = detail.filter((d) => !d.target || d.target === "tag");
+    const held = tags.some((d) => ["deletion", "update"].every((t) => d.rules?.some((r) => r.type === t)));
+    judge("version tags protected", held ? true : !sets.ok || tags.some((d) => !d.ok) ? null : false, "low", "a version tag can be moved or deleted", "Settings → Rules → New tag ruleset on v*: restrict updates and deletions.");
   }
+  if (!last.ok && last.code !== 404) unread.push("releases"); // 404: none yet
   return { right, unread, findings };
 }
