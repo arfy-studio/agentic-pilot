@@ -46,7 +46,7 @@ It refuses (exit code 2) a modified copy or another commit. It writes nothing bu
 | 3 | `needs_review` | nothing blocks, but a check on a sensitive area was not done: do it, or tell the owner what was not checked and wait for their OK |
 | 2 | none | refused: nothing was checked |
 
-What was recorded stays valid for the same code: the `pre-submit` run after a `candidate` only repeats the scans. New code or configuration, everything is read again. A commit that only touches the version's tracking files (report, marker, `PILOT.md`) changes nothing. These notes live in this computer's Git folder; elsewhere, the committed marker still answers:
+What was recorded stays valid for the same code: the `pre-submit` run after a `candidate` only repeats the scans. New code or configuration, everything is read again. A commit that only touches the version's tracking files (report, marker, `PILOT.md`) changes nothing. A file added then removed in between does: the history keeps it, so the gate runs again. These notes live in this computer's Git folder; elsewhere, the committed marker still answers:
 
 ```bash
 node scripts/pilot/security-gate.mjs status --sha <sha>

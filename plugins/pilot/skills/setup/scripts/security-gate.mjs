@@ -78,6 +78,21 @@ function codeId(sha) {
   return tree === null ? null : hash(zsplit(tree).filter((l) => !isTracking(l.slice(l.indexOf("\t") + 1))).join("\0"));
 }
 
+// Two commits can end with the same files while the second went through others: a key that was
+// added then removed stays in the history. Did every commit since then hold only files of the first?
+function nothingBetween(checked, sha) {
+  if (checked === sha) return true;
+  const log = git(["log", "--raw", "-m", "--no-renames", "--no-abbrev", "-z", "--format=", `${checked}..${sha}`], { ok: true });
+  const tree = git(["ls-tree", "-r", "-z", "--full-tree", checked], { ok: true });
+  if (log === null || tree === null) return false;
+  const seen = new Set(zsplit(tree).map((l) => l.split(/[ \t]/)[2])), parts = zsplit(log);
+  for (let i = 0; i < parts.length; i++) {
+    const m = parts[i].match(/^\s*:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) [A-Z]/);
+    if (m && !/^0+$/.test(m[1]) && !seen.has(m[1]) && !isTracking(parts[i + 1] ?? "")) return false;
+  }
+  return true;
+}
+
 // Lines of a commit that match an extended regular expression: "file:line", never the text.
 function grep(ref, pattern, files, keep = isCode) {
   if (files && !files.length) return [];
@@ -617,7 +632,9 @@ function evaluate(ctx) {
     const otherBase = ["new-packages", "guardrails"].includes(id) && r.base && r.base !== ctx.base;
     // Something seen by hand does not replace a scan that did not run.
     const noScan = SCANS.includes(id) && r.findings.length > 0;
-    if (c?.status === "not_verified" && otherBase && !r.findings.length) c.result = `read against ${r.base.slice(0, 7)}, not this base`;
+    const otherHistory = id === "secrets" && !nothingBetween(r.sha, ctx.sha);
+    if (c?.status === "not_verified" && otherHistory && !r.findings.length) c.result += `; the scan at ${r.sha.slice(0, 7)} did not cover the commits since`;
+    else if (c?.status === "not_verified" && otherBase && !r.findings.length) c.result = `read against ${r.base.slice(0, 7)}, not this base`;
     else if (c?.status === "not_verified" && !noScan) Object.assign(c, { status: "done", result: r.findings.length ? `${r.findings.length} found${by}` : `${r.status === "pass" ? "passed" : "not applicable"}: ${r.evidence}${by}` });
     else if (c && r.findings.length) c.result += `; ${r.findings.length} found by reading${by}`;
   }
@@ -734,7 +751,7 @@ function status(opts) {
   const local = readdirSync(work).filter((f) => /^SECURITY-GATE-.*\.json$/.test(f)).map((f) => join(work, f));
   const code = codeId(opts.sha);
   const markers = [...names, ...local].map((f) => parse(typeof f === "string" ? (existsSync(f) ? readFileSync(f, "utf8") : "") : f.text))
-    .filter((m) => m?.kind === "pilot-security-gate" && m.schema === 1 && stages.includes(m.stage) && Object.hasOwn(EXIT, m.verdict) && SHA.test(m.sha ?? "") && (m.sha === opts.sha || codeId(m.sha) === code))
+    .filter((m) => m?.kind === "pilot-security-gate" && m.schema === 1 && stages.includes(m.stage) && Object.hasOwn(EXIT, m.verdict) && SHA.test(m.sha ?? "") && (m.sha === opts.sha || (codeId(m.sha) === code && nothingBetween(m.sha, opts.sha))))
     .sort((a, b) => String(b.checked_at).localeCompare(String(a.checked_at)));
   const m = markers[0];
   if (!m) { console.log(`✗ ${opts.sha.slice(0, 7)}: no security gate on this code (${stages.join(", ")})`); return 1; }
