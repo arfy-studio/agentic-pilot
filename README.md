@@ -1,6 +1,6 @@
 # agentic-pilot
 
-**English** · [Français](README.fr.md) · [Website](https://pilot.arfy.ca) · [v0.25.0](CHANGELOG.md)
+**English** · [Français](README.fr.md) · [Website](https://pilot.arfy.ca) · [v0.25.1](CHANGELOG.md)
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
@@ -350,7 +350,7 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 
 ## What's new
 
-**v0.25.0**, 2027-01-02: a security gate checks the exact commit before a sensitive merge, a release, a submission or a deploy, whatever the branch. It also reads the workflows, the package settings and GitHub's own protections. With it, a security playbook with its sources, and a short list for each moment. What nobody checked is written "not verified", and a risk you accept has an expiry date.
+**v0.25.1**, 2027-01-02: a picture no longer stops the security gate by mistake. New since v0.25.0, this gate checks the exact commit before a sensitive merge, a release, a submission or a deploy, whatever the branch. It also reads the workflows, the package settings and GitHub's own protections. With it, a security playbook with its sources, and a short list for each moment. What nobody checked is written "not verified", and a risk you accept has an expiry date.
 
 What each version contains: [CHANGELOG.md](CHANGELOG.md), or the [releases](https://github.com/arfy-studio/agentic-pilot/releases). To update, use your agent's line in [Get started](#1-once-on-your-computer); a project already set up receives the new files at its next `/pilot:start`.
 

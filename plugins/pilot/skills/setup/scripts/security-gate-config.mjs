@@ -139,7 +139,10 @@ export const HIDDEN_BYTES = ["\u202A", "\u202B", "\u202C", "\u202D", "\u202E", "
   ...Array.from({ length: 95 }, (_, i) => String.fromCodePoint(0xE0020 + i))];
 // Text to translate needs some of them: right-to-left languages are written with them.
 const isTranslation = (f) => /(^|\/)(locales?|i18n|l10n|lang|translations?|values-[a-z]{2}[^/]*|[a-z]{2}(-\w+)?\.lproj)\/|\.(po|pot|arb|xliff|xlf|strings|xcstrings)$/i.test(f);
+// The bytes of a picture can form one of these characters by chance, and nobody reads them as text.
+const isMedia = (f) => /\.(jpe?g|png|gif|webp|avif|heic|ico|icns|bmp|tiff?|pdf|woff2?|ttf|otf|eot|mp[34]|m4[av]|mov|webm|wav|ogg|aac|zip|gz|tgz|jar|keystore|sqlite|wasm|riv|glb)$/i.test(f);
 export function hiddenCharacters(file, text) {
+  if (isMedia(file)) return [];
   const flaws = [];
   // A byte order mark at the start and the tags that draw a few flags are ordinary.
   text.replace(/^\uFEFF/, "").replace(/\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}/gu, "").split("\n").forEach((l, i) => {
