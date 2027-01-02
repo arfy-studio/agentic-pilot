@@ -46,7 +46,7 @@ Only when Codex is **favorable on the latest SHA with no open P0 or P1** (a P2 s
 - lines shown to the reviewer: all, or each file listed as missing with who read it, or why it needs no reading (a generated file). A sensitive file is never left unread;
 - CI: `gh pr checks <PR>` all green on that SHA;
 - the ticket's E2E on that SHA (or why there is none);
-- sensitive files touched (`bash scripts/pilot/sensitive-paths.sh <base> <sha>`), with the five lines for the owner (`security.md` §2), or "none";
+- sensitive files touched (`bash scripts/pilot/sensitive-paths.sh <base> <sha>`), with the verdict of the security gate on that SHA (`security-gate.md`) and the five lines for the owner (`security.md` §2), or "none";
 - design deviations accepted by the owner, PR questions answered;
 - on-device test by the owner required by the ticket? done or pending.
 

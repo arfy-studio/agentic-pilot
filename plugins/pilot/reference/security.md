@@ -1,6 +1,6 @@
 # Security: what is checked, by what, and when a person decides
 
-Two things need protecting: **the product** the agents write, and **the project** from its own agents, which hold keys, run commands and read text that strangers wrote. This page covers both. It lowers the risk; it does not make an application secure, and no message to the owner or a client may say that it does.
+Two things need protecting: **the product** the agents write, and **the project** from its own agents, which hold keys, run commands and read text that strangers wrote. This page covers both. The practices behind it, with their sources: [`security-playbook.md`](security-playbook.md). Short lists for a new repository, a pull request, a release and each month: [`security-checklists.md`](security-checklists.md). It lowers the risk; it does not make an application secure, and no message to the owner or a client may say that it does.
 
 ## 1. The project's level
 
@@ -21,13 +21,15 @@ The level sets the checks. **The change** decides whether a person steps in, who
 | Ordinary change | the agents: green checks and a favorable independent review | `merge-pr.sh` |
 | **Sensitive change**: sign-in, roles and access; personal data; payments; keys; production and CI; agent settings and instructions | the owner, on that PR and that SHA | `merge-pr.sh` refuses without `--owner-ok`, and writes the OK on the PR |
 | Action in production, real data, a key created or replaced, publishing | the owner, before the action | non-negotiable rule 7 of `method.md` |
-| Release at level 2 or 3 | the owner, on the security sheet | `/pilot:acceptance` |
+| Release | the owner, with the verdict of the security gate; at level 2 or 3, on the security sheet | `/pilot:acceptance` |
 | First launch at level 3 | a specialist, then the owner | `/pilot:acceptance` |
-| Accepting a risk | the owner, never an agent | "Accepted risks" in `docs/SECURITY.md` |
+| Accepting a risk | the owner, never an agent | "Accepted risks" in `docs/SECURITY.md`, with a limit and an expiry date ([`security-gate.md`](security-gate.md) §6) |
 
 This is lighter than what OWASP asks for (a developer's approval before merging any AI-written code). An owner who wants that puts a single `*` in `docs/pilot/sensitive-paths.txt`.
 
-**Asking for the OK.** The owner may not read code. Send five short lines: what changes for users, what could go wrong, what proves it does not (the refusal test, with its result), how to undo it, and the PR's link. Group the sensitive PRs that are ready in one message, with one answer each. Pass their exact words to `--owner-ok`; never your own summary, never an OK given for another PR or an earlier SHA.
+**The check itself** is the security gate ([`security-gate.md`](security-gate.md)): it runs on the exact commit of each sensitive PR, on each release candidate, and before each submission or production deploy, whatever the branch.
+
+**Asking for the OK.** The owner may not read code. Send five short lines: what changes for users, what could go wrong, what proves it does not (the refusal test, with its result), how to undo it, and the PR's link with the gate's verdict and what it left unchecked. Group the sensitive PRs that are ready in one message, with one answer each. Pass their exact words to `--owner-ok`; never your own summary, never an OK given for another PR or an earlier SHA.
 
 **What this gate is worth.** It stops an agent that forgets or is in a hurry, and leaves a trace. It does not stop one that has been hijacked and holds a token that can merge. Only GitHub can, whatever the agent: a protected default branch and required checks (`setup`, step 3), as long as that token is not an administrator's, and, with a second person on the project, `CODEOWNERS` on the sensitive paths.
 
@@ -69,7 +71,7 @@ One page for the owner, in `docs/versions/vX.Y.Z/SECURITY-SHEET.md`, on the cand
 
 - level, and what changed in accounts, data, payments and access since the last release;
 - each rule of `docs/SECURITY.md` with its proof and the result on this SHA;
-- secrets and dependency scans of the whole repository, with the known flaws left and why;
+- the security gate on this SHA (`security-gate.md`): verdict, findings, and the known flaws left and why. It feeds the sheet, it does not replace it;
 - sensitive PRs merged, with the owner's OK for each;
 - accepted risks, and any whose limit is reached;
 - **what was not checked**, in plain words; at level 3, the specialist's name, date and open points.

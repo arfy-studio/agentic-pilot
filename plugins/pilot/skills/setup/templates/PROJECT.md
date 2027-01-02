@@ -81,6 +81,14 @@ Machine: … · cache: cold | warm
 ## Services
 - Analytics: … · Payments: … · Database: … (production forbidden without the owner's OK) · Feature flags: …
 
+## Security gate
+<!-- security-gate.md in the plugin. Checks one exact commit before a sensitive merge, a release, a submission or a deploy. -->
+- Options: `node scripts/pilot/security-gate.mjs run --visibility public --gitleaks "go run github.com/zricethezav/gitleaks/v8@v8.30.1" --osv "go run github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.8.1"` (`private` only for a private repository; no scanner options if both are installed)
+- Project types: … (found) · … (added with `--types`)
+- Version read from: `app.json` | `package.json` | … · Candidate noted in: `docs/versions/vX.Y.Z/PILOT.md` (`Candidate SHA:`) | …
+- Accepted risks: `docs/SECURITY.md` | … (`--risks-file`)
+- Reading the public headers of the live site: no | yes (owner's OK on YYYY-MM-DD)
+
 ## Web hosting
 <!-- Only if a website is deployed from this repository. web-hosting.md in the plugin. One line per site. -->
 | Site | Host | Root directory | Rebuilt only when these change | Checked |

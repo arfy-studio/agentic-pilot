@@ -71,7 +71,7 @@ export function parseChangelog(text) {
 
 // True when the text names exactly this version (0.18.0 is not in "10.18.0" nor in "0.18.0-beta").
 export function names(text, version) {
-  return new RegExp(`(?<![\\d.])${version.replace(/[.]/g, "\\.")}(?![\\d-]|\\.\\d)`).test(text);
+  return new RegExp(`(?<![\\d.])${version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\d-]|\\.\\d)`).test(text);
 }
 
 const die = (msg, code = 1) => { console.error(msg); process.exit(code); };

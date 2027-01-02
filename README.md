@@ -1,6 +1,6 @@
 # agentic-pilot
 
-**English** · [Français](README.fr.md) · [Website](https://pilot.arfy.ca) · [v0.24.1](CHANGELOG.md)
+**English** · [Français](README.fr.md) · [Website](https://pilot.arfy.ca) · [v0.25.0](CHANGELOG.md)
 
 A development method for AI coding agents that ships a version of a mobile app or a website the way a small product team would: one **pilot** session plans and merges, **workstream** sessions build in parallel as specialised agents in their own git worktrees, **mockups are validated on animated previews** before any code, **a second agent reviews every pull request** (Codex by default) until it is favorable, and an **acceptance** pass proves the build before it reaches users.
 
@@ -200,10 +200,13 @@ Agents write code fast, flaws included, and they hold your keys while they do it
 |---|---|---|
 | **Every change** | new secrets and packages with known flaws block the pull request; another agent reviews the code | the agents |
 | **A sensitive change**: sign-in, personal data, payments, keys, CI, the agents' own settings | a test tries the forbidden thing and must be refused; the merge script stops until you say yes, and writes your answer on the pull request | you, on five plain lines |
+| **Every release**, and each submission or deploy | the security gate checks the exact commit that goes out, whatever the branch, and says what was *not* verified | you, with its verdict |
 | **A release with accounts or personal data** | one page: each security rule, its proof, and what was *not* checked | you |
 | **A first launch with payments you process, health or children's data** | an outside review, which no agent replaces | a specialist, then you |
 
 - **A pull request cannot soften its own review.** The review rules come from your main branch, and text from strangers (issues, comments) informs the reviewer without giving it orders.
+- **Not checked is never "passed".** The [security gate](plugins/pilot/reference/security-gate.md) runs the scanners, then lists what must still be read for your kind of project: app, website, database, AI feature. A missing tool or a skipped check shows as "not verified". A serious finding blocks until it is fixed, or until you accept it in writing, with an expiry date.
+- **A playbook and short lists.** [What to protect and why](plugins/pilot/reference/security-playbook.md), with numbered sources, and [one list per moment](plugins/pilot/reference/security-checklists.md): a new repository, every pull request, every release, every month.
 - **A written threat model.** `docs/SECURITY.md` says how sensitive the project is, what you protect, from whom, what proves each rule, and which risks you accept.
 - **Isolation, agent by agent.** Setup tells you what your agent can reach on your machine, and the command that limits it.
 
@@ -343,11 +346,11 @@ Everything project-specific goes in `docs/pilot/PROJECT.md`: branches, merge mod
 - Merges go only through `scripts/pilot/merge-pr.sh`, which refuses unless the PR head is exactly the SHA Codex reviewed and every check is green, and asks for your OK on a sensitive change.
 - The reviewer only reads, in a detached worktree: Codex in its sandbox, Claude Code and OpenCode without any tool that writes or runs a command.
 - `/pilot:disk-cleanup` deletes nothing unless asked (`--apply-safe`), never touches a protected path, tracked files, a booted simulator or a worktree with an open PR or uncommitted work, and logs every removal.
-- The scripts that review, merge, report, publish and delete (`codex-review.sh`, `review-coverage.mjs`, `merge-pr.sh`, `dashboard.mjs`, `release.mjs`, `disk-cleanup.mjs`) have tests that run on every PR of this repository (`node --test 'tests/*.test.mjs'`).
+- The scripts that review, merge, report, publish and delete (`codex-review.sh`, `review-coverage.mjs`, `merge-pr.sh`, `security-gate.mjs`, `dashboard.mjs`, `release.mjs`, `disk-cleanup.mjs`) have tests that run on every PR of this repository (`node --test 'tests/*.test.mjs'`).
 
 ## What's new
 
-**v0.24.1**, 2027-01-02: the GitHub workflows, in this repository and in the projects pilot sets up, run fixed versions with only the rights they need, and the search for secrets also sees a key typed while resolving a merge conflict.
+**v0.25.0**, 2027-01-02: a security gate checks the exact commit before a sensitive merge, a release, a submission or a deploy, whatever the branch. It also reads the workflows, the package settings and GitHub's own protections. With it, a security playbook with its sources, and a short list for each moment. What nobody checked is written "not verified", and a risk you accept has an expiry date.
 
 What each version contains: [CHANGELOG.md](CHANGELOG.md), or the [releases](https://github.com/arfy-studio/agentic-pilot/releases). To update, use your agent's line in [Get started](#1-once-on-your-computer); a project already set up receives the new files at its next `/pilot:start`.
 

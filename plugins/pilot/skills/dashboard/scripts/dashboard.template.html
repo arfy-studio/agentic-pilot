@@ -415,7 +415,7 @@ function header(d) {
   block("top", () => {
     const img = /^data:image\//.test(d.config.icon) ? el("img", { src: d.config.icon, alt: "" }) : /^\p{L}{1,2}$/u.test(d.config.icon) ? d.config.icon : icon(ICONS[d.config.icon] ? d.config.icon : "box");
     const others = projects.length > 1 && el("select", { "aria-label": t("project") }, projects.map((p) => el("option", { value: p.slug, selected: location.pathname.startsWith(`/${p.slug}/`) }, p.name + (p.version ? ` ${p.version}` : ""))));
-    if (others) others.addEventListener("change", () => { location.href = `/${others.value}/`; });
+    if (others) others.addEventListener("change", () => { const to = projects[others.selectedIndex]; if (to) location.href = `/${encodeURIComponent(to.slug)}/`; });
     return [
       el("div", { class: "tile" }, img),
       el("div", { class: "who" }, el("h1", {}, d.version ? t("release", { v: d.version }) : name), el("p", {}, others || (safe(d.repo.url) ? el("a", { href: d.repo.url, target: "_blank", rel: "noopener" }, name) : name), d.theme ? ` · ${d.theme}` : "")),

@@ -2,3 +2,5 @@
 node_modules/
 *.log
 dashboard.html
+.env*
+!.env.example

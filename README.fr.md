@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [Site web](https://pilot.arfy.ca) · [v0.24.1](CHANGELOG.md)
+[English](README.md) · **Français** · [Site web](https://pilot.arfy.ca) · [v0.25.0](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -200,10 +200,13 @@ Les agents écrivent du code vite, failles comprises, et ils ont vos clés entre
 |---|---|---|
 | **Chaque changement** | un nouveau secret ou un paquet avec une faille connue bloque la pull request ; un autre agent relit le code | les agents |
 | **Un changement sensible** : connexion, données personnelles, paiements, clés, CI, réglages des agents | un test essaie ce qui est interdit et doit être refusé ; le script de fusion s'arrête jusqu'à votre oui, et note votre réponse sur la pull request | vous, sur cinq lignes simples |
+| **Chaque version**, et chaque soumission ou mise en ligne | le contrôle de sécurité examine le commit exact qui part, quelle que soit la branche, et dit ce qui n'a *pas* été vérifié | vous, avec son verdict |
 | **Une version avec des comptes ou des données personnelles** | une page : chaque règle de sécurité, sa preuve, et ce qui n'a *pas* été vérifié | vous |
 | **Un premier lancement avec des paiements que vous traitez, des données de santé ou d'enfants** | une relecture extérieure, qu'aucun agent ne remplace | un spécialiste, puis vous |
 
 - **Une pull request ne peut pas adoucir sa propre relecture.** Les règles de relecture viennent de votre branche principale, et les textes d'inconnus (issues, commentaires) informent le relecteur sans lui donner d'ordres.
+- **Ce qui n'a pas été vérifié n'est jamais « réussi ».** Le [contrôle de sécurité](plugins/pilot/reference/security-gate.md) (page en anglais) lance les scanners, puis liste ce qu'il reste à lire selon votre projet : app, site, base de données, fonction IA. Un outil absent ou un contrôle sauté apparaît comme « non vérifié ». Un problème grave bloque jusqu'à sa correction, ou jusqu'à ce que vous l'acceptiez par écrit, avec une date d'expiration.
+- **Un guide et des listes courtes.** [Quoi protéger et pourquoi](plugins/pilot/reference/security-playbook.md), avec des sources numérotées, et [une liste par moment](plugins/pilot/reference/security-checklists.md) (pages en anglais) : nouveau dépôt, chaque pull request, chaque version, chaque mois.
 - **Un modèle de menaces écrit.** `docs/SECURITY.md` dit à quel point le projet est sensible, ce que vous protégez, contre qui, ce qui prouve chaque règle, et quels risques vous acceptez.
 - **L'isolement, agent par agent.** Setup vous dit ce que votre agent peut atteindre sur votre machine, et la commande qui le limite.
 
@@ -343,11 +346,11 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 - Les fusions passent uniquement par `scripts/pilot/merge-pr.sh`, qui refuse si la tête de la PR n'est pas exactement le SHA relu par Codex ou si une vérification n'est pas verte, et qui demande votre accord pour un changement sensible.
 - Le relecteur ne fait que lire, dans un worktree détaché : Codex dans son bac à sable, Claude Code et OpenCode sans aucun outil qui écrit ou lance une commande.
 - `/pilot:disk-cleanup` ne supprime rien sans qu'on le lui demande (`--apply-safe`), ne touche jamais un chemin protégé, des fichiers suivis par git, un simulateur démarré ni un worktree avec une PR ouverte ou du travail non commité, et consigne chaque suppression.
-- Les scripts qui relisent, fusionnent, rendent compte, publient et suppriment (`codex-review.sh`, `review-coverage.mjs`, `merge-pr.sh`, `dashboard.mjs`, `release.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
+- Les scripts qui relisent, fusionnent, rendent compte, publient et suppriment (`codex-review.sh`, `review-coverage.mjs`, `merge-pr.sh`, `security-gate.mjs`, `dashboard.mjs`, `release.mjs`, `disk-cleanup.mjs`) ont des tests qui tournent sur chaque PR de ce dépôt (`node --test 'tests/*.test.mjs'`).
 
 ## Quoi de neuf
 
-**v0.24.1**, 2 janvier 2027 : les workflows GitHub, dans ce dépôt et dans les projets que pilot installe, utilisent des versions fixes avec seulement les droits nécessaires, et la recherche de secrets voit aussi une clé tapée en résolvant un conflit de fusion.
+**v0.25.0**, 2 janvier 2027 : un contrôle de sécurité examine le commit exact avant une fusion sensible, une version, une soumission ou une mise en ligne, quelle que soit la branche. Il lit aussi les workflows, les réglages des paquets et les protections de GitHub. Avec lui, un guide de sécurité avec ses sources, et une liste courte pour chaque moment. Ce que personne n'a vérifié est écrit « non vérifié », et un risque que vous acceptez a une date d'expiration.
 
 Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 
