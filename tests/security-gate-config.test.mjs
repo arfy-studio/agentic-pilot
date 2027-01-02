@@ -128,6 +128,8 @@ test("characters nobody sees", () => {
   const c = (n) => String.fromCodePoint(n), sev = (f, t) => hiddenCharacters(f, t).map((x) => x.severity);
   for (const n of [0x202E, 0x2066, 0x200B, 0x2060, 0xE0041]) assert.deepEqual(sev("a.ts", `x${c(n)}y`), ["high"], n.toString(16));
   assert.deepEqual(sev("locales/he.json", `x${c(0x202B)}y`), ["low"]);
+  assert.deepEqual(sev("shop/photo.JPG", `x${c(0x202E)}y`), [], "bytes of a picture, not text");
+  assert.deepEqual(sev("icon.svg", `x${c(0x202E)}y`), ["high"], "an SVG is text");
   const england = c(0x1F3F4) + [0xE0067, 0xE0062, 0xE0065, 0xE006E, 0xE0067, 0xE007F].map(c).join("");
   for (const ok of [`${c(0xFEFF)}start`, england, `${c(0x1F468)}${c(0x200D)}${c(0x1F469)}`, "é, 日本, עברית"]) assert.deepEqual(sev("a.md", ok), []);
 });

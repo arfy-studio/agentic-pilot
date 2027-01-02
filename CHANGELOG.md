@@ -6,6 +6,11 @@ pilot is still before 1.0: a new minor version (`0.18.0`) adds something or chan
 
 v0.8.0 is the first public version. The ones before it were never published, so they have no tag here. The releases of v0.8.0 to v0.17.0 were written afterwards, on 2026-12-26, from the commits and pull requests of each version.
 
+## v0.25.1 · Pictures no longer stop the security gate (2027-01-02)
+
+### Fixed
+- The bytes of a picture can form an invisible character by chance. The security gate reported it as a high finding and blocked. Pictures, fonts, sounds, videos and archives are now left out of that search. Text files, SVG included, are still read.
+
 ## v0.25.0 · A security gate, a playbook and checklists (2027-01-02)
 
 A version can leave straight from `main`, without a release branch, and a check tied to a branch name misses it. pilot now has a security gate that takes a commit, not a branch: before a sensitive pull request is merged, on each release candidate, and before each submission or production deploy. It only reads: no attack, no scan of a live service. With it come the reasons and the sources, and a short list for each moment. It is two scripts and text, the same for every agent.

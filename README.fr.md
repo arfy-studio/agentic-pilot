@@ -1,6 +1,6 @@
 # agentic-pilot
 
-[English](README.md) · **Français** · [Site web](https://pilot.arfy.ca) · [v0.25.0](CHANGELOG.md)
+[English](README.md) · **Français** · [Site web](https://pilot.arfy.ca) · [v0.25.1](CHANGELOG.md)
 
 Une méthode de développement pour agents de code IA, qui livre une version d'une app mobile ou d'un site comme le ferait une petite équipe produit : une session **pilote** planifie et fusionne, des sessions **chantiers** construisent en parallèle, chacune comme un agent spécialisé dans son propre worktree git, les **maquettes sont validées sur un aperçu animé** avant toute ligne de code, **un second agent relit chaque pull request** (Codex par défaut) jusqu'à un avis favorable, et une **recette** prouve le build avant qu'il n'arrive chez les utilisateurs.
 
@@ -350,7 +350,7 @@ Tout ce qui est propre au projet va dans `docs/pilot/PROJECT.md` : branches, mod
 
 ## Quoi de neuf
 
-**v0.25.0**, 2 janvier 2027 : un contrôle de sécurité examine le commit exact avant une fusion sensible, une version, une soumission ou une mise en ligne, quelle que soit la branche. Il lit aussi les workflows, les réglages des paquets et les protections de GitHub. Avec lui, un guide de sécurité avec ses sources, et une liste courte pour chaque moment. Ce que personne n'a vérifié est écrit « non vérifié », et un risque que vous acceptez a une date d'expiration.
+**v0.25.1**, 2 janvier 2027 : une image n'arrête plus le contrôle de sécurité par erreur. Nouveau depuis la v0.25.0, ce contrôle examine le commit exact avant une fusion sensible, une version, une soumission ou une mise en ligne, quelle que soit la branche. Il lit aussi les workflows, les réglages des paquets et les protections de GitHub. Avec lui, un guide de sécurité avec ses sources, et une liste courte pour chaque moment. Ce que personne n'a vérifié est écrit « non vérifié », et un risque que vous acceptez a une date d'expiration.
 
 Le contenu de chaque version (en anglais) : [CHANGELOG.md](CHANGELOG.md), ou les [releases](https://github.com/arfy-studio/agentic-pilot/releases). Pour mettre à jour, reprenez la ligne de votre agent dans [Démarrer](#1-une-fois-sur-votre-ordinateur) ; un projet déjà installé reçoit les nouveaux fichiers à son prochain `/pilot:start`.
 
