@@ -271,7 +271,7 @@ function severityOf({ ids, score, dev }) {
 }
 
 function checkDependencies(ctx) {
-  const { sha, base, delta, info } = ctx;
+  const { from, delta, info } = ctx;
   if (!info.files.some(isLock)) return { check: done("dependencies", "no lockfile, nothing to scan") };
   if (delta && ctx.changed.some((f) => basename(f) === "osv-scanner.toml")) return { check: open("dependencies", "the change edits the scanner's exceptions: read them") };
   const now = osv(ctx, ctx.root);
@@ -281,9 +281,9 @@ function checkDependencies(ctx) {
     scope = "what the change adds";
     const dir = mkdtempSync(join(tmpdir(), "pilot-gate-"));
     try {
-      for (const f of zsplit(git(["ls-tree", "-r", "-z", "--full-tree", "--name-only", base])).filter((x) => isLock(x) || basename(x) === "osv-scanner.toml")) {
+      for (const f of zsplit(git(["ls-tree", "-r", "-z", "--full-tree", "--name-only", from])).filter((x) => isLock(x) || basename(x) === "osv-scanner.toml")) {
         mkdirSync(dirname(join(dir, f)), { recursive: true });
-        writeFileSync(join(dir, f), show(base, f) ?? "");
+        writeFileSync(join(dir, f), show(from, f) ?? "");
       }
       const before = osv(ctx, dir);
       if (before.why) return { check: open("dependencies", `${before.why} on the base`) };
@@ -308,7 +308,7 @@ function checkLockfiles(ctx) {
   const need = { "package.json": ["package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb"], Gemfile: ["Gemfile.lock"], "composer.json": ["composer.lock"], Pipfile: ["Pipfile.lock"] };
   const all = new Set(info.files);
   // A manifest that the change does not touch counts too when the change takes its lockfile away.
-  const old = new Set(ctx.delta ? zsplit(git(["ls-tree", "-r", "-z", "--full-tree", "--name-only", git(["merge-base", ctx.base, ctx.sha]).trim()])) : []);
+  const old = new Set(ctx.delta ? zsplit(git(["ls-tree", "-r", "-z", "--full-tree", "--name-only", ctx.from])) : []);
   const covered = (file, locks, all) => { for (let d = posix.dirname(file); ; d = posix.dirname(d)) { if (locks.some((l) => all.has(posix.join(d, l)))) return true; if (d === ".") return false; } };
   const empty = new Set(info.manifests.filter((m) => !m.names.length && !m.unreadable).map((m) => m.file));
   const bare = info.used.filter((f) => need[basename(f)] && !empty.has(f) && !covered(f, need[basename(f)], all) && (inScope(ctx, f) || covered(f, need[basename(f)], old)));
@@ -319,12 +319,12 @@ function checkLockfiles(ctx) {
 function checkNewPackages(ctx) {
   const ask = "Each added package exists on the official registry, is the one its own site links to, and has a history (security.md §3). A script that it runs when installed has a reason.";
   if (!ctx.base) return { check: open("new-packages", "no --base to compare with", { ask }) };
-  const before = new Set(describe(ctx.base).manifests.flatMap((m) => m.names));
+  const before = new Set(describe(ctx.from).manifests.flatMap((m) => m.names));
   const added = [...new Set(ctx.info.manifests.flatMap((m) => m.names))].filter((n) => !before.has(n));
   const others = ctx.changed.filter((f) => /^(requirements.*\.txt|pyproject\.toml|Gemfile|Cargo\.toml|go\.mod|composer\.json|Pipfile|pubspec\.yaml|Podfile|build\.gradle(\.kts)?|Package\.swift)$/.test(basename(f)));
   // A package that starts to run a program when it is installed, even one that was already there.
   const scripts = (ref, files) => new Set(files.filter((f) => /^(package-lock|npm-shrinkwrap)\.json$/.test(basename(f))).flatMap((f) => installScripts(show(ref, f) ?? "")));
-  const old = scripts(ctx.base, ctx.changed), runs = [...scripts(ctx.sha, ctx.changed)].filter((n) => !old.has(n));
+  const old = scripts(ctx.from, ctx.changed), runs = [...scripts(ctx.sha, ctx.changed)].filter((n) => !old.has(n));
   if (!added.length && !others.length && !runs.length) return { check: done("new-packages", "none added since the base") };
   return { check: open("new-packages", "to read", { ask, look: [...runs.map((n) => `${n}: now runs a script when it is installed`), ...added, ...others] }) };
 }
@@ -355,11 +355,10 @@ const CONFIG = {
 };
 
 function checkConfig(ctx) {
-  const { sha, base, delta, info } = ctx;
+  const { sha, from, delta, info } = ctx;
   // Each side with its own packages and its own lockfile of actions: removing one can open what it covered.
   const around = (i) => ({ deps: new Set(i.manifests.flatMap((m) => m.names)), locked: i.files.includes(".github/workflows/actions.lock") });
-  const from = delta ? git(["merge-base", base, sha]).trim() : null;
-  const head = around(info), before = from && around(describe(from));
+  const head = around(info), before = delta && around(describe(from));
   const suspects = new Set(zsplit(git(["grep", "-l", "-z", "-I", "-F", ...HIDDEN_BYTES.flatMap((c) => ["-e", c]), sha, "--", ":(top)"], { ok: true })).map((f) => f.slice(sha.length + 1)));
   const flaws = (ref, f, side, has = () => true) => {
     const isConfig = isWorkflow(f) || isAction(f), text = isConfig || GUARDS.test(f) || isPolicy(f) || has(f) ? show(ref, f) : null;
@@ -477,7 +476,7 @@ function checkLegacyKeys(ctx) {
 
 const asked = (info) => REVIEWS.filter((c) => c.types.some((t) => info.types.includes(t)) && (!c.supabase || info.supabase) && !info.light);
 function reviews(ctx) {
-  const { sha, base, delta, info, changed } = ctx;
+  const { sha, from, delta, info, changed } = ctx;
   const sql = info.types.includes("backend") ? sqlHints(info.used.filter((f) => /\.sql$/i.test(f)).sort().map((f) => [f, show(sha, f) ?? ""])) : null;
   const first = sql && {
     "database-access": [...sql.tables.map((t) => `table ${t}: no "enable row level security"`), ...sql.policies.map((p) => `policy ${p}: write rule is "true"`)],
@@ -490,7 +489,7 @@ function reviews(ctx) {
     const paths = (delta ? touched : info.used).filter((f) => c.path?.test(f));
     const lines = c.code ? grep(sha, c.code, delta ? touched : undefined) : [];
     // Removing a protection matters as much as adding code: what the files held before counts too.
-    if (delta && !paths.length && !lines.length && !(c.code && grep(base, c.code, touched).length)) { untouched.push(c.id); continue; }
+    if (delta && !paths.length && !lines.length && !(c.code && grep(from, c.code, touched).length)) { untouched.push(c.id); continue; }
     const extra = c.id === "web-headers" ? [headers(ctx).note] : [];
     out.push(open(c.id, "to read", { ask: c.ask, sensitive: !c.minor, look: [...(first?.[c.id] ?? []), ...extra, ...paths, ...lines] }));
   }
@@ -579,11 +578,13 @@ function context(opts) {
   }
   const delta = stage === "pr";
   // Three dots, like the pull request page: what the base gained meanwhile is not part of the change.
+  // Every "was it there before" is asked at that same point, where the two histories split.
+  const from = base ? git(["merge-base", base, sha]).trim() : null;
   const changed = base ? zsplit(git(["diff", "--name-only", "-z", "--no-renames", `${base}...${sha}`])) : [];
   const code = codeId(sha);
   // What was read in a pull request is one change; it does not stand for the whole product.
   const results = join(where.work, `results-${code.slice(0, 16)}-${delta ? base.slice(0, 12) : "whole"}.json`);
-  return { ...where, opts, sha, stage, base, delta, info, sources, version, changed, code, results };
+  return { ...where, opts, sha, stage, base, from, delta, info, sources, version, changed, code, results };
 }
 const load = (file) => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { checks: {}, withdrawn: [] });
 

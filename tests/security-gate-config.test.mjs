@@ -47,6 +47,21 @@ test("a pull request that removes a lockfile answers for the manifests it covere
   assert.doesNotMatch(report(bare, p.commit({ "about.html": "<h1>About</h1>" })), /lockfile-[0-9a-f]{6}/, "an old problem is not this change's doing");
 });
 
+test("what the base fixed after the branch left is not this change's doing", (t) => {
+  const ci = workflow("      - uses: acme/build@v2\n");
+  const p = project(t, { ...site, "package.json": { dependencies: { hot: "1", gone: "1" } }, "package-lock.json": lock({ hot: "1.0.0", gone: "1.0.0" }), ".github/workflows/ci.yml": ci });
+  p.git("checkout", "-qb", "work");
+  const mine = p.commit({ "about.html": "<h1>About</h1>" });
+  p.git("checkout", "-q", "main");
+  const base = p.commit({ "package.json": { dependencies: { hot: "2" } }, "package-lock.json": lock({ hot: "2.0.0" }), ".github/workflows/ci.yml": SAFE });
+  p.git("checkout", "-q", "work");
+  // The base removed the package that has a flaw; the branch still has it, as before.
+  const env = { VULNS: JSON.stringify({ gone: ["GHSA-gone", "9.0"] }) };
+  const r = p.run(mine, ["--stage", "pr", "--base", base], env);
+  assert.deepEqual([r.marker.counts.high, r.marker.counts.medium, r.marker.counts.low], [0, 0, 0], r.report);
+  assert.match(r.report, /new-packages · done · none added/);
+});
+
 test("the Git token left by checkout, step by step", () => {
   const two = workflow(`      - uses: actions/checkout@${SHA40}\n      - uses: actions/checkout@${SHA40}\n        with:\n          persist-credentials: false\n`);
   assert.deepEqual(rules(two), ["git-token-kept:low"]);
