@@ -32,7 +32,7 @@ A version can leave straight from `main`, without a release branch, and a check 
 - Two alerts of GitHub's code scanning in the dashboard and the release script. Reading the code, we found no way to use them; the lines are now stricter.
 
 ### Checked
-- 48 tests on temporary projects, run at every pull request. The secret scan was also tried with the real gitleaks: it finds a key typed while resolving a merge conflict, which gitleaks alone misses by default.
+- 50 tests on temporary projects, run at every pull request. The secret scan was also tried with the real gitleaks: it finds a key typed while resolving a merge conflict, which gitleaks alone misses by default.
 
 ### Not tested yet
 - The dependency scan with the real OSV service: its answers are simulated in the tests, in the format of its source code.

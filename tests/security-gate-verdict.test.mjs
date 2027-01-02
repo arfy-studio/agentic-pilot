@@ -109,6 +109,32 @@ test("exceptions: valid, expired, another commit, incomplete, brought by the pul
   assert.equal(q.run(q.sha, ["--risks-at", later], env).code, 0);
 });
 
+test("the same files after a key was added and removed are not the same history", (t) => {
+  const p = project(t, site), status = (sha) => p.gate(["status", "--sha", sha]);
+  p.git("checkout", "-qb", "work");
+  const checked = p.commit({ "about.html": "<h1>About</h1>" });
+  p.readAll(checked);
+  assert.equal(p.run(checked).code, 0);
+  // The same files in one commit on main, as a squash merge leaves them: nothing new to read.
+  p.git("checkout", "-q", "main"); p.git("merge", "-q", "--squash", "work"); p.git("commit", "-qm", "squash");
+  assert.equal(status(p.git("rev-parse", "HEAD")).code, 0);
+  p.git("checkout", "-q", "work");
+  p.commit({ "key.txt": FAKE });
+  const after = p.commit({ "key.txt": null });
+  assert.equal(status(after).code, 1);
+  assert.equal(p.run(after).code, 1);
+  assert.equal(status(after).code, 1);
+});
+
+test("a scan recorded by hand covers its own history only", (t) => {
+  const p = project(t, site, { tools: ["osv-scanner"] });
+  p.readAll(p.sha);
+  assert.equal(p.run(p.sha).code, 0);
+  p.commit({ "key.txt": FAKE });
+  const after = p.commit({ "key.txt": null });
+  assert.match(p.run(after).report, /secrets · not verified · .*did not cover the commits since/);
+});
+
 test("risks lists what expired, and the older table without an expiry", (t) => {
   const p = project(t, { "docs/SECURITY.md": table(["a-1", "w", "l", "v1.0.0", day(3), "ok"], ["a-2", "w", "l", "v1.0.0", day(-3), "ok"]) });
   const r = p.gate(["risks"]);
